@@ -64,7 +64,7 @@ namespace DataFrame
 def empty : DataFrame := { columns := [], nrows := 0 }
 
 /-- Retrieve the element at index `n` from a list, or `none` if out of bounds. -/
-def get_at : List α → Nat → Option α
+def get_at {α : Type} : List α → Nat → Option α
   | [],      _     => none
   | x :: _,  0     => some x
   | _ :: xs, n + 1 => get_at xs n
@@ -190,7 +190,7 @@ def count (values : List CellValue) : CellValue := CellValue.int values.length
 def pad_string (s : String) (width : Nat) : String :=
   let len := s.length
   if len >= width then s
-  else s ++ String.mk (List.replicate (width - len) ' ')
+  else s ++ String.ofList (List.replicate (width - len) ' ')
 
 /-- Render the DataFrame as a formatted fixed-width string table. -/
 def display (df : DataFrame) : String :=
@@ -205,7 +205,7 @@ def display (df : DataFrame) : String :=
       | none          => acc ++ pad_string "None" colWidth
       | some (_, val) => acc ++ pad_string (toString val) colWidth
     ) ""
-  let separator := String.mk (List.replicate (colWidth * colNames.length) '-')
+  let separator := String.ofList (List.replicate (colWidth * colNames.length) '-')
   " " ++ header ++ " " ++ separator ++ " " ++ String.intercalate " " rows
 
 instance : ToString DataFrame where
@@ -224,9 +224,9 @@ private def split_string (s : String) (delim : Char) : List String :=
     match remaining with
     | [] =>
       if current.isEmpty then acc.reverse
-      else (String.mk current.reverse :: acc).reverse
+      else (String.ofList current.reverse :: acc).reverse
     | c :: rest =>
-      if c = delim then splitRec (String.mk current.reverse :: acc) [] rest
+      if c = delim then splitRec (String.ofList current.reverse :: acc) [] rest
       else splitRec acc (c :: current) rest
   splitRec [] [] chars
 
@@ -243,7 +243,7 @@ private def trim_string (s : String) : String :=
   let rec trimRight : List Char → List Char
     | []   => []
     | list => (trimLeft list.reverse).reverse
-  String.mk (trimRight (trimLeft chars))
+  String.ofList (trimRight (trimLeft chars))
 
 /-- Attempt to parse `s` as a `Float`; returns `none` if parsing fails. -/
 private def try_parse_float (s : String) : Option Float :=

@@ -9,6 +9,8 @@ require illuminate from git
   "https://github.com/leanprover/illuminate" @ "v4.37.0-rc2"
 
 package «vizagrams» where
+  -- Unbound names are errors instead of new implicit variables (as in Illuminate).
+  leanOptions := #[⟨`autoImplicit, false⟩, ⟨`relaxedAutoImplicit, false⟩]
 
 /-- The Vizagrams library. -/
 @[default_target]

@@ -89,6 +89,8 @@ def apply_transform (g : Mat2Vec2) (p : Prim) : Prim := g * p
 /-- Apply a geometric transformation to an array of primitives. -/
 def apply_transform_array (g : Mat2Vec2) (ps : Array Prim) : Array Prim := g * ps
 
+universe u v
+
 /--
 Type class for composing graphical primitives into arrays.
 This enables the `⊕` operator for combining drawing elements.
