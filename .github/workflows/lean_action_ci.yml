@@ -1,14 +1,24 @@
 name: Lean Action CI
 
+# Builds the library, the `#guard` test suite (`Test/`) and the examples (`Examples/`).
+# All three are default lake targets, so any failing `#guard` or broken example fails CI.
+
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
+    name: Build and test
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true

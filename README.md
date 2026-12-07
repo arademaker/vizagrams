@@ -51,11 +51,29 @@ The Vizagrams library is organized into the following core modules:
 
 ### Tutorials
 
-Learn Vizagrams through hands-on tutorials in the [Test/Tutorials](Test/Tutorials/) directory:
+Learn Vizagrams through hands-on tutorials in [Test/Tutorials](Test/Tutorials/):
 
 - **[Basics.lean](Test/Tutorials/Basics.lean)** - Introduction to drawing simple diagrams, applying transformations, composition operations, and basic layout techniques.
 
 - **[Custommarks.lean](Test/Tutorials/Custommarks.lean)** - Advanced tutorial on creating custom graphical marks by implementing the `MarkInterface` typeclass. Includes examples like creating custom arrow marks.
+
+## Building and Testing
+
+The repository defines three lake libraries, all built by default:
+
+- `Vizagrams` (`Vizagrams/`) — the library itself; it contains no tests.
+- `VizagramsTest` (`Test/`) — the test suite. `Test/Validation/` holds one file per
+  library module with `#guard` assertions; a failing `#guard` is a compile error.
+  `Test/Tutorials/` holds the tutorials.
+- `VizagramsExamples` (`Examples/`) — examples such as the README quick start and the
+  chess board.
+
+```
+lake exe cache get   # download prebuilt Mathlib
+lake build           # library + tests + examples
+```
+
+CI runs the same build on every pull request.
 
 ## Installation
 To use Vizagrams in your Lean project, add it as a dependency in your lakefile.lean:
