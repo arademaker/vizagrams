@@ -62,3 +62,10 @@ def l : 𝕋 Mark := (farLeft : Mark)
 #guard approx (envelope (.slice 1 0 ![0, 0] (π / 2)) ![1, -1]) 1
 -- annular: the inner radius bounds it in the opposite direction
 #guard approx (envelope (.slice 2 1 ![0, 0] (π / 2)) ![-1, 1]) (-(Float.sqrt 2) / 2)
+
+-- regular polygons: an odd one has a vertex up, an even one a side at the bottom
+#guard approx (envelope (.regular_polygon 3 ![0, 0] 1) ![0, 1]) 1
+#guard approx (envelope (.regular_polygon 3 ![0, 0] 1) ![0, -1]) 0.5
+#guard approx (envelope (.regular_polygon 4 ![0, 0] 1) ![0, -1]) (Float.sqrt 2 / 2)
+#guard approx (envelope (.square 2 ![0, 0]) ![1, 0]) 1
+#guard approx (envelope (.square 2 ![0, 0] (π / 4)) ![1, 0]) (Float.sqrt 2)

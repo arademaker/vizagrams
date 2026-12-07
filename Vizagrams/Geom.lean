@@ -48,6 +48,13 @@ inductive Geom where
   rminor ≥ 0` around `c`, spanning the angle `ang` counter-clockwise from the direction
   `θ - π/2` (so `θ = 0` starts pointing down). `rminor = 0` gives a pie slice. -/
   | slice    (rmajor rminor : Float) (c : Vec2) (ang : Float) (θ : Float := 0)
+  /-- Regular polygon with `n ≥ 3` vertices on the circle of radius `r` around `c`, rotated by
+  `θ` (`RegularPolygon(n, c, r, θ)` in Vizagrams.jl). With `θ = 0` the first vertex is at
+  the angle `π/2` (pointing up) when `n` is odd and `π/n` when `n` is even. -/
+  | regular_polygon (n : Nat) (c : Vec2) (r : Float) (θ : Float := 0)
+  /-- Square of side `l` centered at `c`, rotated by `θ` (`Square(l, c, θ)` in
+  Vizagrams.jl). -/
+  | square   (l : Float) (c : Vec2) (θ : Float := 0)
 deriving Repr, Inhabited
 
 /--
@@ -75,6 +82,10 @@ inductive CovGeom where
   middle of the outer arc, which tells the orientation apart so that reflections give the
   right slice. -/
   | slice    (c pStart pEnd pInner pMid : Vec2)
+  /-- `CovRegularPolygon`: the vertices. -/
+  | regular_polygon (pts : Array Vec2)
+  /-- `CovSquare`: the middles of the left and right sides. -/
+  | square   (p1 p2 : Vec2)
 deriving Repr
 
 /--
@@ -99,6 +110,14 @@ def slice_point (c : Vec2) (r α : Float) : Vec2 :=
 start and end coincide). -/
 def slice_angle (ang : Float) : Float :=
   if ang ≥ 2 * π then 2 * π * 0.999999 else max ang 0
+
+/-- The vertices of `Geom.regular_polygon n c r θ`, counter-clockwise (`coordinates` in
+Vizagrams.jl). -/
+def regular_polygon_vertices (n : Nat) (c : Vec2) (r θ : Float) : Array Vec2 :=
+  let start := if n % 2 == 0 then π / Float.ofNat n else π / 2
+  (Array.range n).map fun i =>
+    let α := start + θ + 2 * π * Float.ofNat i / Float.ofNat n
+    c + ![r * Float.cos α, r * Float.sin α]
 
 /-- Converts a semantic `Geom` to its covariant representation `CovGeom`. -/
 def ϕ : Geom → CovGeom
@@ -127,6 +146,8 @@ def ϕ : Geom → CovGeom
       let ang := slice_angle ang
       .slice c (slice_point c rM θ) (slice_point c rM (θ + ang)) (slice_point c rm θ)
         (slice_point c rM (θ + ang / 2))
+  | .regular_polygon n c r θ => .regular_polygon (regular_polygon_vertices n c r θ)
+  | .square l c θ          => .square (c - rotate_vec2 ![l / 2, 0] θ) (c + rotate_vec2 ![l / 2, 0] θ)
 
 /-- Converts a covariant `CovGeom` back to its semantic representation `Geom`. -/
 def ψ : CovGeom → Geom
@@ -169,6 +190,15 @@ def ψ : CovGeom → Geom
       let (s, e) := if cross (pS - c) (pM - c) ≥ 0 then (pS, pE) else (pE, pS)
       .slice ‖(pS - c)‖ ‖(pI - c)‖ c (angle_ccw (s - c) (e - c))
         (angle_ccw ![0, -1] (s - c))
+  | .regular_polygon pts   =>
+      -- As in Vizagrams.jl: the center is the mean of the vertices, and the first vertex
+      -- gives the radius and the rotation.
+      let n := pts.size
+      let c := if n == 0 then 0 else (1 / Float.ofNat n : Float) • pts.foldl (· + ·) 0
+      let v := pts.getD 0 c - c
+      let start := if n % 2 == 0 then π / Float.ofNat n else π / 2
+      .regular_polygon n c ‖v‖ (atan2_pi v - start)
+  | .square p1 p2          => .square ‖(p2 - p1)‖ ((0.5 : Float) • (p1 + p2)) (atan2_pi (p2 - p1))
 
 /-- Defines the action of a `Mat2Vec2` transformation on a `CovGeom`. -/
 instance : HMul Mat2Vec2 CovGeom CovGeom where
@@ -188,6 +218,8 @@ instance : HMul Mat2Vec2 CovGeom CovGeom where
     | .cbezier m (p1, p2, p3) =>
         .cbezier (g ▷ m) (g ▷ p1, g ▷ p2, g ▷ p3)
     | .slice c pS pE pI pM => .slice (g ▷ c) (g ▷ pS) (g ▷ pE) (g ▷ pI) (g ▷ pM)
+    | .regular_polygon pts => .regular_polygon (pts.map (g ▷ ·))
+    | .square p1 p2      => .square (g ▷ p1) (g ▷ p2)
 
 /--
 Defines the action of a `Mat2Vec2` transformation on a `Geom`.

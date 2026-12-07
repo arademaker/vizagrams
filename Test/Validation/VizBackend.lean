@@ -30,6 +30,8 @@ def renders_like_envelope (g : Geom) (ε : Float := 1e-6) : Bool :=
 -- (a rotated ellipse is not compared here: Illuminate's envelope of a rotated ellipse
 -- path is approximate; `has_envelope` below checks that ours is used)
 #guard renders_like_envelope (.polygon #[![-1, -1], ![3, 0], ![1, 2]])
+#guard renders_like_envelope (.regular_polygon 5 ![0.2, 0.1] 2 0.3)
+#guard renders_like_envelope (.square 2 ![0.2, 0.1] 0.3)
 #guard renders_like_envelope (.line ![-1, -2] ![2, 5])
 #guard renders_like_envelope (.polyline #[![-1, 0], ![1, 3], ![4, -1]])
 -- Béziers are y-up like everything else (regression: qbezier was not y-flipped);
@@ -56,6 +58,8 @@ def has_envelope (g : Geom) : Bool :=
 #guard has_envelope (.rect 4 3 ![10, 20] 1)
 #guard has_envelope (.ellipse 4 3 ![10, 20] 1)
 #guard has_envelope (.slice 4 3 ![10, 20] 2 1)
+#guard has_envelope (.regular_polygon 7 ![10, 20] 3 1)
+#guard has_envelope (.square 3 ![10, 20] 1)
 #guard has_envelope (.polygon #[![5, 5], ![8, 5], ![6, 9]])
 -- stroked primitives are enlarged by half the stroke width
 def stroked : Prim :=

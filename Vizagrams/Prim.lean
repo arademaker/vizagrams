@@ -160,6 +160,16 @@ def Prim.slice (rmajor rminor : Float) (c : Vec2) (ang : Float) (θ : Float := 0
     (style : Style := {}) : Prim :=
   mk (Geom.slice rmajor rminor c ang θ) style
 
+/-- Create a regular polygon primitive (see `Geom.regular_polygon`). -/
+def Prim.regular_polygon (n : Nat) (c : Vec2 := ![0, 0]) (r : Float := 1) (θ : Float := 0)
+    (style : Style := {}) : Prim :=
+  mk (Geom.regular_polygon n c r θ) style
+
+/-- Create a square primitive of side `l` centered at `c`, rotated by `θ`. -/
+def Prim.square (l : Float) (c : Vec2 := ![0, 0]) (θ : Float := 0) (style : Style := {}) :
+    Prim :=
+  mk (Geom.square l c θ) style
+
 /-- Create a polygon primitive with specified vertices and optional style. -/
 def Prim.polygon (points : Array Vec2) (style : Style := {}) : Prim :=
   mk (Geom.polygon points) style

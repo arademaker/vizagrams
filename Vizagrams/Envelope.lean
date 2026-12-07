@@ -202,6 +202,10 @@ def envelope (g : Geom) (v' : Vec2) : Float :=
   | .cbezier m (c1, c2, p1) =>
       let pts := sample_cbezier m c1 c2 p1 20
       envelope_pts pts v
+  | .regular_polygon n c r θ =>
+      envelope_pts (regular_polygon_vertices n c r θ) v
+  | .square l c θ =>
+      envelope_pts (rect_corners l l c θ) v
   | .slice rM rm c ang θ =>
       -- In a direction inside the sector the outer arc is extremal; otherwise one of the
       -- four corners is.
