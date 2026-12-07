@@ -50,6 +50,9 @@ The Vizagrams library is organized into the following core modules:
 
 - **[DataFrame](Vizagrams/DataFrame.lean)** - Data structure support for data-driven visualizations.
 
+Where the port departs from the thesis or from Vizagrams.jl, and why, is recorded in
+[DEVIATIONS.md](DEVIATIONS.md).
+
 ## Documentation and Examples
 
 ### Tutorials
