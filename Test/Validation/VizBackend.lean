@@ -25,8 +25,10 @@ def renders_like_envelope (g : Geom) (ε : Float := 1e-6) : Bool :=
 
 #guard renders_like_envelope (.circle 1 ![0.5, -0.3])
 #guard renders_like_envelope (.ellipse 2 1 ![0.5, -0.5])
--- `rect` corner is bottom-left in both the envelope and the rendering (regression)
-#guard renders_like_envelope (.rect ![-1, -2] 3 5)
+#guard renders_like_envelope (.rect 5 3 ![0.5, 0.5])
+#guard renders_like_envelope (.rect 5 3 ![0.5, 0.5] 0.4)
+-- (a rotated ellipse is not compared here: Illuminate's envelope of a rotated ellipse
+-- path is approximate; `has_envelope` below checks that ours is used)
 #guard renders_like_envelope (.polygon #[![-1, -1], ![3, 0], ![1, 2]])
 #guard renders_like_envelope (.line ![-1, -2] ![2, 5])
 #guard renders_like_envelope (.polyline #[![-1, 0], ![1, 3], ![4, -1]])
@@ -46,7 +48,9 @@ def has_envelope (g : Geom) : Bool :=
     | none => false
 
 #guard has_envelope (.circle 1 ![20, 30])
-#guard has_envelope (.rect ![10, 20] 3 4)
+#guard has_envelope (.rect 4 3 ![10, 20])
+#guard has_envelope (.rect 4 3 ![10, 20] 1)
+#guard has_envelope (.ellipse 4 3 ![10, 20] 1)
 #guard has_envelope (.polygon #[![5, 5], ![8, 5], ![6, 9]])
 -- stroked primitives are enlarged by half the stroke width
 def stroked : Prim :=

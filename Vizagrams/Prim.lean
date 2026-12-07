@@ -120,7 +120,7 @@ This is the primary way to build complex drawings from simple parts.
 ## Examples
 ```lean
 let circle := Prim.mk (Geom.circle 1.0 ![0,0]) defaultStyle
-let square := Prim.mk (Geom.rect ![1,1] 2.0 2.0) defaultStyle
+let square := Prim.mk (Geom.rect 2.0 2.0 ![1,1]) defaultStyle
 let combined := circle ⊕ square
 ```
 -/
@@ -138,9 +138,19 @@ def Prim.circle (r : Float) (c : Vec2 := ![0,0]) (style : Style := {}) : Prim :=
 def Prim.line (src trg : Vec2) (style : Style := {}) : Prim :=
   mk (Geom.line src trg) style
 
-/-- Create a rectangle primitive with specified corner, dimensions, and optional style. -/
-def Prim.rect (corner : Vec2) (width height : Float) (style : Style := {}) : Prim :=
-  mk (Geom.rect corner width height) style
+/--
+Create a rectangle primitive of height `h` and width `w` centered at `c`, with optional
+style and optional rotation `θ` around the center (as `Rectangle(h, w, c, θ)` in
+Vizagrams.jl).
+-/
+def Prim.rect (h w : Float) (c : Vec2 := ![0, 0]) (style : Style := {}) (θ : Float := 0) :
+    Prim :=
+  mk (Geom.rect h w c θ) style
+
+/-- Create an ellipse primitive with semi-axes `rx`, `ry`, center `c`, optional style and
+optional rotation `θ` around the center. -/
+def Prim.ellipse (rx ry : Float) (c : Vec2) (style : Style := {}) (θ : Float := 0) : Prim :=
+  mk (Geom.ellipse rx ry c θ) style
 
 /-- Create a polygon primitive with specified vertices and optional style. -/
 def Prim.polygon (points : Array Vec2) (style : Style := {}) : Prim :=

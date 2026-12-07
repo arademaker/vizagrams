@@ -29,8 +29,11 @@ This form is easy for users to construct and reason about.
 inductive Geom where
   | line     (src trg : Vec2)
   | circle   (r : Float) (c : Vec2)
-  | ellipse  (rx ry : Float) (c : Vec2)
-  | rect     (corner : Vec2) (width height : Float)
+  /-- Ellipse with semi-axes `rx`, `ry`, center `c`, rotated by `θ` around the center. -/
+  | ellipse  (rx ry : Float) (c : Vec2) (θ : Float := 0)
+  /-- Rectangle of height `h` and width `w` centered at `c`, rotated by `θ` around the
+  center (`Rectangle(h, w, c, θ)` in Vizagrams.jl). -/
+  | rect     (h w : Float) (c : Vec2) (θ : Float := 0)
   | polyline (points : Array Vec2)
   | polygon  (points : Array Vec2)
   | path     (d : String)
@@ -48,8 +51,10 @@ This form is ideal for applying transformations.
 inductive CovGeom where
   | line     (src trg : Vec2)
   | circle   (p1 p2 : Vec2)
+  /-- Center and the ends of the two semi-axes. -/
   | ellipse (center pAxisX pAxisY : Vec2)
-  | rect     (corner p : Vec2)
+  /-- Two vertices of one side and the middle of the opposite side (`CovRectangle`). -/
+  | rect     (p1 p2 p3 : Vec2)
   | polyline (points : Array Vec2)
   | polygon  (points : Array Vec2)
   | path     (d : String)
@@ -59,14 +64,29 @@ inductive CovGeom where
   | cbezier  (moveto : Vec2) (cbezier_curveto : Vec2 × Vec2 × Vec2)
 deriving Repr
 
+/--
+The four corners of the rectangle of height `h` and width `w` centered at `c` and rotated
+by `θ` around its center, counter-clockwise from the bottom-left corner (in the
+rectangle's own frame).
+-/
+def rect_corners (h w : Float) (c : Vec2) (θ : Float) : Array Vec2 :=
+  #[![-w / 2, -h / 2], ![w / 2, -h / 2], ![w / 2, h / 2], ![-w / 2, h / 2]].map
+    fun p => c + rotate_vec2 p θ
+
+/-- The axis-aligned rectangle with bottom-left corner `corner`, width `w` and height `h`. -/
+def rect_from_corner (corner : Vec2) (w h : Float) : Geom :=
+  .rect h w (corner + ![w / 2, h / 2])
+
 /-- Converts a semantic `Geom` to its covariant representation `CovGeom`. -/
 def ϕ : Geom → CovGeom
   | .line src trg          => .line src trg
   | .circle r c            => .circle (c - ![r, 0]) (c + ![r, 0])
-  | .ellipse rx ry c =>
-    let pAxisX := c + ![rx, 0.0]
-    let pAxisY := c + ![0.0, ry]
-    .ellipse c pAxisX pAxisY  | .rect corner w h       => .rect corner (corner + ![w, h])
+  | .ellipse rx ry c θ =>
+    .ellipse c (c + rotate_vec2 ![rx, 0] θ) (c + rotate_vec2 ![0, ry] θ)
+  | .rect h w c θ          =>
+    -- As in Vizagrams.jl: two vertices of the bottom side and the middle of the top side.
+    .rect (c + rotate_vec2 ![-w / 2, -h / 2] θ) (c + rotate_vec2 ![w / 2, -h / 2] θ)
+          (c + rotate_vec2 ![0, h / 2] θ)
   | .polyline points       => .polyline points
   | .polygon points        => .polygon points
   | .path d                => .path d
@@ -90,10 +110,15 @@ def ψ : CovGeom → Geom
   | .ellipse center pAxisX pAxisY =>
       let rx := ‖(pAxisX - center)‖
       let ry := ‖(pAxisY - center)‖
-    .ellipse rx ry center
-  | .rect corner p         =>
-      let wh := p - corner
-      .rect corner (wh 0) (wh 1)
+      .ellipse rx ry center (atan2_pi (pAxisX - center))
+  | .rect p1 p2 p3         =>
+      -- As in Vizagrams.jl: `p1 p2` is a side, the height is the distance from `p3` to
+      -- the line through it, and the center is the mean of the four vertices.
+      let u := normalize (p2 - p1)
+      let v := p3 - p2
+      let v2 := v - ⟪v, u⟫ • u
+      let c := (0.25 : Float) • (p1 + p2 + (p2 + v2) + (p1 + v2))
+      .rect ‖v2‖ ‖(p2 - p1)‖ c (atan2_pi (p2 - p1))
   | .polyline points       => .polyline points
   | .polygon points        => .polygon points
   | .path d                => .path d
@@ -117,7 +142,7 @@ instance : HMul Mat2Vec2 CovGeom CovGeom where
     | .circle p1 p2      => .circle (g ▷ p1) (g ▷ p2)
     | .ellipse center pAxisX pAxisY =>
       .ellipse (g ▷ center) (g ▷ pAxisX) (g ▷ pAxisY)
-    | .rect c p          => .rect (g ▷ c) (g ▷ p)
+    | .rect p1 p2 p3     => .rect (g ▷ p1) (g ▷ p2) (g ▷ p3)
     | .polyline points   => .polyline (points.map (g ▷ ·))
     | .polygon points    => .polygon (points.map (g ▷ ·))
     | .path d            => .path d

@@ -7,7 +7,12 @@ open LinearAlgebra GeometricPrimitive GraphicalPrimitive GraphicalMark FreeMonad
 -- envelopes of single geometries
 #guard approx (envelope (.circle 1 ![2, 0]) ![1, 0]) 3
 #guard approx (envelope (.circle 1 ![2, 0]) ![-1, 0]) (-1)
-#guard approx (envelope (.rect ![0, 0] 2 1) ![0, 1]) 1
+#guard approx (envelope (.rect 1 2 ![1, 0.5]) ![0, 1]) 1
+-- rotated rectangle and ellipse
+#guard approx (envelope (.rect 2 2 ![0, 0] (π / 4)) ![1, 0]) (Float.sqrt 2)
+#guard approx (envelope (.rect 1 2 ![3, 0] (π / 2)) ![0, 1]) 1
+#guard approx (envelope (.ellipse 2 1 ![0, 0] (π / 2)) ![1, 0]) 1
+#guard approx (envelope (.ellipse 2 1 ![0, 0] (π / 2)) ![0, -1]) 2
 #guard approx (envelope (.polygon #[![0, 0], ![3, 0], ![0, 4]]) ![1, 0]) 3
 -- the direction is normalized
 #guard approx (envelope (.circle 1 ![0, 0]) ![5, 0]) 1

@@ -166,20 +166,14 @@ def envelope (g : Geom) (v' : Vec2) : Float :=
       envelope_pts pts v
   | .polygon pts =>
       envelope_pts pts v
-  | .ellipse rx ry c =>
-      -- Proper ellipse envelope calculation
-      -- For ellipse with semi-axes rx, ry, envelope in direction v is:
-      -- ⟪v, center⟫ + √((rx * v_x)² + (ry * v_y)²)
-      let vx := v 0
-      let vy := v 1
-      let radius := Float.sqrt ((rx * vx) ^ 2 + (ry * vy) ^ 2)
+  | .ellipse rx ry c θ =>
+      -- For an ellipse with semi-axes rx, ry rotated by θ, with `w` the direction in the
+      -- ellipse's own frame: ⟪v, center⟫ + √((rx * w_x)² + (ry * w_y)²)
+      let w := rotate_vec2 v (-θ)
+      let radius := Float.sqrt ((rx * w.x) ^ 2 + (ry * w.y) ^ 2)
       ⟪v, c⟫ + radius
-  | .rect corner width height =>
-      let p1 := corner
-      let p2 := ![corner 0 + width, corner 1]
-      let p3 := ![corner 0, corner 1 + height]
-      let p4 := ![corner 0 + width, corner 1 + height]
-      #[p1, p2, p3, p4].foldl (fun acc p => max acc ⟪v, p⟫) ⟪v, p1⟫
+  | .rect h w c θ =>
+      envelope_pts (rect_corners h w c θ) v
   | .path _ =>
       -- No semantics defined, conservatively treat as zero envelope
       0.0

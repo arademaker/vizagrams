@@ -10,7 +10,7 @@ def d₁ : GraphicalPrimitive.Prim := {
 }
 
 def d₂ : GraphicalPrimitive.Prim := {
-  geom := GeometricPrimitive.Geom.rect ![0,0] 1 1
+  geom := GeometricPrimitive.Geom.rect 1 1 ![0.5,0.5]
   style := {fill_color := Sty.Color.mk 0 0 0}
 }
 
