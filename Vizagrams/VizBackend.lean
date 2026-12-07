@@ -195,12 +195,10 @@ def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Str
   | .circle r c =>
     .transform (Illuminate.Matrix.translate c.x c.y)
       (.prim (.path (Illuminate.PathData.circle r) fill stroke))
-  | .ellipse rx ry c =>
-    .transform (Illuminate.Matrix.translate c.x c.y)
+  | .ellipse rx ry c θ =>
+    .transform (Illuminate.Matrix.translate c.x c.y * Illuminate.Matrix.rotate θ)
       (.prim (.path (Illuminate.PathData.ellipse rx ry) fill stroke))
-  | .rect c w h =>
-    -- `c` is the bottom-left corner (as in `Envelope.envelope`)
-    path (poly #[c, ![c.x + w, c.y], ![c.x + w, c.y + h], ![c.x, c.y + h]] true)
+  | .rect h w c θ => path (poly (rect_corners h w c θ) true)
   | .polyline pts => .prim (.path ⟨poly pts false⟩ .none stroke)
   | .polygon pts => path (poly pts true)
   | .path d => .prim (.path (parse_path d) fill stroke)

@@ -36,9 +36,10 @@ def gapprox (g h : Geom) (ε : Float := 1e-9) : Bool :=
   match g, h with
   | .line a b, .line c d => vapprox a c ε && vapprox b d ε
   | .circle r c, .circle r' c' => approx r r' ε && vapprox c c' ε
-  | .ellipse rx ry c, .ellipse rx' ry' c' =>
-      approx rx rx' ε && approx ry ry' ε && vapprox c c' ε
-  | .rect c w h, .rect c' w' h' => vapprox c c' ε && approx w w' ε && approx h h' ε
+  | .ellipse rx ry c θ, .ellipse rx' ry' c' θ' =>
+      approx rx rx' ε && approx ry ry' ε && vapprox c c' ε && approx θ θ' ε
+  | .rect h w c θ, .rect h' w' c' θ' =>
+      approx h h' ε && approx w w' ε && vapprox c c' ε && approx θ θ' ε
   | .polyline ps, .polyline qs => ptsapprox ps qs ε
   | .polygon ps, .polygon qs => ptsapprox ps qs ε
   | .path d, .path d' => d == d'

@@ -10,8 +10,9 @@ def p₁ : Prim := {geom := g₁, style := s₁}
 def p₂ : Prim := Prim.line ![0, 0] ![1, 1]
 def f : Mat2Vec2 := {A := !![2, 0; 0, 2], b := ![1, 0]}
 
--- ψ ∘ ϕ is the identity on (unrotated) geometries
-#guard [Geom.line ![0, 0] ![1, 2], .circle 2 ![1, 1], .ellipse 2 1 ![0, 3], .rect ![1, 1] 2 3,
+-- ψ ∘ ϕ is the identity
+#guard [Geom.line ![0, 0] ![1, 2], .circle 2 ![1, 1], .ellipse 2 1 ![0, 3], .rect 3 2 ![1, 1],
+        .ellipse 2 1 ![0, 3] 0.7, .rect 3 2 ![1, 1] (-2.5),
         .polygon #[![0, 0], ![1, 0], ![0, 1]], .text ![1, 1] "a" 2,
         .arc 2 1 ![0, 0] 0.3 0.1 2.0].all fun g => gapprox (ψ (ϕ g)) g
 
@@ -20,6 +21,16 @@ def f : Mat2Vec2 := {A := !![2, 0; 0, 2], b := ![1, 0]}
 #guard (f * p₁).style.fill_color.map (·.g) == some 1
 #guard gapprox (translate ![1, 1] * Geom.line ![0, 0] ![1, 1]) (.line ![1, 1] ![2, 2])
 #guard gapprox (rotate (π / 2) * Geom.circle 1 ![1, 0]) (.circle 1 ![0, 1])
+
+-- rectangles and ellipses keep their rotation (regression: rotating a rect gave an
+-- axis-aligned one)
+#guard gapprox (rotate (π / 4) * Geom.rect 1 2 ![0, 0]) (.rect 1 2 ![0, 0] (π / 4))
+#guard gapprox (rotate (π / 2) * Geom.rect 1 2 ![1, 0]) (.rect 1 2 ![0, 1] (π / 2))
+#guard gapprox (rotate (π / 2) * Geom.ellipse 2 1 ![1, 0]) (.ellipse 2 1 ![0, 1] (π / 2))
+#guard gapprox (scale 2 * Geom.rect 1 2 ![1, 1] 0.3) (.rect 2 4 ![2, 2] 0.3)
+-- a reflection keeps the same region
+#guard gapprox (({A := !![1, 0; 0, -1], b := ![0, 0]} : Mat2Vec2) * Geom.rect 1 2 ![1, 1]) (.rect 1 2 ![1, -1])
+#guard gapprox (rect_from_corner ![0, 0] 2 1) (.rect 1 2 ![1, 0.5])
 
 -- style application: the primitive's own style wins
 #guard (({fill_color := Color.mk 1 0 0} : Style) * p₁ : Prim).style.fill_color.map (·.g) == some 1
