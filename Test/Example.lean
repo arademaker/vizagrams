@@ -3,7 +3,6 @@ import Vizagrams
 open GeometricPrimitive
 open VizBackend
 open GraphicalPrimitive
-open ProofWidgets
 open Sty
 open GraphicalMark
 open FreeMonad
@@ -34,4 +33,4 @@ def bars : GraphicExpression (List Float):= {
   alg := algBar
 }
 
-#html draw₁ ( bars.eval data₁)
+#diagram draw₁ ( bars.eval data₁)

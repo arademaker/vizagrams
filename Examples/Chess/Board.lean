@@ -3,7 +3,6 @@ import Vizagrams
 open GeometricPrimitive
 open VizBackend
 open GraphicalPrimitive
-open ProofWidgets
 open Sty
 open GraphicalMark
 open FreeMonad
@@ -100,7 +99,7 @@ def chessBoard : 𝕋 Mark :=
 def testSquare1 : 𝕋 Mark := makeSquare 0 0  -- Should be light
 def testSquare2 : 𝕋 Mark := makeSquare 0 1  -- Should be dark
 
-#html draw₁ (testSquare1 + testSquare2)
+#diagram draw₁ (testSquare1 + testSquare2)
 
 -- Display the board
-#html draw₁ chessBoard
+#diagram draw₁ chessBoard

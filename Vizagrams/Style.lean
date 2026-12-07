@@ -13,7 +13,7 @@ It includes:
 - `Style`: A container for optional styling attributes like stroke and fill color/width.
 - An `Append` instance for `Style`, allowing composition with the `++` operator.
 
-The module is backend-independent: conversion to a rendering backend (e.g. ProofWidgets SVG)
+The module is backend-independent: conversion to a rendering backend (e.g. Illuminate)
 happens in `Vizagrams.VizBackend`.
 -/
 

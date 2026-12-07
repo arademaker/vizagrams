@@ -1,8 +1,7 @@
 # Vizagrams
 
 [![Lean Action CI](https://github.com/arademaker/vizagrams/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/arademaker/vizagrams/actions/workflows/lean_action_ci.yml)
-[![Lean Version](https://img.shields.io/badge/Lean-4.20.0--rc5-blue)](https://lean-lang.org/)
-[![Mathlib](https://img.shields.io/badge/Mathlib-✓-green)](https://github.com/leanprover-community/mathlib4)
+[![Lean Version](https://img.shields.io/badge/Lean-4.37.0--rc2-blue)](https://lean-lang.org/)
 
 Vizagrams is a visualization framework that integrates **diagramming**
 and **data visualization**, with the goal of providing high
@@ -17,7 +16,11 @@ For the original Julia implementation, visit:
 
 https://github.com/davibarreira/Vizagrams.jl
 
-This Lean implementation is still under development.
+This Lean implementation is still under development. It follows the design described in
+Davi Barreira's thesis *Data Visualization from a Category Theory Perspective*: graphical
+marks are pairs `(A, θ_A)` with `θ_A : A → 𝕋 (Array Prim)`, diagrams are trees in the free
+monad `𝕋`, and rendering is delegated to [Illuminate](https://github.com/leanprover/illuminate),
+the library's only dependency.
 
 ## Project Structure
 
@@ -25,23 +28,23 @@ The Vizagrams library is organized into the following core modules:
 
 ### Core Modules
 
-- **[LinearAlgebra](Vizagrams/LinearAlgebra.lean)** - Mathematical foundation for 2D geometric operations. Provides vector spaces (`Vec2`), affine transformations (`Mat2Vec2`), and geometric operations following Felix Klein's Erlanger Program.
+- **[LinearAlgebra](Vizagrams/LinearAlgebra.lean)** - Mathematical foundation for 2D geometric operations. Provides 2D vectors (`Vec2`, written `![x, y]`), 2×2 matrices (`Mat2`, written `!![a, b; c, d]`), affine transformations (`Mat2Vec2`), and geometric operations following Felix Klein's Erlanger Program.
 
 - **[Geom](Vizagrams/Geom.lean)** - Geometric primitives with two representations:
   - `Geom`: Semantic representation (intuitive for users, e.g., circle defined by center and radius)
   - `CovGeom`: Covariant representation (points-based, ideal for applying transformations)
 
-- **[Style](Vizagrams/Style.lean)** - Styling primitives for geometric objects. Defines `Style` structures with attributes like stroke/fill colors and widths, with composable styling via the `++` operator.
+- **[Style](Vizagrams/Style.lean)** - Styling primitives for geometric objects. Defines `Color` and `Style` (stroke/fill colors and stroke width, in pixels or diagram units), with composable styling via the `++` operator.
 
 - **[Prim](Vizagrams/Prim.lean)** - Graphical primitives that combine geometry with style, forming the basic building blocks of diagrams.
 
-- **[Mark](Vizagrams/Mark.lean)** - Higher-level graphical marks that can be composed and transformed to create complex visualizations.
+- **[FreeMonad](Vizagrams/FreeMonad.lean)** - Free monad `𝕋` over the expression functor `F` (composition and graphical transformation `ℍ = G × S`), with `μ`, catamorphisms, and the evaluation `alg_θ : 𝕋 (Array Prim) → Array Prim`.
 
-- **[FreeMonad](Vizagrams/FreeMonad.lean)** - Free monad structure (`𝕋`) providing compositional semantics for graphical marks. Enables building complex diagrams through algebraic composition (`+`) and transformation (`*`) operators.
+- **[Mark](Vizagrams/Mark.lean)** - Graphical marks: `MarkInterface` (`θ : A → 𝕋 (Array Prim)`), marks built from other marks with `MarkInterface.ofζ`, mark trees `𝕋 Mark` with `+` (composition) and `*` (transformation), and their evaluation `flat`.
 
 - **[Envelope](Vizagrams/Envelope.lean)** - Envelope functions and bounding box operations for layout. Provides precise positioning, alignment, and spatial composition using directional operators (`→`, `←`, `↑`, `↓`).
 
-- **[VizBackend](Vizagrams/VizBackend.lean)** - Rendering backend that converts abstract diagram representations to SVG output using ProofWidgets.
+- **[VizBackend](Vizagrams/VizBackend.lean)** - Rendering through [Illuminate](https://github.com/leanprover/illuminate): `#diagram draw t` shows a diagram in the infoview, `to_svg`/`save_svg` produce SVG files.
 
 - **[GraphicExpression](Vizagrams/GraphicExpression.lean)** - Expression types for graphic specifications.
 
@@ -59,7 +62,8 @@ Learn Vizagrams through hands-on tutorials in [Test/Tutorials](Test/Tutorials/):
 
 ## Building and Testing
 
-The repository defines three lake libraries, all built by default:
+The only dependency is [Illuminate](https://github.com/leanprover/illuminate). The
+repository defines three lake libraries, all built by default:
 
 - `Vizagrams` (`Vizagrams/`) — the library itself; it contains no tests.
 - `VizagramsTest` (`Test/`) — the test suite. `Test/Validation/` holds one file per
@@ -69,11 +73,16 @@ The repository defines three lake libraries, all built by default:
   chess board.
 
 ```
-lake exe cache get   # download prebuilt Mathlib
 lake build           # library + tests + examples
 ```
 
 CI runs the same build on every pull request.
+
+To get an SVG file instead of the infoview preview, use `save_svg`:
+
+```lean
+#eval save_svg "composition.svg" composition default_frame
+```
 
 ## Installation
 To use Vizagrams in your Lean project, add it as a dependency in your lakefile.lean:
@@ -107,13 +116,11 @@ Start by importing the necessary modules and creating simple shapes:
 import Vizagrams
 
 open VizBackend
-open ProofWidgets Svg
-
 open Sty
 -- Simple circle
-def circle := NewCircle 1 ![1,1] {fillColor := Color.mk 1 0 0}
+def circle := new_circle 1 ![1,1] {fill_color := Color.mk 1 0 0}
 
-#html draw circle defaultFrame
+#diagram draw circle default_frame
 ```
 </td>
 <td width="50%" style="border: none;">
@@ -135,18 +142,18 @@ open LinearAlgebra
 open FreeMonad
 open GraphicalMark
 
-def square := NewPolygon #[![-1,-1], ![-1,1], ![1,1], ![1,-1]]
-#html draw square defaultFrame
+def square := new_polygon #[![-1,-1], ![-1,1], ![1,1], ![1,-1]]
+#diagram draw square default_frame
 def rotated := rotate (π/4) * square
-#html draw rotated defaultFrame
+#diagram draw rotated default_frame
 -- Scaling and styling
 
-def styled := ℍ.mk {fillColor := Color.mk 1 0 0,
-                    strokeColor := Color.mk 0 0 1,
-                    strokeWidth := Sty.StyleSize.px 4}
+def styled := ℍ.mk {fill_color := Color.mk 1 0 0,
+                    stroke_color := Color.mk 0 0 1,
+                    stroke_width := Sty.StyleSize.px 4}
                    (scale 2) 
 
-#html draw (styled * (square: 𝕋 Mark)) defaultFrame
+#diagram draw (styled * (square: 𝕋 Mark)) default_frame
 ```
 </td>
 <td width="50%" style="border: none;">
@@ -165,15 +172,15 @@ Combine multiple marks using the `+` operator:
 
 ```lean
 def blueCircle := 
-    NewCircle 1 ![0,0] {fillColor := Color.mk 0 0 1}
+    new_circle 1 ![0,0] {fill_color := Color.mk 0 0 1}
 
 def redTriangle := 
-    NewPolygon #[![-0.85,-0.5],![0.85,-0.5],![0,1]]
-                               {fillColor := Color.mk 1 0 0}
+    new_polygon #[![-0.85,-0.5],![0.85,-0.5],![0,1]]
+                               {fill_color := Color.mk 1 0 0}
 def greenSquare := 
     scale 0.5 * 
-    NewPolygon #[![-1,-1], ![-1,1], ![1,1], ![1,-1]]
-                {fillColor := Color.mk 0 1 0}
+    new_polygon #[![-1,-1], ![-1,1], ![1,1], ![1,-1]]
+                {fill_color := Color.mk 0 1 0}
 
 -- Combine all three shapes
 def composition := 
@@ -181,7 +188,7 @@ def composition :=
     (redTriangle : 𝕋 Mark) + 
     (greenSquare : 𝕋 Mark)
 
-#html draw composition defaultFrame
+#diagram draw composition default_frame
 ```
 </td>
 <td width="50%" style="border: none;">
@@ -200,11 +207,11 @@ Use envelope-based positioning for precise layout:
 
 ```lean
 def c₁ : 𝕋 Mark := 
-  NewCircle 1 ![0,0] {fillColor := Color.mk 1 0 0}
+  new_circle 1 ![0,0] {fill_color := Color.mk 1 0 0}
 
 def c₂ : 𝕋 Mark := 
-  NewPolygon #[![0,-0.5], ![1,-0.5], ![1,0.5], ![0,0.5]]
-                     {fillColor := Color.mk 0 0 1}
+  new_polygon #[![0,-0.5], ![1,-0.5], ![1,0.5], ![0,0.5]]
+                     {fill_color := Color.mk 0 0 1}
 
 -- Place c₂ to the right of c₁ with gap of 1 unit
 def layout := c₁ →[1] c₂
@@ -212,7 +219,7 @@ def layout := c₁ →[1] c₂
 -- Vertical layout: c₁ above c₂
 def vLayout := c₁ ↑[0.5] c₂
 
-#html draw layout defaultFrame
+#diagram draw layout default_frame
 ```
 </td>
 <td width="50%" style="border: none;">
@@ -232,14 +239,14 @@ def vLayout := c₁ ↑[0.5] c₂
 def innerDiagram : 𝕋 Mark:= blueCircle →[1] redTriangle
 
 -- Use it as part of a larger diagram
-def outerCircle := NewCircle 2.5 ![0,0]
-  {fillColor := Color.mk 1 1 1,
-   strokeColor := Color.mk 0 0 0,
-   strokeWidth := Sty.StyleSize.px 1}
+def outerCircle := new_circle 2.5 ![0,0]
+  {fill_color := Color.mk 1 1 1,
+   stroke_color := Color.mk 0 0 0,
+   stroke_width := Sty.StyleSize.px 1}
 
 def final := outerCircle + innerDiagram
 
-#html draw final defaultFrame
+#diagram draw final default_frame
 ```
 </td>
 <td width="50%" style="border: none;">

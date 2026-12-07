@@ -1,0 +1,78 @@
+import Test.Helpers
+
+/-! # Tests for `Vizagrams.VizBackend` (rendering through Illuminate) -/
+
+open LinearAlgebra GeometricPrimitive GraphicalPrimitive GraphicalMark FreeMonad Sty
+open VizBackend Test
+
+/-- Illuminate's envelope of a diagram in direction `v` (`none` if empty). -/
+def ienv (d : Illuminate.Diagram Illuminate.SVG) (v : Vec2) : Option Float :=
+  match d.getEnvelope with
+  | .nonempty f => some (f ⟨v.x, v.y⟩)
+  | .empty => none
+
+def dirs : List Vec2 := [![1, 0], ![-1, 0], ![0, 1], ![0, -1], normalize ![1, 1]]
+
+/-- The *rendered* geometry (`geom_to_diagram`, before the envelope is overridden) has the same
+extent as Vizagrams' envelope in the axis directions, where Illuminate's path envelopes are
+exact. This catches orientation/corner mistakes in the translation. Shapes straddle the origin,
+since Illuminate's path envelopes always include it. -/
+def renders_like_envelope (g : Geom) (ε : Float := 1e-6) : Bool :=
+  let d := geom_to_diagram g (.solid {}) { width := 0 } Illuminate.Color.black
+  [![1, 0], ![-1, 0], ![0, 1], ![0, -1]].all fun v => match ienv d v with
+    | some e => approx e (Envelope.envelope g v) ε
+    | none => false
+
+#guard renders_like_envelope (.circle 1 ![0.5, -0.3])
+#guard renders_like_envelope (.ellipse 2 1 ![0.5, -0.5])
+-- `rect` corner is bottom-left in both the envelope and the rendering (regression)
+#guard renders_like_envelope (.rect ![-1, -2] 3 5)
+#guard renders_like_envelope (.polygon #[![-1, -1], ![3, 0], ![1, 2]])
+#guard renders_like_envelope (.line ![-1, -2] ![2, 5])
+#guard renders_like_envelope (.polyline #[![-1, 0], ![1, 3], ![4, -1]])
+-- Béziers are y-up like everything else (regression: qbezier was not y-flipped);
+-- Vizagrams samples the curve, hence the tolerance
+#guard renders_like_envelope (.qbezier ![-1, -1] (![1, 2], ![2, -1])) 1e-2
+#guard renders_like_envelope (.cbezier ![-1, -1] (![0, 2], ![2, 2], ![2, -1])) 1e-2
+#guard renders_like_envelope (.arc 2 1 ![0.5, 0.5] 0 0 (3 * π / 2)) 1e-2
+
+/-- The final diagram carries Vizagrams' exact envelope in every direction, also far from
+the origin (Illuminate would include the origin, and approximate curves diagonally). -/
+def has_envelope (g : Geom) : Bool :=
+  let d := to_diagram #[{ geom := g, style := { fill_color := Color.mk 1 0 0 } }]
+  [![1, 0], ![-1, 0], ![0, 1], ![0, -1], normalize ![1, 1], normalize ![-1, 2]].all fun v =>
+    match ienv d v with
+    | some e => approx e (Envelope.envelope g v)
+    | none => false
+
+#guard has_envelope (.circle 1 ![20, 30])
+#guard has_envelope (.rect ![10, 20] 3 4)
+#guard has_envelope (.polygon #[![5, 5], ![8, 5], ![6, 9]])
+-- stroked primitives are enlarged by half the stroke width
+def stroked : Prim :=
+  { geom := .circle 1 ![10, 0]
+    style := { stroke_color := Color.mk 0 0 0, stroke_width := StyleSize.abs 0.5 } }
+#guard ((ienv (to_diagram #[stroked]) ![1, 0]).map (approx · 11.25)) == some true
+
+-- SVG path data is parsed in diagram units, y up
+#guard ((ienv (to_diagram #[{ geom := .path "M 0 0 L 2 0 l 0 3 Z", style := {} }]) ![0, 1]).map
+  (approx · 3)) == some true
+
+-- painting order: later primitives are drawn on top
+def redThenBlue : 𝕋 Mark :=
+  (new_circle 1 ![0, 0] { fill_color := Color.mk 1 0 0 } : Mark) +
+  (new_circle 1 ![1, 0] { fill_color := Color.mk 0 0 1 } : Mark)
+def svg := to_svg redThenBlue
+#guard svg.startsWith "<svg"
+#guard match (svg.splitOn "rgb(255,0,0)").head?.map (·.length),
+             (svg.splitOn "rgb(0,0,255)").head?.map (·.length) with
+  | some r, some b => r < b
+  | _, _ => false
+
+-- a frame sets the extent of the drawing
+def framed := draw redThenBlue (some { xmin := -5, ymin := -2, width := 20, height := 8 })
+def framedExtent : List (Option Float) := [![1, 0], ![-1, 0], ![0, 1], ![0, -1]].map (ienv framed)
+#guard (framedExtent.zip [15, 5, 6, 2]).all fun (e, x) => (e.map (approx · x)) == some true
+
+-- empty diagrams render without errors
+#guard (to_svg (Mark.mk Nil.mk : 𝕋 Mark)).length > 0
