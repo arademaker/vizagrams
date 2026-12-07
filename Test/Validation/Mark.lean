@@ -53,3 +53,14 @@ def row : Mark := Mark.mk (Row.mk 3)
 
 -- 𝕋 Mark is itself a mark
 #guard (Mark.mk twoCircles).flatten.size == 2
+
+-- geometric and style transformations act on marks and trees directly, as (g, id_S) and
+-- (id_G, s) (thesis §4.1.4)
+def tree₀ : 𝕋 Mark := markCircle
+#guard gapprox ((flat (rotate (π / 2) * (translate ![1, 0] * tree₀)))[0]!).geom (.circle 1 ![0, 1])
+#guard gapprox ((flat (translate ![2, 0] * markCircle))[0]!).geom (.circle 1 ![2, 0])
+#guard ((flat (({fill_color := Sty.Color.mk 0 1 0} : Sty.Style) * tree₀))[0]!).style.fill_color.map (·.g)
+  == some 1
+#guard ((flat (({fill_color := Sty.Color.mk 0 1 0} : Sty.Style) * markCircle))[0]!).style.fill_color.map (·.g)
+  == some 1
+#guard gapprox ((flat ((translate ![0, 5] : ℍ) * markCircle))[0]!).geom (.circle 1 ![0, 5])
