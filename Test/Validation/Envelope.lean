@@ -53,3 +53,12 @@ def l : 𝕋 Mark := (farLeft : Mark)
 -- arcs include their end point (regression: the last sample stopped short of `final`)
 #guard approx (envelope (.arc 1 1 ![0, 0] 0 0 (π / 2)) ![0, 1]) 1 1e-9
 #guard approx (envelope (.arc 2 1 ![0, 0] 0 0 (3 * π / 2)) ![0, -1]) 1 1e-3
+
+-- slice: a quarter pie starting downwards, i.e. spanning the angles [-π/2, 0]
+#guard approx (envelope (.slice 1 0 ![0, 0] (π / 2)) ![1, 0]) 1
+#guard approx (envelope (.slice 1 0 ![0, 0] (π / 2)) ![0, -1]) 1
+#guard approx (envelope (.slice 1 0 ![0, 0] (π / 2)) ![0, 1]) 0
+#guard approx (envelope (.slice 1 0 ![0, 0] (π / 2)) ![-1, 0]) 0
+#guard approx (envelope (.slice 1 0 ![0, 0] (π / 2)) ![1, -1]) 1
+-- annular: the inner radius bounds it in the opposite direction
+#guard approx (envelope (.slice 2 1 ![0, 0] (π / 2)) ![-1, 1]) (-(Float.sqrt 2) / 2)

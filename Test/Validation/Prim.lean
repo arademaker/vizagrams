@@ -46,3 +46,12 @@ def f : Mat2Vec2 := {A := !![2, 0; 0, 2], b := ![1, 0]}
 #guard ((p₁ ⊕ p₂) ⊕ (p₂ ⊕ p₁)).size == 4
 #guard gapprox ((p₂ ⊕ p₁)[0]!).geom p₂.geom
 #guard ((f * (p₁ ⊕ p₂) : Array Prim).map (·.geom)).size == 2
+
+-- slices (`Slice(rmajor, rminor, c, ang, θ)` of Vizagrams.jl)
+#guard gapprox (ψ (ϕ (Geom.slice 2 1 ![1, 1] 1.2 0.5))) (.slice 2 1 ![1, 1] 1.2 0.5)
+#guard gapprox (ψ (ϕ (Geom.slice 2 0 ![0, 0] 4.5 3))) (.slice 2 0 ![0, 0] 4.5 3)
+#guard gapprox (rotate (π / 2) * Geom.slice 2 1 ![1, 0] 1) (.slice 2 1 ![0, 1] 1 (π / 2))
+#guard gapprox (scale 2 * Geom.slice 2 1 ![1, 0] 1 0.5) (.slice 4 2 ![2, 0] 1 0.5)
+-- a reflection across the y axis maps the slice [θ, θ + ang] to [-θ - ang, -θ]
+-- (regression check for the extra orientation point)
+#guard gapprox ((reflect (π / 2)) * Geom.slice 1 0 ![0, 0] 1 0.5) (.slice 1 0 ![0, 0] 1 (2 * π - 1.5))

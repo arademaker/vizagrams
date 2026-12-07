@@ -44,6 +44,10 @@ inductive Geom where
   | arc      (rx ry : Float) (c : Vec2) (rot init final : Float)
   | qbezier  (moveto : Vec2) (qbezier_curveto : Vec2 × Vec2)
   | cbezier  (moveto : Vec2) (cbezier_curveto : Vec2 × Vec2 × Vec2)
+  /-- Annular sector (`Slice(rmajor, rminor, c, ang, θ)` in Vizagrams.jl): radii `rmajor ≥
+  rminor ≥ 0` around `c`, spanning the angle `ang` counter-clockwise from the direction
+  `θ - π/2` (so `θ = 0` starts pointing down). `rminor = 0` gives a pie slice. -/
+  | slice    (rmajor rminor : Float) (c : Vec2) (ang : Float) (θ : Float := 0)
 deriving Repr, Inhabited
 
 /--
@@ -67,6 +71,10 @@ inductive CovGeom where
   | arc      (p1 p2 c p4 p5 : Vec2)
   | qbezier  (moveto : Vec2) (qbezier_curveto : Vec2 × Vec2)
   | cbezier  (moveto : Vec2) (cbezier_curveto : Vec2 × Vec2 × Vec2)
+  /-- `CovSlice` of Vizagrams.jl (center, outer start, outer end, inner start) plus the
+  middle of the outer arc, which tells the orientation apart so that reflections give the
+  right slice. -/
+  | slice    (c pStart pEnd pInner pMid : Vec2)
 deriving Repr
 
 /--
@@ -81,6 +89,16 @@ def rect_corners (h w : Float) (c : Vec2) (θ : Float) : Array Vec2 :=
 /-- The axis-aligned rectangle with bottom-left corner `corner`, width `w` and height `h`. -/
 def rect_from_corner (corner : Vec2) (w h : Float) : Geom :=
   .rect h w (corner + ![w / 2, h / 2])
+
+/-- The point at angle `α` (measured as in `Geom.slice`, from the downward direction) and
+distance `r` from `c`. -/
+def slice_point (c : Vec2) (r α : Float) : Vec2 :=
+  c + rotate_vec2 ![r, 0] (α - π / 2)
+
+/-- The angle of a slice, kept below 2π as in Vizagrams.jl (a full turn would make its
+start and end coincide). -/
+def slice_angle (ang : Float) : Float :=
+  if ang ≥ 2 * π then 2 * π * 0.999999 else max ang 0
 
 /-- Converts a semantic `Geom` to its covariant representation `CovGeom`. -/
 def ϕ : Geom → CovGeom
@@ -105,6 +123,10 @@ def ϕ : Geom → CovGeom
       .arc p1 p2 c p4 p5
   | .qbezier m cv          => .qbezier m cv
   | .cbezier bpts cpts     => .cbezier bpts cpts
+  | .slice rM rm c ang θ   =>
+      let ang := slice_angle ang
+      .slice c (slice_point c rM θ) (slice_point c rM (θ + ang)) (slice_point c rm θ)
+        (slice_point c rM (θ + ang / 2))
 
 /-- Converts a covariant `CovGeom` back to its semantic representation `Geom`. -/
 def ψ : CovGeom → Geom
@@ -141,6 +163,12 @@ def ψ : CovGeom → Geom
       .arc rx ry c rot i f
   | .qbezier m cv          => .qbezier m cv
   | .cbezier bpts cpts     => .cbezier bpts cpts
+  | .slice c pS pE pI pM   =>
+      -- The slice runs counter-clockwise from `pS` to `pE` through `pM`; after a reflection
+      -- it runs clockwise, i.e. counter-clockwise from `pE` to `pS`.
+      let (s, e) := if cross (pS - c) (pM - c) ≥ 0 then (pS, pE) else (pE, pS)
+      .slice ‖(pS - c)‖ ‖(pI - c)‖ c (angle_ccw (s - c) (e - c))
+        (angle_ccw ![0, -1] (s - c))
 
 /-- Defines the action of a `Mat2Vec2` transformation on a `CovGeom`. -/
 instance : HMul Mat2Vec2 CovGeom CovGeom where
@@ -159,6 +187,7 @@ instance : HMul Mat2Vec2 CovGeom CovGeom where
         .qbezier (g ▷ m) (g ▷ cp, g ▷ trg)
     | .cbezier m (p1, p2, p3) =>
         .cbezier (g ▷ m) (g ▷ p1, g ▷ p2, g ▷ p3)
+    | .slice c pS pE pI pM => .slice (g ▷ c) (g ▷ pS) (g ▷ pE) (g ▷ pI) (g ▷ pM)
 
 /--
 Defines the action of a `Mat2Vec2` transformation on a `Geom`.

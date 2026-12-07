@@ -154,6 +154,12 @@ optional rotation `θ` around the center. -/
 def Prim.ellipse (rx ry : Float) (c : Vec2) (style : Style := {}) (θ : Float := 0) : Prim :=
   mk (Geom.ellipse rx ry c θ) style
 
+/-- Create a slice primitive (see `Geom.slice`): an annular sector of radii `rmajor ≥ rminor`
+around `c` spanning `ang` counter-clockwise from the direction `θ - π/2`. -/
+def Prim.slice (rmajor rminor : Float) (c : Vec2) (ang : Float) (θ : Float := 0)
+    (style : Style := {}) : Prim :=
+  mk (Geom.slice rmajor rminor c ang θ) style
+
 /-- Create a polygon primitive with specified vertices and optional style. -/
 def Prim.polygon (points : Array Vec2) (style : Style := {}) : Prim :=
   mk (Geom.polygon points) style
