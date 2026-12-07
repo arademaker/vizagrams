@@ -3,7 +3,7 @@ Copyright (c) 2025 Henrique Borges. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Davi Barreira, Henrique Borges, Alexandre Rademaker
 -/
-import Vizagrams.Mark
+import Vizagrams.Prim
 
 /-!
 # Free Monad for Compositional Graphics
@@ -25,29 +25,20 @@ The free monad `𝕋 α` represents a tree of operations that can be:
 - `s : Style` — styling attributes (color, stroke, etc.)
 - `g : Mat2Vec2` — geometric transformations (rotation, scaling, translation)
 
+`ℍ` is a monoid (`ℍ.id`, `*`): `act (x * y) t` renders as `act x (act y t)`.
+
 ## Algebra and Evaluation
 
 The free monad is "free" because it builds an abstract syntax tree of operations without
-immediately evaluating them. The algebra `alg_θ` interprets this tree into concrete primitives:
+immediately evaluating them. Trees are folded with catamorphisms (`𝕋.cata`, `𝕋.mcata`);
+the evaluation of diagram trees is `alg_θ = 𝕋.cata alg`:
 
 ```
-𝕋 Mark → Array Prim
+𝕋 (Array Prim) → Array Prim
 ```
 
-This deferred evaluation allows for optimization and reasoning about diagram structure.
-
-## Usage Examples
-
-```lean
--- Compose marks
-let diagram := circle + square                  -- 𝕋.comp
-
--- Apply transformations
-let rotated := rotate (π/4) * square            -- 𝕋.act
-
--- Combine both
-let complex := (rotate (π/4) * square) + circle
-```
+Trees of graphical marks (`𝕋 Mark`), the `+`/`*` operators on them and their evaluation
+`flat` are defined in `Vizagrams.Mark`, on top of this module.
 
 ## Theoretical Foundation
 
@@ -55,11 +46,10 @@ This follows the free monad construction from category theory:
 - `𝕋` is the free monad over the functor `F`
 - `η` (eta) is the unit of the monad (pure)
 - `μ` (mu) is the multiplication (join/flatten)
-- The monad laws hold by construction
+- The monad laws hold by construction (checked on examples in `Test/Validation/FreeMonad.lean`)
 -/
 
 open GraphicalPrimitive
-open GraphicalMark
 open Sty
 open LinearAlgebra
 
@@ -69,8 +59,8 @@ namespace FreeMonad
 **ℍ (Graphical Transformation)**: Combines styling and geometric transformations.
 
 This structure represents both visual styling and spatial transformations that can be
-applied to graphical marks. The name ℍ is chosen to represent a "homomorphism" or
-transformation in the categorical sense.
+applied to graphical marks. In the thesis this is the product `H = G × S` of the affine
+group `G` and the style monoid `S`.
 
 **Components:**
 - `s : Style` — Styling attributes (fill color, stroke color, stroke width)
@@ -86,53 +76,68 @@ structure ℍ where
   s : Style
   g : Mat2Vec2
 
-/-- Coerce a `Style` into `ℍ` by using the identity transformation (scale 1). -/
+/-- The neutral transformation: empty style and identity map. -/
+def ℍ.id : ℍ := ⟨{}, identity⟩
+
+/-- Coerce a `Style` into `ℍ` by using the identity transformation. -/
 instance : Coe Style ℍ where
-  coe st := ℍ.mk st (scale 1)
+  coe st := ℍ.mk st identity
 
 /-- Coerce a geometric transformation `Mat2Vec2` into `ℍ` with empty styling. -/
 instance : Coe Mat2Vec2 ℍ where
   coe Ab := ℍ.mk {} Ab
 
 /--
-Multiplication of transformations composes styles (via `++`) while keeping the first transformation.
-This allows chaining transformations like `h1 * h2`.
+Composition of graphical transformations (the monoid `H = G × S`).
+
+`x * y` means "apply `y` first, then `x`": the geometric parts are composed
+(`x.g ∘ₜ y.g`) and the styles are merged (`x.s ++ y.s`, so the inner `y.s` wins on
+conflicts, matching how styles are applied to primitives). Hence
+`act (x * y) t` renders exactly as `act x (act y t)`.
 -/
 instance : Mul ℍ where
-  mul x y := ℍ.mk ( x.s ++ y.s) ( x.g )
+  mul x y := ℍ.mk (x.s ++ y.s) (x.g ∘ₜ y.g)
 
+universe u v
 
-universe u
+/--
+**F (Expression Functor)**: one layer of a diagram expression — either a composition of
+two sub-expressions or a graphical transformation applied to a sub-expression.
+`𝕋` is the free monad over `F`.
+-/
+inductive F (α : Type u) where
+  | comp : α → α → F α
+  | act : ℍ → α → F α
+
+/-- `F` is a functor. -/
+def F.map {α : Type u} {β : Type v} (f : α → β) : F α → F β
+  | .comp x y => .comp (f x) (f y)
+  | .act h x => .act h (f x)
+
+instance : Functor F where
+  map := F.map
 
 /--
 **𝕋 (Free Monad Tree)**: The central data structure for compositional graphics.
 
-The free monad `𝕋 α` builds an abstract syntax tree of graphical operations:
+The free monad `𝕋 α` over `F` builds an abstract syntax tree of graphical operations:
 - `pure x`: A leaf node containing a value of type `α`
 - `comp t1 t2`: Composition node combining two trees (visualized as `t1 + t2`)
 - `act h t`: Transformation node applying `ℍ` to a tree (visualized as `h * t`)
 
-**Key Properties:**
-- Deferred evaluation: operations build a tree without immediate rendering
-- Compositional: combine simple marks into complex diagrams
-- Algebraic: supports monadic operations (pure, bind)
-- Universe polymorphic: works across different type universes
-
 **Evaluation:**
-The tree is interpreted into concrete primitives via the algebra `alg_θ : 𝕋 Mark → Array Prim`.
+A tree of diagrams is interpreted into concrete primitives via `alg_θ : 𝕋 (Array Prim) → Array Prim`.
 -/
 inductive 𝕋 (α : Type u) where
   | pure : α → 𝕋 α
   | comp : 𝕋 α → 𝕋 α → 𝕋 α
   | act : ℍ → 𝕋 α → 𝕋 α
 
-
 /--
 Map a function over the values in a tree, preserving the tree structure.
 This makes `𝕋` a functor.
 -/
-def 𝕋.map (f : α → β) (a : 𝕋 α) : 𝕋 β :=
-  match a with
+def 𝕋.map {α : Type u} {β : Type v} (f : α → β) : 𝕋 α → 𝕋 β
   | 𝕋.pure x => 𝕋.pure (f x)
   | 𝕋.comp x y => 𝕋.comp (𝕋.map f x) (𝕋.map f y)
   | 𝕋.act h x => 𝕋.act h (𝕋.map f x)
@@ -142,31 +147,41 @@ instance : Functor 𝕋 where
   map := 𝕋.map
 
 /--
+**mcata (monadic catamorphism)**: fold a tree using `leaf` on the leaves and the
+`F`-algebra `ρ` on the inner nodes.
+-/
+def 𝕋.mcata {α : Type u} {β : Type v} (leaf : α → β) (ρ : F β → β) : 𝕋 α → β
+  | 𝕋.pure x => leaf x
+  | 𝕋.comp x y => ρ (.comp (𝕋.mcata leaf ρ x) (𝕋.mcata leaf ρ y))
+  | 𝕋.act h x => ρ (.act h (𝕋.mcata leaf ρ x))
+
+/--
+**cata (catamorphism)**: the unique `F`-algebra homomorphism from `𝕋 α` to `(α, alg)`;
+it evaluates a tree with the algebra `alg : F α → α`.
+-/
+def 𝕋.cata {α : Type u} (alg : F α → α) : 𝕋 α → α :=
+  𝕋.mcata id alg
+
+/--
 **η (eta, unit)**: Lifts a value into the free monad.
 This is the monadic `pure` operation.
 -/
-def η : α → 𝕋 α := fun a => 𝕋.pure a
+def η {α : Type u} : α → 𝕋 α := fun a => 𝕋.pure a
 
 /--
-**μ (mu, multiplication)**: Flattens a nested tree `𝕋 (𝕋 α)` into `𝕋 α`.
-
-This is the monadic join operation. It handles transformation composition:
-when two transformations are nested (`act h (act h' t)`), they are composed
-into a single transformation (`act (h * h') t`).
+**μ (mu, multiplication)**: Flattens a nested tree `𝕋 (𝕋 α)` into `𝕋 α` by grafting the
+inner trees at the leaves. Inner nodes (compositions and transformations) are kept.
 -/
-def μ : 𝕋 (𝕋 α) → 𝕋 α
+def μ {α : Type u} : 𝕋 (𝕋 α) → 𝕋 α
   | 𝕋.pure x => x
   | 𝕋.comp x y => 𝕋.comp (μ x) (μ y)
-  | 𝕋.act h x =>
-    match x with
-      | 𝕋.act h' y => 𝕋.act (h * h') (μ y)
-      | a => μ a
+  | 𝕋.act h x => 𝕋.act h (μ x)
 
 /--
 Monadic bind for the free monad: composes `ma : 𝕋 α` with `f : α → 𝕋 β`.
 Defined as `μ ∘ map f`.
 -/
-def free_bind : (𝕋 α) → (α → 𝕋 β) → (𝕋 β) :=
+def free_bind {α β : Type u} : (𝕋 α) → (α → 𝕋 β) → (𝕋 β) :=
   fun ma f => (μ ∘ (𝕋.map f)) ma
 
 /-- `𝕋` is a monad with `η` as unit and `free_bind` as bind. -/
@@ -182,111 +197,22 @@ def apply_h (h : ℍ) (prims : Array Prim) : Array Prim :=
   prims.map (fun p => h.s * (h.g * p))
 
 /--
-**alg_θ (Algebra Theta)**: The evaluation algebra for the free monad.
+The `F`-algebra on diagrams (`Array Prim`): composition is concatenation and a
+transformation is applied to every primitive.
+-/
+def alg : F (Array Prim) → Array Prim
+  | .comp x y => x ⊕ y
+  | .act h x => apply_h h x
+
+/--
+**alg_θ (Algebra Theta)**: The evaluation of a diagram tree, `cata alg`.
 
 Interprets a tree of primitive arrays into a single array of primitives:
 - `pure x`: Return the array as-is
 - `comp x y`: Concatenate the arrays from both branches (using `⊕`)
 - `act h x`: Apply transformation `h` to the evaluated array from `x`
-
-This is a catamorphism (fold) over the tree structure.
 -/
-def alg_θ : 𝕋 (Array Prim) → Array Prim
-  | 𝕋.pure x => x
-  | 𝕋.comp x y => (alg_θ x) ⊕ (alg_θ y)
-  | 𝕋.act h x => apply_h h (alg_θ x)
-
-/--
-**flat**: Evaluates a tree of marks into an array of primitives.
-
-This is the main evaluation function that:
-1. Maps `Mark.θ` over the tree to get `𝕋 (Array Prim)`
-2. Evaluates the tree using the algebra `alg_θ` to get `Array Prim`
-
-**Type signature:** `𝕋 Mark → Array Prim`
-
-This flattens the compositional structure into drawable primitives.
--/
-def flat (t : 𝕋 Mark) : Array Prim := alg_θ ((𝕋.map Mark.θ) t)
-
-/-!
-### Operator Instances
-
-These instances provide intuitive syntax for building diagrams:
-- `h * mark`: Apply transformation `h` to a mark (left multiplication)
-- `mark * h`: Apply transformation `h` to a mark (right multiplication)
-- `mark1 + mark2`: Compose two marks side-by-side
-- Automatic coercion from `Mark` to `𝕋 Mark`
--/
-
-/-- Left multiplication: `h * t` applies transformation `h` to tree `t`. -/
-instance : HMul ℍ (𝕋 Mark) (𝕋 Mark) :=
-  ⟨fun h t => 𝕋.act h t⟩
-
-/-- Right multiplication: `t * h` applies transformation `h` to tree `t`. -/
-instance : HMul (𝕋 Mark) ℍ (𝕋 Mark) :=
-  ⟨fun t h => 𝕋.act h t⟩
-
-/-- Automatically lift a `Mark` into the free monad `𝕋 Mark`. -/
-instance : Coe Mark (𝕋 Mark) where
-  coe m := 𝕋.pure m
-
-/-- Composition: `t1 + t2` combines two trees. -/
-instance : HAdd (𝕋 Mark) (𝕋 Mark) (𝕋 Mark) where
-  hAdd m1 m2 := 𝕋.comp m1 m2
-
-/-- Composition: `mark + tree` lifts mark and composes. -/
-instance : HAdd Mark (𝕋 Mark) (𝕋 Mark) where
-  hAdd m t := 𝕋.comp (𝕋.pure m) t
-
-/-- Composition: `tree + mark` lifts mark and composes. -/
-instance : HAdd (𝕋 Mark) Mark (𝕋 Mark) where
-  hAdd t m := 𝕋.comp t (𝕋.pure m)
-
-/-- Universe-polymorphic left multiplication. -/
-instance : HMul ℍ (𝕋 Mark.{u}) (𝕋 Mark.{u}) :=
-  ⟨fun h t => 𝕋.act h t⟩
-
-/-- Universe-polymorphic right multiplication. -/
-instance : HMul (𝕋 Mark.{u}) ℍ (𝕋 Mark.{u}) :=
-  ⟨fun t h => 𝕋.act h t⟩
-
-/-- Universe-polymorphic coercion from `Mark` to `𝕋 Mark`. -/
-instance : Coe Mark.{u} (𝕋 Mark.{u}) where
-  coe m := 𝕋.pure m
-
-/-!
-### Universe Polymorphism
-
-To support composition across different type universes, we provide `ulift` and
-universe-polymorphic instances. This allows combining marks from different
-universe levels seamlessly.
--/
-
-/--
-**ulift**: Lift a tree from universe `u+1` to universe `max u v + 1`.
-This enables composition of marks across different universe levels.
--/
-def 𝕋.ulift (a : 𝕋.{u+1} Mark ) : 𝕋.{(max u v) + 1} (Mark) :=
-  match a with
-  | .pure x => .pure x.ulift
-  | .comp s t => .comp s.ulift t.ulift
-  | .act h t  => .act h (𝕋.ulift t)
-
-/-- Universe-polymorphic addition: `𝕋 Mark.{u} + 𝕋 Mark.{v}`. -/
-instance : HAdd (𝕋 Mark.{u}) (𝕋 Mark.{v}) (𝕋 Mark.{max u v}) where
-  hAdd m n := 𝕋.comp m.ulift n.ulift
-
-/-- Universe-polymorphic addition: `Mark.{u} + 𝕋 Mark.{v}`. -/
-instance : HAdd Mark.{u} (𝕋 Mark.{v}) (𝕋 Mark.{max u v}) where
-  hAdd m n := 𝕋.comp (𝕋.pure m.ulift) n.ulift
-
-/-- Universe-polymorphic addition: `𝕋 Mark.{u} + Mark.{v}`. -/
-instance : HAdd (𝕋 Mark.{u}) Mark.{v} (𝕋 Mark.{max u v}) where
-  hAdd m n := 𝕋.comp (m.ulift) (𝕋.pure n.ulift)
-
-/-- Universe-polymorphic addition: `Mark.{u} + Mark.{v}`. -/
-instance : HAdd Mark.{u} Mark.{v} (𝕋 Mark.{max u v}) where
-  hAdd m n := 𝕋.comp (𝕋.pure (Mark.ulift m)) (𝕋.pure (Mark.ulift n))
+def alg_θ : 𝕋 (Array Prim) → Array Prim :=
+  𝕋.cata alg
 
 end FreeMonad

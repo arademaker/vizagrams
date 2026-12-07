@@ -1,0 +1,42 @@
+import Test.Helpers
+
+/-! # Tests for `Vizagrams.Envelope` -/
+
+open LinearAlgebra GeometricPrimitive GraphicalPrimitive GraphicalMark FreeMonad Envelope Test
+
+-- envelopes of single geometries
+#guard approx (envelope (.circle 1 ![2, 0]) ![1, 0]) 3
+#guard approx (envelope (.circle 1 ![2, 0]) ![-1, 0]) (-1)
+#guard approx (envelope (.rect ![0, 0] 2 1) ![0, 1]) 1
+#guard approx (envelope (.polygon #[![0, 0], ![3, 0], ![0, 4]]) ![1, 0]) 3
+-- the direction is normalized
+#guard approx (envelope (.circle 1 ![0, 0]) ![5, 0]) 1
+
+-- empty polygon/polyline: no panic, treated as sitting at the origin (regression)
+#guard approx (envelope (.polygon #[]) ![1, 0]) 0
+#guard approx (envelope (.polyline #[]) ![1, 0]) 0
+
+-- envelope of an array is the max over the elements, even when all are negative (regression)
+def farLeft : Prim := Prim.circle 1 ![-10, 0]
+#guard approx (envelope_array #[farLeft] ![1, 0]) (-9)
+#guard approx (envelope_array #[farLeft, Prim.circle 1 ![-20, 0]] ![1, 0]) (-9)
+#guard approx (envelope_array #[] ![1, 0]) 0
+
+-- bounding boxes
+def bb := bounding_box_prims #[Prim.circle 1 ![0, 0], Prim.circle 1 ![4, 2]]
+#guard vapprox bb.lower ![-1, -1] && vapprox bb.upper ![5, 3]
+
+-- center_prims centers the group, preserving relative positions (regression)
+def centered := center_prims #[Prim.circle 1 ![0, 0], Prim.circle 1 ![4, 2]]
+#guard gapprox centered[0]!.geom (.circle 1 ![-2, -1])
+#guard gapprox centered[1]!.geom (.circle 1 ![2, 1])
+
+-- layout: `→` places the second diagram to the right, touching the first
+def a : 𝕋 Mark := (Prim.circle 1 ![0, 0] : Mark)
+def b : 𝕋 Mark := (Prim.circle 2 ![0, 0] : Mark)
+#guard gapprox (flat (a → b))[1]!.geom (.circle 2 ![3, 0])
+#guard gapprox (flat (a →[1] b))[1]!.geom (.circle 2 ![4, 0])
+#guard gapprox (flat (a ↑ b))[1]!.geom (.circle 2 ![0, 3])
+-- layout works for diagrams entirely left of the origin (regression)
+def l : 𝕋 Mark := (farLeft : Mark)
+#guard gapprox (flat (l → a))[1]!.geom (.circle 1 ![-8, 0])
