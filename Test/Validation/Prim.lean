@@ -2,7 +2,7 @@ import Test.Helpers
 
 /-! # Tests for `Vizagrams.Geom` and `Vizagrams.Prim` -/
 
-open LinearAlgebra GeometricPrimitive GraphicalPrimitive Sty ProofWidgets.Svg Test
+open LinearAlgebra GeometricPrimitive GraphicalPrimitive Sty Test
 
 def g₁ : Geom := .circle 1 ![0, 0]
 def s₁ : Style := {fill_color := Color.mk 0 1 0}

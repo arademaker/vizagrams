@@ -3,7 +3,7 @@ import Test.Helpers
 /-! # Tests for `Vizagrams.FreeMonad` -/
 
 open LinearAlgebra GeometricPrimitive GraphicalPrimitive FreeMonad Sty Test
-open ProofWidgets.Svg
+open Sty
 
 def p₀ : Prim := Prim.circle 1 ![0, 0]
 def d₀ : Array Prim := #[p₀]

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Davi Barreira, Henrique Borges
 -/
 import ProofWidgets.Data.Svg
+import ProofWidgets.Component.HtmlDisplay
 import Vizagrams.Style
 import Vizagrams.Envelope
 import Vizagrams.Mark
@@ -113,6 +114,20 @@ Convert a `Vec2` to a space-separated coordinate string for SVG path data.
 def get_coordinates (v : Vec2) : String :=
   s!"{v 0} {v 1}"
 
+/-- Converts a Vizagrams `Color` to a ProofWidgets SVG color. -/
+def to_svg_color (c : Sty.Color) : ProofWidgets.Svg.Color :=
+  ⟨c.r, c.g, c.b⟩
+
+/-- Converts a `StyleSize` to a `ProofWidgets.Svg.Size` within a given frame. -/
+def to_svg_size (s : StyleSize) (fr : Frame) : Size fr :=
+  match s with
+  | .px x  => .px x
+  | .abs x => .abs x
+
+/-- Lifts the `to_svg_size` conversion to operate on `Option StyleSize`. -/
+def style_to_svg_size (s : Option StyleSize) (fr : Frame) : Option (Size fr) :=
+  s.map (to_svg_size · fr)
+
 /--
 **geom_to_shape**: Convert a geometric primitive to an SVG shape.
 
@@ -188,8 +203,8 @@ Combines the geometric shape with its associated styling attributes.
 -/
 def prim_to_elem (p : Prim) (fr : Frame) : Element fr :=
   { shape := geom_to_shape p.geom fr
-  , fillColor := p.style.fill_color
-  , strokeColor := p.style.stroke_color
+  , fillColor := p.style.fill_color.map to_svg_color
+  , strokeColor := p.style.stroke_color.map to_svg_color
   , strokeWidth := style_to_svg_size p.style.stroke_width fr
   }
 
