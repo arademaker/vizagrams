@@ -2,11 +2,11 @@ import Lake
 open Lake DSL
 
 /-
-Mathlib is pinned to the revision recorded in `lake-manifest.json`, which matches
-the toolchain in `lean-toolchain` (v4.20.0-rc5). Upgrade both together.
+The library depends only on ProofWidgets (for in-editor `#html` rendering), pinned to the
+release matching the toolchain in `lean-toolchain`. Upgrade both together.
 -/
-require mathlib from git
-  "https://github.com/leanprover-community/mathlib4" @ "ae681ea322406e291843c3a77927dde5b6a5f593"
+require proofwidgets from git
+  "https://github.com/leanprover-community/ProofWidgets4" @ "v0.0.59"
 
 package «vizagrams» where
 

@@ -13,7 +13,8 @@ def v₂ : Vec2 := ![2.0, 6.0]
 #guard approx ⟪v₁, v₂⟫ 28
 #guard approx ‖v₁‖² 34
 #guard approx ‖v₁‖ (Float.sqrt 34)
-#guard vapprox (5 * v₁ + v₁) ![30, 18]
+#guard vapprox ((5 : Float) * v₁ + v₁) ![30, 18]
+#guard vapprox ((2 : Float) • v₁ - v₁) v₁
 #guard vapprox (e₁ + e₂) ![1, 1]
 
 -- normalize

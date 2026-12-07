@@ -6,12 +6,12 @@ import Vizagrams
 
 def d₁ : GraphicalPrimitive.Prim := {
   geom := GeometricPrimitive.Geom.circle 1 ![0,0]
-  style := {fill_color := ProofWidgets.Svg.Color.mk 0 0 0}
+  style := {fill_color := Sty.Color.mk 0 0 0}
 }
 
 def d₂ : GraphicalPrimitive.Prim := {
   geom := GeometricPrimitive.Geom.rect ![0,0] 1 1
-  style := {fill_color := ProofWidgets.Svg.Color.mk 0 0 0}
+  style := {fill_color := Sty.Color.mk 0 0 0}
 }
 
 def fr : ProofWidgets.Svg.Frame where
@@ -29,7 +29,8 @@ def d₃ := translate ![2,2] * d₂
 
 open VizBackend
 
-open ProofWidgets Svg
+open ProofWidgets
+open Sty
 def c₁ := new_circle 1 ![0,0] {fill_color := Color.mk 1 0 0}
 def c₂ := new_polygon
   #[![0,-0.5], ![1,-0.5], ![1,0.5], ![0,0.5]]

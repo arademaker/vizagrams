@@ -4,7 +4,8 @@ import Vizagrams
 open GeometricPrimitive
 open VizBackend
 open GraphicalPrimitive
-open ProofWidgets Svg
+open ProofWidgets
+open Sty
 open GraphicalMark
 open FreeMonad
 open LinearAlgebra
@@ -47,15 +48,15 @@ instance : ToString RegularPolygon where
 def findPointbyAngle (x : Float) : Vec2 :=
   ![Float.cos x , Float.sin x]
 
-def create_list (n : ℕ) : Array ℕ :=
+def create_list (n : Nat) : Array Nat :=
   Array.range n |>.map (λ x => x + 1)
 
-def multiply_by_scalar (lst : Array ℕ) (scalar : Float) : Array Float :=
+def multiply_by_scalar (lst : Array Nat) (scalar : Float) : Array Float :=
   lst.map (λ x => ↑x.toFloat * scalar)
 
 def regToPoly (p : RegularPolygon) : Array (Vec2) :=
   let passo : Float := ( 2 * π  ) / (p.sides.toFloat)
-  let listn : Array ℕ := create_list (p.sides)
+  let listn : Array Nat := create_list (p.sides)
   let Arr := multiply_by_scalar listn passo
   Array.map findPointbyAngle Arr
 

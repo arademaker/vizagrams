@@ -4,7 +4,8 @@ import ProofWidgets.Data.Html
 open GeometricPrimitive
 open VizBackend
 open GraphicalPrimitive
-open ProofWidgets Svg
+open ProofWidgets
+open Sty
 open GraphicalMark
 open FreeMonad
 open LinearAlgebra

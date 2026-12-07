@@ -2,7 +2,7 @@ import Test.Helpers
 
 /-! # Tests for `Vizagrams.Style` -/
 
-open Sty ProofWidgets.Svg
+open Sty VizBackend
 
 def fillRed : Style := {fill_color := Color.mk 1 0 0}
 def fillGreenStrokeBlue : Style := {stroke_color := Color.mk 0 0 1, fill_color := Color.mk 0 1 0}
@@ -16,7 +16,7 @@ def fillGreenStrokeBlue : Style := {stroke_color := Color.mk 0 0 1, fill_color :
 #guard ((default : Style) ++ fillRed).fill_color.map (·.r) == some 1
 #guard (fillRed ++ (default : Style)).fill_color.map (·.r) == some 1
 
-private def testFrame : Frame where
+private def testFrame : ProofWidgets.Svg.Frame where
   xmin   := -100
   ymin   := -100
   xSize  := 200
