@@ -1,22 +1,21 @@
 import Vizagrams
 
 open VizBackend
-open ProofWidgets
 open Sty
 open Sty
 -- Simple circle
 def circle := new_circle 1 ![1,1] {fill_color := Color.mk 1 0 0}
 
-#html draw circle default_frame
+#diagram draw circle default_frame
 
 open LinearAlgebra
 open FreeMonad
 open GraphicalMark
 
 def square := new_polygon #[![-1,-1], ![-1,1], ![1,1], ![1,-1]]
-#html draw square default_frame
+#diagram draw square default_frame
 def rotated := rotate (π/4) * square
-#html draw rotated default_frame
+#diagram draw rotated default_frame
 -- Scaling and styling
 
 def styled := ℍ.mk {fill_color := Color.mk 1 0 0,
@@ -24,7 +23,7 @@ def styled := ℍ.mk {fill_color := Color.mk 1 0 0,
                     stroke_width := Sty.StyleSize.px 4}
                    (scale 2)
 
-#html draw (styled * (square: 𝕋 Mark)) default_frame
+#diagram draw (styled * (square: 𝕋 Mark)) default_frame
 
 def blueCircle :=
     new_circle 1 ![0,0] {fill_color := Color.mk 0 0 1}
@@ -43,7 +42,7 @@ def composition :=
     (redTriangle : 𝕋 Mark) +
     (greenSquare : 𝕋 Mark)
 
-#html draw composition default_frame
+#diagram draw composition default_frame
 
 def c₁ : 𝕋 Mark :=
   new_circle 1 ![0,0] {fill_color := Color.mk 1 0 0}
@@ -58,7 +57,7 @@ def layout := c₁ →[1] c₂
 -- Vertical layout: c₁ above c₂
 def vLayout := c₁ ↑[0.5] c₂
 
-#html draw layout default_frame
+#diagram draw layout default_frame
 
 -- Create a composed mark
 def innerDiagram : 𝕋 Mark:= blueCircle →[1] redTriangle
@@ -71,7 +70,7 @@ def outerCircle := new_circle 2.5 ![0,0]
 
 def final := outerCircle + innerDiagram
 
-#html draw final default_frame
+#diagram draw final default_frame
 
 #check rotate (π/4)           -- Rotate 45 degrees
 #check scale 2                -- Uniform scaling by factor 2

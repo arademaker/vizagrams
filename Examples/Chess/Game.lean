@@ -3,7 +3,6 @@ import Vizagrams
 open GeometricPrimitive
 open VizBackend
 open GraphicalPrimitive
-open ProofWidgets
 open Sty
 open GraphicalMark
 open FreeMonad
@@ -281,7 +280,7 @@ def initialGame : 𝕋 Mark :=
   renderGame initialPosition
 
 -- Display the initial game
-#html draw₁ initialGame
+#diagram draw₁ initialGame
 
 -- Example: Only kings
 def onlyKings : Position :=
@@ -290,7 +289,7 @@ def onlyKings : Position :=
   let p2 := setAt p1 (mkSquare 7 4) { pieceType := .King, color := .Black }
   p2
 
-#html draw₁ (renderGame onlyKings)
+#diagram draw₁ (renderGame onlyKings)
 
 -- Example: Famous position - Scholar's Mate
 def scholarsMate : Position :=
@@ -305,4 +304,4 @@ def scholarsMate : Position :=
   let p6 := setAt p5 (mkSquare 6 5) { pieceType := .Pawn, color := .Black }
   p6
 
-#html draw₁ (renderGame scholarsMate)
+#diagram draw₁ (renderGame scholarsMate)

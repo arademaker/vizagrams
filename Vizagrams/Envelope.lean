@@ -203,9 +203,10 @@ def envelope (g : Geom) (v' : Vec2) : Float :=
       envelope_pts corners v
   | .arc rx ry c rot init final =>
       -- Sample points along the arc and compute maximum envelope
-      let steps := 32
+      -- `steps` samples from `init` to `final`, both endpoints included
+      let steps := 64
       let angles := List.range steps |>.map (fun i =>
-        let t := Float.ofNat i / Float.ofNat (steps : Nat)
+        let t := Float.ofNat i / Float.ofNat (steps - 1)
         init + t * (final - init))
       let pts := angles.map (fun θ =>
         let p := point_on_ellipse θ rx ry

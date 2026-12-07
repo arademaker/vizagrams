@@ -4,7 +4,6 @@ import Vizagrams
 open GeometricPrimitive
 open VizBackend
 open GraphicalPrimitive
-open ProofWidgets
 open Sty
 open GraphicalMark
 open FreeMonad
@@ -68,7 +67,7 @@ instance : Coe RegularPolygon Mark where
 
 -- Drawing an Arrow with a Triangle as HeadMark
 def triangle : RegularPolygon := {center := ![0, 0], sides := 3 , size := 1, style := {fill_color := Color.mk 0 0 1 }}
-#html draw₁ triangle
+#diagram draw₁ triangle
 
 def arrow₁ : 𝕋 Mark :=
   {
@@ -84,12 +83,12 @@ def arrow₁ : 𝕋 Mark :=
   : Arrow }
 
 
-#html draw₁ arrow₁
+#diagram draw₁ arrow₁
 
 def 𝕋rotate (y : Float) : FreeMonad.ℍ := ℍ.mk {} (rotate y)
-#html draw₁ ( 𝕋rotate (π/3) * arrow₁)
+#diagram draw₁ ( 𝕋rotate (π/3) * arrow₁)
 def 𝕋scale (y : Float) : ℍ := ℍ.mk {} (scale y)
-#html draw₁ (𝕋scale 0.5 * arrow₁)
+#diagram draw₁ (𝕋scale 0.5 * arrow₁)
 def 𝕋translate (v : Vec2) : ℍ := ℍ.mk {} (translate v)
 
 -- Face Mark
@@ -98,7 +97,8 @@ structure Face where
   size       : Float := 1
   eyestyle   : Style := {}
   headstyle  : Style := {}
-  smile      : Float := 0
+  /-- Curvature of the smile: `1` smiles, `-1` frowns. -/
+  smile      : Float := 1
   smilestyle : Style := {}
 
 -- `Face` is built from other marks: we give `ζ : Face → 𝕋 Mark` and get θ.
@@ -108,7 +108,8 @@ instance : MarkInterface Face := .ofζ fun f =>
     let headStyle :=
       { fill_color := some (Color.mk 1 1 1),
         stroke_color := some (Color.mk 0 0 0) } ++ f.headstyle
-    let smileStyle := { fill_color := none } ++ f.smilestyle
+    let smileStyle :=
+      { stroke_color := some (Color.mk 0 0 0), stroke_width := some (.px 3) } ++ f.smilestyle
 
     -- head -----------------------------------------------
     let head : 𝕋 Mark := new_circle 5 f.center headStyle
@@ -125,9 +126,11 @@ instance : MarkInterface Face := .ofζ fun f =>
     -------------------------------------------------------
     -- >>> smile (Quadratic Bézier)  <<<
     -------------------------------------------------------
-    let moveto : Vec2 := f.center + ![75,250]
-    let qbezier : Vec2 × Vec2 := {fst := f.center + ![(f.center 0) + 150, 300 + f.smile], snd := moveto + ![225,0] }
-    let smile : 𝕋 Mark := new_qbezier moveto qbezier f.smilestyle
+    -- in diagram units, relative to the center of the head
+    let moveto : Vec2 := f.center + ![-2.5, -2]
+    let control : Vec2 := f.center + ![0, -2 - 2 * f.smile]
+    let target : Vec2 := f.center + ![2.5, -2]
+    let smile : 𝕋 Mark := new_qbezier moveto (control, target) smileStyle
     head + eyes + smile
 
 instance : Coe Face Mark where
@@ -136,16 +139,15 @@ instance : Coe Face Mark where
 def face₁ : 𝕋 Mark :=
   { center    := ![5, 5],
     size      := 0.0001,
-    smile     := 100.,
+    smile     := 1,
     eyestyle  := { fill_color := some (Color.mk 0.5 0.5 1) },
     headstyle := {},
     smilestyle :=
     { stroke_color := Color.mk 0 0 1,
-      fill_color := Color.mk 0 1 0,
       stroke_width := Sty.StyleSize.px 5}
   : Face }
 
-#html draw ( (𝕋scale 1) * face₁) --(BoundingBox.toFrame (bounding_box_𝕋 ( face₁)) )
+#diagram draw ( (𝕋scale 1) * face₁) --(BoundingBox.toFrame (bounding_box_𝕋 ( face₁)) )
 
 
 def rectEstilo : Style := { fill_color := some (Color.mk 0.5 0.5 0.5) }
@@ -188,7 +190,7 @@ def greyRectangle : 𝕋 Mark :=
 def finalDrawing : 𝕋 Mark :=
   (centerCircle + greyRectangle)
 
-#html draw₁ ((𝕋scale 0.5 * allArrows) + finalDrawing)
+#diagram draw₁ ((𝕋scale 0.5 * allArrows) + finalDrawing)
 
 structure Tree_ where
   h : Float
@@ -228,7 +230,7 @@ instance : Coe Tree_ Mark where
 
 def diagram : 𝕋 Mark :=  (Tree_.mk 3) → Tree_.mk 6
 
-#html draw₁ diagram
+#diagram draw₁ diagram
 
 structure Forest where
   n : Nat
@@ -252,7 +254,7 @@ instance : MarkInterface Forest := .ofζ fun f =>
       pure (s, arr)
 
     let trees : Array (𝕋 Mark) :=
-      posArr.map fun p => 𝕋translate p * (𝕋scale 0.001) * (Tree_.mk 2 : 𝕋 Mark)
+      posArr.map fun p => 𝕋translate p * (𝕋scale 0.3) * (Tree_.mk 2 : 𝕋 Mark)
 
     let bg : 𝕋 Mark :=
       new_polygon #[
@@ -265,4 +267,4 @@ instance : MarkInterface Forest := .ofζ fun f =>
 instance : Coe Forest Mark where
   coe f := Mark.mk f
 
-#html draw (Forest.mk 20) (BoundingBox.toFrame (bounding_box_𝕋 (Forest.mk 20)))
+#diagram draw (Forest.mk 20) (BoundingBox.toFrame (bounding_box_𝕋 (Forest.mk 20)))

@@ -3,8 +3,7 @@ Copyright (c) 2025 Henrique Borges. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Davi Barreira, Henrique Borges
 -/
-import ProofWidgets.Data.Svg
-import ProofWidgets.Component.HtmlDisplay
+import Illuminate
 import Vizagrams.Style
 import Vizagrams.Envelope
 import Vizagrams.Mark
@@ -12,52 +11,37 @@ import Vizagrams.Mark
 /-!
 # Visualization Backend for Vizagrams
 
-This module provides the rendering backend that transforms Vizagrams' abstract graphical
-representations into concrete SVG output. It serves as the bridge between the mathematical
-representation of diagrams and their visual presentation.
+This module renders Vizagrams diagrams through
+[Illuminate](https://github.com/leanprover/illuminate). Vizagrams keeps its own model
+(primitives, graphical transformations, mark trees); the backend only translates the final
+list of primitives into an `Illuminate.Diagram` and lets Illuminate produce SVG and the
+infoview widget.
 
-## Architecture
-
-The rendering pipeline follows this flow:
+## Pipeline
 
 ```
-𝕋 Mark  →  Array Prim  →  Array (Element Frame)  →  SVG  →  HTML
-   ↓           ↓                ↓                    ↓        ↓
- (flat)   (prim_to_elem)    (Svg.toHtml)         (render)  (display)
+𝕋 Mark ──flat──▶ Array Prim ──to_diagram──▶ Illuminate.Diagram SVG ──▶ SVG string / widget
 ```
 
-## Key Components
+## Drawing
 
-1. **Coordinate Conversion**: Transform between `Vec2` (abstract coordinates) and
-   `Point Frame` (SVG coordinates)
+- `#diagram draw t` shows a diagram `t : 𝕋 Mark` in the infoview, fitted to its content.
+- `#diagram draw t fr` shows it inside a fixed `Frame` (a viewport in diagram units).
+- `to_svg t` returns the SVG document as a string; `save_svg path t` writes it to a file.
+- `draw_svg ps` does the same as `draw` for a plain `Array Prim`.
 
-2. **Geometry Rendering**: Convert `Geom` primitives to SVG `Shape` elements
+## Units
 
-3. **Frame Management**: Handle viewport and coordinate system transformations
+Coordinates are diagram units with the y-axis pointing up. Stroke widths given with
+`StyleSize.abs` are in diagram units. `StyleSize.px n` widths are converted to diagram units
+assuming the drawing is displayed `nominal_width_px` (400) pixels wide; a stroke color
+without a width gets 1 px. Text sizes are in diagram units; the text position is its
+baseline start (approximately: Illuminate centers text vertically on its anchor).
 
-4. **Helper Constructors**: Convenient functions like `NewCircle`, `NewPolygon` for
-   creating common primitives
-
-## Drawing Functions
-
-- `draw`: Render a diagram tree with a custom frame
-- `draw₁`: Automatically compute optimal frame from bounding box
-- `drawsvg`: Render an array of primitives directly
-
-## Usage Example
-
-```lean
--- Create marks
-let circle := NewCircle 1 ![0, 0] {fill_color := Color.mk 1 0 0}
-let square := NewPolygon #[![-1,-1], ![1,-1], ![1,1], ![-1,1]] {}
-
--- Compose and render
-let diagram := circle + square
-#html draw₁ diagram  -- Automatically fits to content
-```
+`Geom.path d` strings are SVG path data in diagram units (y up); the commands
+`M L H V C Q A Z` (absolute and relative) are supported.
 -/
 
-open ProofWidgets Svg
 open GeometricPrimitive
 open GraphicalPrimitive
 open Sty
@@ -67,175 +51,275 @@ open LinearAlgebra
 
 namespace VizBackend
 
-/--
-Default frame for rendering diagrams.
-Defines a 400x400 pixel viewport with coordinate system origin at (0, 0)
-and a default x-axis range of 10 units.
+/-!
+### Frames
 -/
-private def frame : Frame where
-  xmin   := 0
-  ymin   := 0
-  xSize  := 10
-  width  := 400
-  height := 400
 
-def default_frame : Frame where
-  xmin   := -3
-  ymin   := -3
-  xSize  := 10
-  width  := 400
-  height := 400
+/-- A viewport in diagram units: the rectangle `[xmin, xmin + width] × [ymin, ymin + height]`.
+Drawing inside a frame clips the diagram to it. -/
+structure Frame where
+  /-- Left edge. -/
+  xmin : Float := -3
+  /-- Bottom edge. -/
+  ymin : Float := -3
+  /-- Width. -/
+  width : Float := 10
+  /-- Height. -/
+  height : Float := 10
+deriving Repr, Inhabited
 
-/--
-Convert a `Vec2` (abstract 2D vector) to a `Point` in the given frame's coordinate system.
--/
-def vec_to_point (x : Vec2) (fr : Frame) : Point fr :=
-  Point.abs (x 0) (x 1)
+/-- Default frame: the square `[-3, 7] × [-3, 7]`. -/
+def default_frame : Frame := {}
 
 /--
-Convert a `Point` in a frame's coordinate system back to a `Vec2`.
+Convert a bounding box to a frame that fits it exactly.
 -/
-def point_to_vec {fr : Frame} (p : Point fr) : Vec2 :=
-  match Point.toAbsolute p with
-    | (x, y) => ![x,y]
+def BoundingBox.toFrame (bb : Envelope.BoundingBox) : Frame :=
+  { xmin := bb.lower 0, ymin := bb.lower 1,
+    width := bb.upper 0 - bb.lower 0, height := bb.upper 1 - bb.lower 1 }
 
-/--
-Normalize an angle to the range [0, 2π).
-This is used for arc rendering to ensure angles are in the correct range.
+/-- Nominal display width, in pixels, used to convert `StyleSize.px` stroke widths. -/
+def nominal_width_px : Float := 400
+
+/-!
+### Translation to Illuminate
 -/
+
+/-- Converts a vector to an Illuminate vector. -/
+def to_ivec (v : Vec2) : Illuminate.Vec2 := ⟨v.x, v.y⟩
+
+/-- Converts a color (components in `[0, 1]`) to an 8-bit Illuminate color. -/
+def to_icolor (c : Sty.Color) : Illuminate.Color :=
+  let q (f : Float) : UInt8 := (Float.round (max 0 (min 1 f) * 255)).toUInt8
+  { r := q c.r, g := q c.g, b := q c.b }
+
+/-- Normalize an angle to the range [0, 2π). -/
 def mod_2π (θ : Float) : Float :=
   let twoPi := 2.0 * π
   let r := θ - twoPi * Float.floor (θ / twoPi)
   if r < 0 then r + twoPi else r
 
-/--
-Convert a `Vec2` to a space-separated coordinate string for SVG path data.
--/
-def get_coordinates (v : Vec2) : String :=
-  s!"{v 0} {v 1}"
+/-- Tokenizes SVG path data into command letters and numbers. -/
+private def tokenize_path (d : String) : Array String := Id.run do
+  let mut toks : Array String := #[]
+  let mut cur := ""
+  for c in d.toList do
+    if c.isAlpha && c != 'e' && c != 'E' then
+      if cur != "" then toks := toks.push cur
+      toks := toks.push c.toString
+      cur := ""
+    else if c == ',' || c == ' ' || c == '\n' || c == '\t' then
+      if cur != "" then toks := toks.push cur
+      cur := ""
+    else if c == '-' && cur != "" && !(cur.endsWith "e" || cur.endsWith "E") then
+      toks := toks.push cur
+      cur := "-"
+    else
+      cur := cur.push c
+  if cur != "" then toks := toks.push cur
+  return toks
 
-/-- Converts a Vizagrams `Color` to a ProofWidgets SVG color. -/
-def to_svg_color (c : Sty.Color) : ProofWidgets.Svg.Color :=
-  ⟨c.r, c.g, c.b⟩
+/-- Parses a decimal number (optional sign and fractional part, no exponent). -/
+private def parse_number (s : String) : Float :=
+  let neg := s.startsWith "-"
+  let s := if neg then (s.drop 1).toString else s
+  let (ip, fp) := match s.splitOn "." with
+    | [a, b] => (a, b)
+    | [a] => (a, "")
+    | _ => ("0", "")
+  let v := (ip.toNat?.getD 0).toFloat +
+    (if fp.isEmpty then 0 else (fp.toNat?.getD 0).toFloat / (10 : Float) ^ fp.length.toFloat)
+  if neg then -v else v
 
-/-- Converts a `StyleSize` to a `ProofWidgets.Svg.Size` within a given frame. -/
-def to_svg_size (s : StyleSize) (fr : Frame) : Size fr :=
-  match s with
-  | .px x  => .px x
-  | .abs x => .abs x
+/-- Parses SVG path data (`M L H V C Q A Z`, absolute and relative) in diagram units. -/
+def parse_path (d : String) : Illuminate.PathData := Id.run do
+  let toks := tokenize_path d
+  let mut cmds : Array Illuminate.PathCmd := #[]
+  let mut i := 0
+  let mut op := 'M'
+  let mut pos : Illuminate.Vec2 := 0
+  let mut start : Illuminate.Vec2 := 0
+  while i < toks.size do
+    let t := toks[i]!
+    if t.length == 1 && t.front.isAlpha then
+      op := t.front
+      i := i + 1
+      if op == 'Z' || op == 'z' then
+        cmds := cmds.push .closePath
+        pos := start
+      continue
+    let rel := op.isLower
+    let base : Illuminate.Vec2 := if rel then pos else 0
+    let n (k : Nat) : Float := parse_number (toks[i + k]?.getD "0")
+    let pt (k : Nat) : Illuminate.Vec2 := base + ⟨n k, n (k + 1)⟩
+    match op.toUpper with
+    | 'M' =>
+      let p := pt 0
+      cmds := cmds.push (.moveTo p); pos := p; start := p; i := i + 2
+      op := if rel then 'l' else 'L'
+    | 'L' =>
+      let p := pt 0
+      cmds := cmds.push (.lineTo p); pos := p; i := i + 2
+    | 'H' =>
+      let p : Illuminate.Vec2 := ⟨(if rel then pos.x else 0) + n 0, pos.y⟩
+      cmds := cmds.push (.lineTo p); pos := p; i := i + 1
+    | 'V' =>
+      let p : Illuminate.Vec2 := ⟨pos.x, (if rel then pos.y else 0) + n 0⟩
+      cmds := cmds.push (.lineTo p); pos := p; i := i + 1
+    | 'C' =>
+      let p := pt 4
+      cmds := cmds.push (.curveTo (pt 0) (pt 2) p); pos := p; i := i + 6
+    | 'Q' =>
+      let q := pt 0
+      let p := pt 2
+      cmds := cmds.push
+        (.curveTo (pos + (2 / 3 : Float) • (q - pos)) (p + (2 / 3 : Float) • (q - p)) p)
+      pos := p; i := i + 4
+    | 'A' =>
+      let p := pt 5
+      cmds := cmds.push (.arcTo (n 0) (n 1) (n 2) (n 3 != 0) (n 4 != 0) p); pos := p; i := i + 7
+    | _ => i := i + 1
+  return ⟨cmds⟩
 
-/-- Lifts the `to_svg_size` conversion to operate on `Option StyleSize`. -/
-def style_to_svg_size (s : Option StyleSize) (fr : Frame) : Option (Size fr) :=
-  s.map (to_svg_size · fr)
-
-/--
-**geom_to_shape**: Convert a geometric primitive to an SVG shape.
-
-This is the core rendering function that maps our abstract geometry representation
-to ProofWidgets' SVG shapes. It handles:
-- Basic shapes: lines, circles, ellipses, rectangles
-- Paths: polylines, polygons, custom path data
-- Text rendering
-- Complex curves: arcs, quadratic and cubic Bézier curves
-
-**Special handling:**
-- Arcs are converted to SVG arc path commands with proper angle normalization
-- Bézier curves use SVG path syntax (Q for quadratic, C for cubic)
-- Y-coordinates are flipped to match SVG's top-down coordinate system
--/
-def geom_to_shape (g : Geom) (fr : Frame) : Shape fr :=
+/-- The geometry of a primitive as an Illuminate diagram, with the given fill and stroke. -/
+def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Stroke)
+    (textColor : Illuminate.Color) : Illuminate.Diagram Illuminate.SVG :=
+  let path (cmds : Array Illuminate.PathCmd) : Illuminate.Diagram Illuminate.SVG :=
+    .prim (.path ⟨cmds⟩ fill stroke)
+  let poly (pts : Array Vec2) (closed : Bool) : Array Illuminate.PathCmd :=
+    let cs := pts.mapIdx fun i p =>
+      if i == 0 then Illuminate.PathCmd.moveTo (to_ivec p) else .lineTo (to_ivec p)
+    if closed then cs.push .closePath else cs
   match g with
-  | .line src trg =>
-      Shape.line (vec_to_point src fr) (vec_to_point trg fr)
+  | .line a b => .prim (.path (Illuminate.PathData.line (to_ivec a) (to_ivec b)) .none stroke)
   | .circle r c =>
-      Shape.circle (vec_to_point c fr) (Size.abs r)
+    .transform (Illuminate.Matrix.translate c.x c.y)
+      (.prim (.path (Illuminate.PathData.circle r) fill stroke))
   | .ellipse rx ry c =>
-      Shape.ellipse (vec_to_point c fr) (Size.abs rx) (Size.abs ry)
-  | .rect corner width height =>
-      Shape.rect (vec_to_point corner fr) (Size.abs width) (Size.abs height)
-  | .polyline points =>
-      Shape.polyline (points.map (vec_to_point · fr))
-  | .polygon points =>
-      Shape.polygon (points.map (vec_to_point · fr))
-  | .path d =>
-      Shape.path d
-  | .text pos content size =>
-      Shape.text (vec_to_point pos fr) content (Size.abs size)
-  | .arc rx ry c rot init final =>
-    let p0 := rotate_vec2 (point_on_ellipse init rx ry) rot + c
-    let p1 := rotate_vec2 (point_on_ellipse final rx ry) rot + c
-    let flipY (y : Float) := 2 * fr.ymin + Frame.ySize fr - y
-    let x0 := toString (p0 0)
-    let y0 := toString (flipY (p0 1))
-    let x1 := toString (p1 0)
-    let y1 := toString (flipY (p1 1))
-    let θdiff := mod_2π (final - init)
-    let largeArc := if Float.abs θdiff > π  then "1" else "0"
-    let sweep    := if θdiff ≥ 0 then "0" else "1"
-    let rotDeg   := toString (rot * 180.0 / π )
+    .transform (Illuminate.Matrix.translate c.x c.y)
+      (.prim (.path (Illuminate.PathData.ellipse rx ry) fill stroke))
+  | .rect c w h =>
+    -- `c` is the bottom-left corner (as in `Envelope.envelope`)
+    path (poly #[c, ![c.x + w, c.y], ![c.x + w, c.y + h], ![c.x, c.y + h]] true)
+  | .polyline pts => .prim (.path ⟨poly pts false⟩ .none stroke)
+  | .polygon pts => path (poly pts true)
+  | .path d => .prim (.path (parse_path d) fill stroke)
+  | .text p s size =>
+    -- Illuminate centers text vertically on its anchor; shift up ≈0.3em so that `p` is
+    -- (approximately) the baseline start.
+    .transform (Illuminate.Matrix.translate p.x (p.y + 0.3 * size))
+      (.prim (.text s { fontSize := size, anchor := .start, color := textColor }))
+  | .arc rx ry c rot i f =>
+    -- Built unrotated around the origin, then rotated and translated: Illuminate's
+    -- `arcTo` rotation parameter is not used (its units are inconsistent upstream).
+    let d := mod_2π (f - i)
+    let p0 : Illuminate.Vec2 := ⟨rx * Float.cos i, ry * Float.sin i⟩
+    let p1 : Illuminate.Vec2 := ⟨rx * Float.cos f, ry * Float.sin f⟩
+    .transform (Illuminate.Matrix.translate c.x c.y * Illuminate.Matrix.rotate rot)
+      (.prim (.path ⟨#[.moveTo p0, .arcTo rx ry 0 (d > π) true p1]⟩ fill stroke))
+  | .qbezier m (q, p) =>
+    -- degree elevation of the quadratic curve to a cubic one
+    let m := to_ivec m
+    let q := to_ivec q
+    let p := to_ivec p
+    path #[.moveTo m, .curveTo (m + (2 / 3 : Float) • (q - m)) (p + (2 / 3 : Float) • (q - p)) p]
+  | .cbezier m (c1, c2, p) =>
+    path #[.moveTo (to_ivec m), .curveTo (to_ivec c1) (to_ivec c2) (to_ivec p)]
 
-    let d := "M " ++ x0 ++ " " ++ y0 ++
-            " A " ++ toString rx ++ " " ++ toString ry ++ " " ++ rotDeg ++
-            " " ++ largeArc ++ " " ++ sweep ++ " " ++ x1 ++ " " ++ y1
+/-- Balanced composition: keeps painting order (left before right) and bounds the
+recursion depth for large diagrams. -/
+partial def compose_all (ds : Array (Illuminate.Diagram Illuminate.SVG)) (lo hi : Nat) :
+    Illuminate.Diagram Illuminate.SVG :=
+  if hi ≤ lo then .empty
+  else if hi = lo + 1 then ds[lo]!
+  else
+    let mid := (lo + hi) / 2
+    .compose (compose_all ds lo mid) (compose_all ds mid hi)
 
-    Shape.path d
+/-- A primitive as an Illuminate diagram, with Vizagrams' envelope; `unitsPerPx` converts
+pixel stroke widths. -/
+def prim_to_diagram (unitsPerPx : Float) (p : Prim) : Illuminate.Diagram Illuminate.SVG :=
+  let fill : Illuminate.Fill := match p.style.fill_color with
+    | some c => .solid { color := to_icolor c }
+    | none => .none
+  let w : Float := match p.style.stroke_width with
+    | some (.abs u) => u
+    | some (.px n) => n.toFloat * unitsPerPx
+    | none => unitsPerPx
+  let stroke : Illuminate.Stroke := match p.style.stroke_color with
+    | some c => { color := to_icolor c, width := w }
+    | none => { width := 0 }
+  let textColor := (p.style.fill_color.map to_icolor).getD Illuminate.Color.black
+  -- Use Vizagrams' exact envelope (plus half the stroke width): Illuminate's envelopes of
+  -- paths are only exact in the axis directions and always contain the origin.
+  -- (Vizagrams has no envelope for raw SVG `path` strings, so Illuminate's is kept there.)
+  let halfStroke := if p.style.stroke_color.isSome then w / 2 else 0
+  let d := geom_to_diagram p.geom fill stroke textColor
+  match p.geom with
+  | .path _ => d
+  | g => .withEnv (.nonempty fun v => Envelope.envelope g ![v.x, v.y] + halfStroke) d
 
-  | .qbezier m q =>
-    let d := s!"M {get_coordinates m } Q {get_coordinates q.fst} {get_coordinates q.snd}"
-    Shape.path d
-
-  | .cbezier m (c1, c2, p1) =>
-        let flipY (y : Float) := 2 * fr.ymin + Frame.ySize fr - y
-        let start := vec_to_point m fr
-        let endPt := vec_to_point p1 fr
-        let ctrl1 := vec_to_point c1 fr
-        let ctrl2 := vec_to_point c2 fr
-        let (x0, y0) := start.toAbsolute
-        let (x1, y1) := endPt.toAbsolute
-        let (cx1, cy1) := ctrl1.toAbsolute
-        let (cx2, cy2) := ctrl2.toAbsolute
-        let d := s!"M {x0} {flipY y0} C {cx1} {flipY cy1}, {cx2} {flipY cy2}, {x1} {flipY y1}"
-        Shape.path d
+/-- The width in diagram units that corresponds to the nominal display width. -/
+private def display_width (ps : Array Prim) (fr : Option Frame) : Float :=
+  match fr with
+  | some f => f.width
+  | none =>
+    let bb := Envelope.bounding_box_prims ps
+    let w := max (bb.upper 0 - bb.lower 0) (bb.upper 1 - bb.lower 1)
+    if w > 0 then w else 1
 
 /--
-Convert a `Prim` (primitive with styling) to an SVG `Element`.
-Combines the geometric shape with its associated styling attributes.
+**to_diagram**: Translate an array of primitives (drawn in order) to an Illuminate diagram.
+With a frame, the diagram is clipped to it and its extent is the frame.
 -/
-def prim_to_elem (p : Prim) (fr : Frame) : Element fr :=
-  { shape := geom_to_shape p.geom fr
-  , fillColor := p.style.fill_color.map to_svg_color
-  , strokeColor := p.style.stroke_color.map to_svg_color
-  , strokeWidth := style_to_svg_size p.style.stroke_width fr
-  }
+def to_diagram (ps : Array Prim) (fr : Option Frame := none) :
+    Illuminate.Diagram Illuminate.SVG :=
+  let unitsPerPx := display_width ps fr / nominal_width_px
+  let ds := ps.map (prim_to_diagram unitsPerPx)
+  let d := compose_all ds 0 ds.size
+  match fr with
+  | none => d
+  | some f =>
+    let lo : Illuminate.Vec2 := ⟨f.xmin, f.ymin⟩
+    let hi : Illuminate.Vec2 := ⟨f.xmin + f.width, f.ymin + f.height⟩
+    let box : Illuminate.PathData :=
+      ⟨#[.moveTo lo, .lineTo ⟨hi.x, lo.y⟩, .lineTo hi, .lineTo ⟨lo.x, hi.y⟩, .closePath]⟩
+    .withEnv (Illuminate.Envelope.ofBounds lo hi) (.clip box d)
 
-/--
-Render an array of primitives as SVG within the given frame.
-This is the low-level rendering function that directly converts primitives to HTML.
+/-!
+### Drawing
 -/
-def draw_svg (a : Array Prim) (fr : Frame := frame) : ProofWidgets.Html :=
-  let svg : ProofWidgets.Svg fr := { elements := Array.map (λx => prim_to_elem x fr) a}
-  svg.toHtml
+
+/-- Render an array of primitives (fitted to the content, or inside a frame).
+Use as `#diagram draw_svg ps`. -/
+def draw_svg (a : Array Prim) (fr : Option Frame := none) : Illuminate.Diagram Illuminate.SVG :=
+  to_diagram a fr
 
 /--
-**draw**: Render a diagram tree using a specified frame.
+**draw**: Render a diagram tree, fitted to its content or inside a frame.
 
-This function:
-1. Evaluates the tree `t : 𝕋 Mark` to an array of primitives (via `flat`)
-2. Converts primitives to SVG elements
-3. Returns HTML for display
-
-**Parameters:**
-- `t`: The diagram tree to render
-- `fr`: The coordinate frame (defaults to standard 400x400 viewport)
-
-**Usage:**
 ```lean
-let customFrame : Frame := { xmin := -5, ymin := -5, xSize := 10, ... }
-#html draw myDiagram customFrame
+#diagram draw myDiagram
+#diagram draw myDiagram { xmin := -5, ymin := -5, width := 10, height := 10 }
 ```
 -/
-def draw (t : 𝕋 GraphicalMark.Mark) (fr : Frame := frame) : ProofWidgets.Html :=
-  draw_svg (flat t ) fr
+def draw (t : 𝕋 GraphicalMark.Mark) (fr : Option Frame := none) :
+    Illuminate.Diagram Illuminate.SVG :=
+  draw_svg (flat t) fr
+
+/-- **draw₁**: Render a diagram fitted to its content (same as `draw t`). -/
+def draw₁ (t : 𝕋 GraphicalMark.Mark) : Illuminate.Diagram Illuminate.SVG :=
+  draw t
+
+/-- **to_svg**: The SVG document of a diagram, as a string. -/
+def to_svg (t : 𝕋 GraphicalMark.Mark) (fr : Option Frame := none) (padding : Float := 0) :
+    String :=
+  (draw t fr).renderDiagram padding
+
+/-- **save_svg**: Write the SVG document of a diagram to `path`. -/
+def save_svg (path : System.FilePath) (t : 𝕋 GraphicalMark.Mark) (fr : Option Frame := none)
+    (padding : Float := 0) : IO Unit :=
+  IO.FS.writeFile path (to_svg t fr padding)
 
 /-!
 ### Primitive Constructors
@@ -306,44 +390,5 @@ Create a quadratic Bézier curve primitive.
 def new_qbezier (m : Vec2) (q : Vec2 × Vec2) (st : Style := {}) : Prim :=
   let bezier := Geom.qbezier m q
   {geom := bezier , style := st}
-
-/--
-Convert a bounding box to a frame that tightly fits the content.
-
-This automatically computes the viewport dimensions and position to optimally
-display the given bounding box while preserving the aspect ratio.
-
-**Parameters:**
-- `bb`: The bounding box computed from diagram content
-
-**Returns:** A frame that fits the bounding box with appropriate margins
--/
-def BoundingBox.toFrame (bb : Envelope.BoundingBox) : Frame :=
-  let dx := (bb.upper 0) - (bb.lower 0)
-  let dy := (bb.upper 1) - (bb.lower 1)
-  let aspect := frame.height.toFloat / frame.width.toFloat
-  let xSize' := max dx (dy / aspect)
-  { frame with
-    xmin  := bb.lower 0,
-    ymin  := bb.lower 1,
-    xSize := xSize' }
-
-/--
-**draw₁**: Render a diagram with automatically computed optimal frame.
-
-This is the recommended rendering function for most use cases. It:
-1. Computes the bounding box of the diagram
-2. Creates a frame that tightly fits the content
-3. Renders the diagram in this optimal viewport
-
-**Usage:**
-```lean
-#html draw₁ myDiagram  -- Automatic frame fitting
-```
-
-This ensures the entire diagram is visible and well-centered, regardless of its size or position.
--/
-def draw₁ (t : 𝕋 GraphicalMark.Mark) : ProofWidgets.Html :=
-  draw t (BoundingBox.toFrame (Envelope.bounding_box_𝕋 t))
 
 end VizBackend

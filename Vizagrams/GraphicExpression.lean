@@ -4,7 +4,6 @@ import Vizagrams.VizBackend
 open GeometricPrimitive
 open VizBackend
 open GraphicalPrimitive
-open ProofWidgets Svg
 open GraphicalMark
 open FreeMonad
 
@@ -85,7 +84,7 @@ def alg₁ : List (𝕋 Mark) → 𝕋 Mark
 
 def evaluate := alg₁ ∘ (List.map Expr₁) ∘ coalg₁
 #check evaluate table
-#html draw (evaluate table)
+#diagram draw (evaluate table)
 
 
 def data : List Float :=  [1.0, 2.3, 0.7, 3.1, 0.3]
@@ -114,5 +113,5 @@ def bars : GraphicExpression (List Float):= {
 }
 #check bars.eval data
 
-#html draw ( bars.eval data)
+#diagram draw ( bars.eval data)
 -/

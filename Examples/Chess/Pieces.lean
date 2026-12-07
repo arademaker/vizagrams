@@ -3,7 +3,6 @@ import Vizagrams
 open GeometricPrimitive
 open VizBackend
 open GraphicalPrimitive
-open ProofWidgets
 open Sty
 open GraphicalMark
 open FreeMonad
@@ -263,7 +262,7 @@ def whitePieces : 𝕋 Mark :=
   renderPiece whiteQueen →[0.3]
   renderPiece whiteKing
 
-#html draw₁ whitePieces
+#diagram draw₁ whitePieces
 
 -- Display all black pieces in a row
 def blackPieces : 𝕋 Mark :=
@@ -274,10 +273,10 @@ def blackPieces : 𝕋 Mark :=
   renderPiece blackQueen →[0.3]
   renderPiece blackKing
 
-#html draw₁ blackPieces
+#diagram draw₁ blackPieces
 
 -- Display all pieces together (white on top, black on bottom)
 def allPieces : 𝕋 Mark :=
   whitePieces ↑[0.5] blackPieces
 
-#html draw₁ allPieces
+#diagram draw₁ allPieces

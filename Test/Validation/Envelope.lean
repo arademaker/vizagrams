@@ -40,3 +40,7 @@ def b : 𝕋 Mark := (Prim.circle 2 ![0, 0] : Mark)
 -- layout works for diagrams entirely left of the origin (regression)
 def l : 𝕋 Mark := (farLeft : Mark)
 #guard gapprox (flat (l → a))[1]!.geom (.circle 1 ![-8, 0])
+
+-- arcs include their end point (regression: the last sample stopped short of `final`)
+#guard approx (envelope (.arc 1 1 ![0, 0] 0 0 (π / 2)) ![0, 1]) 1 1e-9
+#guard approx (envelope (.arc 2 1 ![0, 0] 0 0 (3 * π / 2)) ![0, -1]) 1 1e-3
