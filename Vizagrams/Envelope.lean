@@ -3,7 +3,7 @@ Copyright (c) 2025 Henrique Borges. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Davi Barreira, Henrique Borges
 -/
-import Vizagrams.FreeMonad
+import Vizagrams.Mark
 
 /-!
 # Envelope Functions and Bounding Box Operations for Vizagrams
@@ -81,15 +81,13 @@ dot product `⟨p, v⟩` over all points `p` in the array.
 - `pts`: Array of 2D points
 - `v`: Direction vector (should be normalized)
 
-**Returns:** Maximum projection in direction `v`, or 0.0 for empty arrays
+**Returns:** Maximum projection in direction `v`, or `0.0` for an empty array
+(an empty shape is treated as sitting at the origin)
 -/
 def envelope_pts (pts : Array Vec2) (v : Vec2) : Float :=
-  if h : pts.size > 0 then
-    let first := pts[0]!
-    let init  := ⟪v, first⟫
-    pts.foldl (fun acc p => max acc ⟪v, p⟫) init
-  else
-    0.0
+  match pts[0]? with
+  | some first => pts.foldl (fun acc p => max acc ⟪v, p⟫) ⟪v, first⟫
+  | none => 0.0
 
 /--
 **Quadratic Bezier Sampling**: Sample points along a quadratic Bezier curve.
@@ -165,9 +163,9 @@ def envelope (g : Geom) (v' : Vec2) : Float :=
   | .line p q =>
       max ⟪v, p⟫ ⟪v, q⟫
   | .polyline pts =>
-      pts.foldl (fun acc p => max acc ⟪v, p⟫) ⟪v, pts[0]!⟫
+      envelope_pts pts v
   | .polygon pts =>
-      pts.foldl (fun acc p => max acc ⟪v, p⟫) ⟪v, pts[0]!⟫
+      envelope_pts pts v
   | .ellipse rx ry c =>
       -- Proper ellipse envelope calculation
       -- For ellipse with semi-axes rx, ry, envelope in direction v is:
@@ -341,9 +339,11 @@ def center_prim (p : Prim) : Prim :=
   { geom := center_geom p.geom, style := p.style }
 
 /-- **Center Prims**: Translate an array of primitives so their collective bounding box is
-centered at the origin. -/
+centered at the origin (the relative positions of the primitives are preserved). -/
 def center_prims (ps : Array Prim) : Array Prim :=
-  ps.map center_prim
+  let bb := bounding_box_prims ps
+  let c := (0.5 : Float) • (bb.lower + bb.upper)
+  (translate (-c)) * ps
 
 /-- **Envelope Position (Prim)**: Place `p₂` adjacent to `p₁` in direction `v`,
 with optional `gap`. -/
@@ -351,9 +351,12 @@ def envelope_position_prim (p₁ : Prim) (v : Vec2) (p₂ : Prim) (gap : Float :
   let g := envelope_position p₁.geom v p₂.geom gap
   { geom := g , style := p₂.style : Prim}
 
-/-- **Envelope of Prim Array**: Maximum envelope of an array of primitives in direction `v`. -/
+/-- **Envelope of Prim Array**: Maximum envelope of an array of primitives in direction `v`,
+or `0.0` for the empty array (an empty diagram is treated as sitting at the origin). -/
 def envelope_array (A : Array Prim) (v : Vec2) : Float :=
-  A.foldl (λ acc p => max acc (envelope p.geom v)) 0
+  match A[0]? with
+  | some first => A.foldl (fun acc p => max acc (envelope p.geom v)) (envelope first.geom v)
+  | none => 0.0
 
 /-- **Envelope Position (Array → Prim)**: Place `p₂` adjacent to array `A` in direction `v`,
 with optional `gap`. -/
@@ -421,11 +424,11 @@ Computes bounding box by aggregating primitives returned by the mark's θ functi
 Works for any type implementing `MarkInterface`.
 -/
 def bounding_box_mark {T : Type} [inst : MarkInterface T] (m : T) : BoundingBox :=
-  bounding_box_prims (inst.θ m)
+  bounding_box_prims (alg_θ (inst.θ m))
 
 /-- **Bounding Box of Mark**: Compute the bounding box of an existentially-wrapped `Mark`. -/
 def bounding_box_of_mark (m : Mark) : BoundingBox :=
-  bounding_box_prims m.θ
+  bounding_box_prims m.flatten
 
 
 /-- **Bounding Box of Mark Tree**: Compute the bounding box of a composed mark tree `𝕋 Mark`. -/

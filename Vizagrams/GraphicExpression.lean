@@ -1,4 +1,4 @@
-import Vizagrams.FreeMonad
+import Vizagrams.Mark
 import Vizagrams.VizBackend
 
 open GeometricPrimitive
