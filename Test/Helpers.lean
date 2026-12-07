@@ -1,0 +1,54 @@
+/-
+Copyright (c) 2026 Vizagrams contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import Vizagrams
+
+/-!
+# Test helpers
+
+Approximate comparisons for `Float`-based values, used by the `#guard` tests in
+`Test/Validation`. A failing `#guard` is an elaboration error, so `lake build` fails.
+-/
+
+namespace Test
+
+open LinearAlgebra GeometricPrimitive GraphicalPrimitive
+
+/-- Approximate equality of floats (absolute tolerance `ε`). -/
+def approx (a b : Float) (ε : Float := 1e-9) : Bool := Float.abs (a - b) < ε
+
+/-- Approximate equality of 2D vectors, component-wise. -/
+def vapprox (u v : Vec2) (ε : Float := 1e-9) : Bool :=
+  approx (u 0) (v 0) ε && approx (u 1) (v 1) ε
+
+/-- Approximate equality of affine maps. -/
+def mapprox (f g : Mat2Vec2) (ε : Float := 1e-9) : Bool :=
+  approx (f.A 0 0) (g.A 0 0) ε && approx (f.A 0 1) (g.A 0 1) ε &&
+  approx (f.A 1 0) (g.A 1 0) ε && approx (f.A 1 1) (g.A 1 1) ε && vapprox f.b g.b ε
+
+/-- Approximate equality of arrays of points. -/
+def ptsapprox (ps qs : Array Vec2) (ε : Float := 1e-9) : Bool :=
+  ps.size == qs.size && (ps.zip qs).all fun (p, q) => vapprox p q ε
+
+/-- Approximate structural equality of geometries (same constructor, close parameters). -/
+def gapprox (g h : Geom) (ε : Float := 1e-9) : Bool :=
+  match g, h with
+  | .line a b, .line c d => vapprox a c ε && vapprox b d ε
+  | .circle r c, .circle r' c' => approx r r' ε && vapprox c c' ε
+  | .ellipse rx ry c, .ellipse rx' ry' c' =>
+      approx rx rx' ε && approx ry ry' ε && vapprox c c' ε
+  | .rect c w h, .rect c' w' h' => vapprox c c' ε && approx w w' ε && approx h h' ε
+  | .polyline ps, .polyline qs => ptsapprox ps qs ε
+  | .polygon ps, .polygon qs => ptsapprox ps qs ε
+  | .path d, .path d' => d == d'
+  | .text p s z, .text p' s' z' => vapprox p p' ε && s == s' && approx z z' ε
+  | .arc rx ry c r i f, .arc rx' ry' c' r' i' f' =>
+      approx rx rx' ε && approx ry ry' ε && vapprox c c' ε &&
+      approx r r' ε && approx i i' ε && approx f f' ε
+  | .qbezier m (a, b), .qbezier m' (a', b') => vapprox m m' ε && vapprox a a' ε && vapprox b b' ε
+  | .cbezier m (a, b, c), .cbezier m' (a', b', c') =>
+      vapprox m m' ε && vapprox a a' ε && vapprox b b' ε && vapprox c c' ε
+  | _, _ => false
+
+end Test

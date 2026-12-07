@@ -1,17 +1,29 @@
 import Lake
 open Lake DSL
 
--- Add Mathlib as a git dependency
+/-
+Mathlib is pinned to the revision recorded in `lake-manifest.json`, which matches
+the toolchain in `lean-toolchain` (v4.20.0-rc5). Upgrade both together.
+-/
 require mathlib from git
-  "https://github.com/leanprover-community/mathlib4" @ "master"
+  "https://github.com/leanprover-community/mathlib4" @ "ae681ea322406e291843c3a77927dde5b6a5f593"
 
--- Configure the main package
-package "vizagrams" where
-  -- add package configuration options here
+package «vizagrams» where
 
-lean_lib «Vizagrams» where
-  -- add library configuration options here
-
+/-- The Vizagrams library. -/
 @[default_target]
-lean_exe "vizagrams" where
-  root := `Main
+lean_lib «Vizagrams» where
+
+/-- Tests: `#guard`-based validation of the library plus tutorials. Built by default so
+that CI fails on any regression. -/
+@[default_target]
+lean_lib «VizagramsTest» where
+  roots := #[`Test]
+  globs := #[.submodules `Test]
+
+/-- Examples (README quick start, chess board, …). Built by default so they stay in sync
+with the library. -/
+@[default_target]
+lean_lib «VizagramsExamples» where
+  roots := #[`Examples]
+  globs := #[.submodules `Examples]

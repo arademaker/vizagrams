@@ -7,6 +7,7 @@ open GraphicalPrimitive
 open ProofWidgets Svg
 open GraphicalMark
 open FreeMonad
+open LinearAlgebra
 
 --   
 def data₁ : List Float :=  [1.0, 2.3, 0.7, 3.1, 0.3]
@@ -43,7 +44,7 @@ def createSvgFromData (data : List Float) : String :=
   let header := "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"300\">"
   let footer := "</svg>"
   let maxHeight := data.foldl max 0.0
-  let indexedData := data.enum
+  let indexedData := data.zipIdx.map (fun (x, i) => (i, x))
 
   let bars := indexedData.foldl (fun acc (index, h) =>
     let x      := index * 60 + 30
