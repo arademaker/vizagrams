@@ -177,23 +177,12 @@ def envelope (g : Geom) (v' : Vec2) : Float :=
   | .path _ =>
       -- No semantics defined, conservatively treat as zero envelope
       0.0
-  | .text pos content size =>
-      -- Proper text bounding box calculation
-      -- Approximate character width as 0.6 * font size
-      -- Font height as font size
-      -- Assume baseline position (pos is bottom-left of text)
-      let charWidth := 0.6 * size
-      let textWidth := Float.ofNat content.length * charWidth
-      let textHeight := size
-
-      -- Text bounding box corners (bottom-left at pos)
-      let bottomLeft := pos
-      let bottomRight := ![pos 0 + textWidth, pos 1]
-      let topLeft := ![pos 0, pos 1 + textHeight]
-      let topRight := ![pos 0 + textWidth, pos 1 + textHeight]
-
-      -- Find maximum projection of corners in direction v
-      let corners := #[bottomLeft, bottomRight, topLeft, topRight]
+  | .text pos content size θ _ =>
+      -- Approximate text box: characters 0.6 * size wide, height `size`, starting at `pos`
+      -- on the baseline, rotated by `θ` around `pos`
+      let textWidth := Float.ofNat content.length * (0.6 * size)
+      let corners := #[![0, 0], ![textWidth, 0], ![textWidth, size], ![0, size]].map
+        fun p => pos + rotate_vec2 p θ
       envelope_pts corners v
   | .arc rx ry c rot init final =>
       -- Sample points along the arc and compute maximum envelope

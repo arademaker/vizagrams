@@ -202,11 +202,12 @@ def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Str
   | .polyline pts => .prim (.path ⟨poly pts false⟩ .none stroke)
   | .polygon pts => path (poly pts true)
   | .path d => .prim (.path (parse_path d) fill stroke)
-  | .text p s size =>
-    -- Illuminate centers text vertically on its anchor; shift up ≈0.3em so that `p` is
-    -- (approximately) the baseline start.
-    .transform (Illuminate.Matrix.translate p.x (p.y + 0.3 * size))
-      (.prim (.text s { fontSize := size, anchor := .start, color := textColor }))
+  | .text p s size θ ff =>
+    -- Illuminate centers text vertically on its anchor; shift up ≈0.3em (in the text's own
+    -- frame) so that `p` is (approximately) the baseline start.
+    .transform (Illuminate.Matrix.translate p.x p.y * Illuminate.Matrix.rotate θ *
+        Illuminate.Matrix.translate 0 (0.3 * size))
+      (.prim (.text s { fontFamily := ff, fontSize := size, anchor := .start, color := textColor }))
   | .arc rx ry c rot i f =>
     -- Built unrotated around the origin, then rotated and translated: Illuminate's
     -- `arcTo` rotation parameter is not used (its units are inconsistent upstream).

@@ -32,6 +32,11 @@ def f : Mat2Vec2 := {A := !![2, 0; 0, 2], b := ![1, 0]}
 #guard gapprox (({A := !![1, 0; 0, -1], b := ![0, 0]} : Mat2Vec2) * Geom.rect 1 2 ![1, 1]) (.rect 1 2 ![1, -1])
 #guard gapprox (rect_from_corner ![0, 0] 2 1) (.rect 1 2 ![1, 0.5])
 
+-- text keeps its rotation and its size scales (regression: both were ignored)
+#guard gapprox (ψ (ϕ (Geom.text ![1, 2] "ab" 3 0.4 "Courier"))) (.text ![1, 2] "ab" 3 0.4 "Courier")
+#guard gapprox (rotate (π / 2) * Geom.text ![1, 0] "ab" 2) (.text ![0, 1] "ab" 2 (π / 2))
+#guard gapprox (scale 2 * Geom.text ![1, 1] "ab" 2) (.text ![2, 2] "ab" 4)
+
 -- style application: the primitive's own style wins
 #guard (({fill_color := Color.mk 1 0 0} : Style) * p₁ : Prim).style.fill_color.map (·.g) == some 1
 #guard (({stroke_color := Color.mk 1 0 0} : Style) * p₁ : Prim).style.stroke_color.isSome

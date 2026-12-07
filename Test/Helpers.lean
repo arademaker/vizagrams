@@ -43,7 +43,8 @@ def gapprox (g h : Geom) (ε : Float := 1e-9) : Bool :=
   | .polyline ps, .polyline qs => ptsapprox ps qs ε
   | .polygon ps, .polygon qs => ptsapprox ps qs ε
   | .path d, .path d' => d == d'
-  | .text p s z, .text p' s' z' => vapprox p p' ε && s == s' && approx z z' ε
+  | .text p s z θ f, .text p' s' z' θ' f' =>
+      vapprox p p' ε && s == s' && approx z z' ε && approx θ θ' ε && f == f'
   | .arc rx ry c r i f, .arc rx' ry' c' r' i' f' =>
       approx rx rx' ε && approx ry ry' ε && vapprox c c' ε &&
       approx r r' ε && approx i i' ε && approx f f' ε
