@@ -218,6 +218,8 @@ def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Str
     path #[.moveTo m, .curveTo (m + (2 / 3 : Float) • (q - m)) (p + (2 / 3 : Float) • (q - p)) p]
   | .cbezier m (c1, c2, p) =>
     path #[.moveTo (to_ivec m), .curveTo (to_ivec c1) (to_ivec c2) (to_ivec p)]
+  | .regular_polygon n c r θ => path (poly (regular_polygon_vertices n c r θ) true)
+  | .square l c θ => path (poly (rect_corners l l c θ) true)
   | .slice rM rm c ang θ =>
     -- outer arc counter-clockwise, then the inner one back (or the center for a pie slice)
     let ang := slice_angle ang

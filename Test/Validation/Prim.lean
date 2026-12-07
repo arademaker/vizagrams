@@ -55,3 +55,11 @@ def f : Mat2Vec2 := {A := !![2, 0; 0, 2], b := ![1, 0]}
 -- a reflection across the y axis maps the slice [θ, θ + ang] to [-θ - ang, -θ]
 -- (regression check for the extra orientation point)
 #guard gapprox ((reflect (π / 2)) * Geom.slice 1 0 ![0, 0] 1 0.5) (.slice 1 0 ![0, 0] 1 (2 * π - 1.5))
+
+-- regular polygons and squares (`RegularPolygon(n, c, r, θ)`, `Square(l, c, θ)` of Vizagrams.jl)
+#guard gapprox (ψ (ϕ (Geom.regular_polygon 5 ![1, 2] 2 0.3))) (.regular_polygon 5 ![1, 2] 2 0.3)
+#guard gapprox (ψ (ϕ (Geom.regular_polygon 6 ![1, 2] 2 0.2))) (.regular_polygon 6 ![1, 2] 2 0.2)
+#guard gapprox (rotate (π / 2) * Geom.regular_polygon 3 ![1, 0] 1) (.regular_polygon 3 ![0, 1] 1 (π / 2))
+#guard gapprox (scale 2 * Geom.regular_polygon 4 ![1, 0] 1) (.regular_polygon 4 ![2, 0] 2)
+#guard gapprox (ψ (ϕ (Geom.square 2 ![1, 2] 0.4))) (.square 2 ![1, 2] 0.4)
+#guard gapprox (rotate (π / 2) * Geom.square 2 ![1, 0]) (.square 2 ![0, 1] (π / 2))
