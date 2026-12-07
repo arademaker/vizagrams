@@ -37,7 +37,10 @@ inductive Geom where
   | polyline (points : Array Vec2)
   | polygon  (points : Array Vec2)
   | path     (d : String)
-  | text     (pos : Vec2) (content : String) (size : Float)
+  /-- Text starting at `pos` (baseline), with font size `size`, rotated by `θ` around `pos`
+  (`TextGeom(text, pos, fontsize, θ, fontfamily)` in Vizagrams.jl). -/
+  | text     (pos : Vec2) (content : String) (size : Float) (θ : Float := 0)
+      (fontfamily : String := "Helvetica")
   | arc      (rx ry : Float) (c : Vec2) (rot init final : Float)
   | qbezier  (moveto : Vec2) (qbezier_curveto : Vec2 × Vec2)
   | cbezier  (moveto : Vec2) (cbezier_curveto : Vec2 × Vec2 × Vec2)
@@ -58,7 +61,9 @@ inductive CovGeom where
   | polyline (points : Array Vec2)
   | polygon  (points : Array Vec2)
   | path     (d : String)
-  | text     (pos : Vec2) (content : String) (size : Float)
+  /-- `CovText`: two points at distance `size` with `pos` as their midpoint, along the
+  baseline direction. -/
+  | text     (p1 p2 : Vec2) (content : String) (fontfamily : String)
   | arc      (p1 p2 c p4 p5 : Vec2)
   | qbezier  (moveto : Vec2) (qbezier_curveto : Vec2 × Vec2)
   | cbezier  (moveto : Vec2) (cbezier_curveto : Vec2 × Vec2 × Vec2)
@@ -90,7 +95,8 @@ def ϕ : Geom → CovGeom
   | .polyline points       => .polyline points
   | .polygon points        => .polygon points
   | .path d                => .path d
-  | .text pos content size => .text pos content size
+  | .text pos content size θ ff =>
+      .text (pos - rotate_vec2 ![size / 2, 0] θ) (pos + rotate_vec2 ![size / 2, 0] θ) content ff
   | .arc rx ry c rot i f     =>
       let p1 := rotate_vec2 (![rx, 0]) rot + c
       let p2 := rotate_vec2 (![0, ry]) rot + c
@@ -122,7 +128,8 @@ def ψ : CovGeom → Geom
   | .polyline points       => .polyline points
   | .polygon points        => .polygon points
   | .path d                => .path d
-  | .text pos content size => .text pos content size
+  | .text p1 p2 content ff  =>
+      .text ((0.5 : Float) • (p1 + p2)) content ‖(p2 - p1)‖ (atan2_pi (p2 - p1)) ff
   | .arc p1 p2 c p4 p5       =>
       let rx := ‖ (p1 - c) ‖;
       let ry := ‖ (p2 - c) ‖;
@@ -146,7 +153,7 @@ instance : HMul Mat2Vec2 CovGeom CovGeom where
     | .polyline points   => .polyline (points.map (g ▷ ·))
     | .polygon points    => .polygon (points.map (g ▷ ·))
     | .path d            => .path d
-    | .text pos txt sz   => .text (g ▷ pos) txt sz
+    | .text p1 p2 txt ff => .text (g ▷ p1) (g ▷ p2) txt ff
     | .arc p1 p2 c p4 p5 => .arc (g ▷ p1) (g ▷ p2) (g ▷ c) (g ▷ p4) (g ▷ p5)
     | .qbezier m (cp, trg) =>
         .qbezier (g ▷ m) (g ▷ cp, g ▷ trg)

@@ -159,7 +159,8 @@ def Prim.polygon (points : Array Vec2) (style : Style := {}) : Prim :=
   mk (Geom.polygon points) style
 
 /-- Create a text primitive with specified position, content, size, and optional style. -/
-def Prim.text (pos : Vec2) (content : String) (size : Float := 1.0) (style : Style := {}) : Prim :=
-  mk (Geom.text pos content size) style
+def Prim.text (pos : Vec2) (content : String) (size : Float := 1.0) (style : Style := {})
+    (θ : Float := 0) : Prim :=
+  mk (Geom.text pos content size θ) style
 
 end GraphicalPrimitive

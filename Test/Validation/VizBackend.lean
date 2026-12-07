@@ -80,3 +80,9 @@ def framedExtent : List (Option Float) := [![1, 0], ![-1, 0], ![0, 1], ![0, -1]]
 
 -- empty diagrams render without errors
 #guard (to_svg (Mark.mk Nil.mk : 𝕋 Mark)).length > 0
+
+-- text: rotation and font family reach the SVG
+#guard ((to_svg (Mark.mk (Prim.text ![0, 0] "hi" 1 {} (π / 2)) : 𝕋 Mark)).splitOn
+  "matrix(0,1,-1,0,-0.3,0)").length > 1
+#guard ((to_svg (Mark.mk (Prim.mk (.text ![0, 0] "hi" 1 0 "Courier") {}) : 𝕋 Mark)).splitOn
+  "Courier").length > 1
