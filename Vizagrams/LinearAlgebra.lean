@@ -3,13 +3,6 @@ Copyright (c) 2025 Henrique Borges. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Henrique Borges
 -/
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Data.Matrix.Auto
-import Mathlib.Data.Matrix.Notation
-import Mathlib.Analysis.Normed.Group.Basic
-import Mathlib.LinearAlgebra.AffineSpace.AffineMap
-import Mathlib.Data.Matrix.Basic
-
 /-!
 # Linear Algebra Foundations for Vizagrams
 
@@ -29,8 +22,8 @@ which includes:
 
 ## Key Components
 
-- **Vec2**: 2D vectors over Float (the geometric space)
-- **Mat2**: 2×2 matrices for linear transformations
+- **Vec2**: 2D vectors over Float (the geometric space), written `![x, y]`
+- **Mat2**: 2×2 matrices for linear transformations, written `!![a, b; c, d]`
 - **Mat2Vec2**: Affine transformations (linear + translation)
 - **apply/compose**: Operations for categorical transformation structure
 
@@ -47,19 +40,60 @@ In the categorical framework:
 
 namespace LinearAlgebra
 
-open Matrix Fin
-
 /-!
-### Constants and Basic Definitions
-
-Mathematical constants and fundamental vector definitions.
+### Constants and Vectors
 -/
 
 /-- Mathematical constant π with sufficient precision for geometric operations. -/
 def π : Float := 3.141592653589793
 
-/-- 2D vector type: functions from Fin 2 to Float. -/
-abbrev Vec2 := Fin 2 → Float
+/-- 2D vector over `Float`. Write `![x, y]`; access components as `v.x`/`v.y` or `v 0`/`v 1`. -/
+structure Vec2 where
+  /-- First component. -/
+  x : Float
+  /-- Second component. -/
+  y : Float
+deriving BEq, Inhabited
+
+/-- Vector literal `![x, y]`. -/
+syntax "![" term ", " term "]" : term
+macro_rules
+  | `(![$x, $y]) => `(Vec2.mk $x $y)
+
+namespace Vec2
+
+/-- Component access by index: `v 0 = v.x`, `v 1 = v.y`. -/
+def get (v : Vec2) (i : Fin 2) : Float := if i.val = 0 then v.x else v.y
+
+instance : CoeFun Vec2 (fun _ => Fin 2 → Float) := ⟨get⟩
+
+/-- Build a vector from its components given as a function of the index. -/
+def ofFn (f : Fin 2 → Float) : Vec2 := ⟨f 0, f 1⟩
+
+instance : Repr Vec2 where
+  reprPrec v _ := s!"![{v.x}, {v.y}]"
+
+instance : ToString Vec2 where
+  toString v := s!"![{v.x}, {v.y}]"
+
+instance : Add Vec2 := ⟨fun u v => ⟨u.x + v.x, u.y + v.y⟩⟩
+instance : Sub Vec2 := ⟨fun u v => ⟨u.x - v.x, u.y - v.y⟩⟩
+instance : Neg Vec2 := ⟨fun v => ⟨-v.x, -v.y⟩⟩
+instance : OfNat Vec2 0 := ⟨⟨0, 0⟩⟩
+
+/-- Scalar multiplication. -/
+def smul (s : Float) (v : Vec2) : Vec2 := ⟨s * v.x, s * v.y⟩
+
+/-- Scalar multiplication `s * v` (same as `s • v`). -/
+instance : HMul Float Vec2 Vec2 := ⟨smul⟩
+
+/-- Dot (inner) product. -/
+def dot (u v : Vec2) : Float := u.x * v.x + u.y * v.y
+
+end Vec2
+
+/-- Scalar multiplication notation `s • v`. -/
+infixr:73 " • " => Vec2.smul
 
 /-- Standard basis vector e₁ = (1, 0). -/
 def e₁ : Vec2 := ![1, 0]
@@ -72,20 +106,10 @@ def null_vec2 : Vec2 := ![0.0, 0.0]
 
 /-!
 ### Inner Product and Norms
-
-Inner product structure making Vec2 into a Euclidean space.
-This provides the geometric foundation for distances, angles, and orthogonality.
 -/
 
-/--
-Inner product on Vec2 giving it Euclidean structure.
-Essential for geometric operations like distance and angle calculations.
--/
-instance : Inner Float Vec2 where
-  inner v₁ v₂ := v₁ 0 * v₂ 0 + v₁ 1 * v₂ 1
-
-/-- Convenient notation for inner products. -/
-notation "⟪" x "," y "⟫" => inner Float x y
+/-- Inner product notation `⟪u, v⟫` (the Euclidean dot product). -/
+notation "⟪" x "," y "⟫" => Vec2.dot x y
 
 /-- Squared Euclidean norm (avoids square root for efficiency). -/
 def norm_square (v : Vec2) : Float := ⟪v, v⟫
@@ -101,8 +125,6 @@ notation:max "‖" v:max "‖" => vec_norm v
 
 /-!
 ### Vector Operations
-
-Fundamental geometric operations on vectors.
 -/
 
 /--
@@ -111,7 +133,7 @@ Returns the original vector if it's the zero vector to avoid division by zero.
 -/
 def normalize (v : Vec2) : Vec2 :=
   let n := vec_norm v
-  if n == 0 then v else fun i => v i / n
+  if n == 0 then v else ⟨v.x / n, v.y / n⟩
 
 /-- Euclidean distance between two points. -/
 def distance (v₁ v₂ : Vec2) : Float := vec_norm (v₁ - v₂)
@@ -128,34 +150,61 @@ def projection (v₁ v₂ : Vec2) : Vec2 :=
   (⟪v₁, v₂⟫ / norm_square v₂) • v₂
 
 /-- 90-degree counterclockwise rotation: (x, y) ↦ (-y, x). -/
-def perpendicular (v : Vec2) : Vec2 := ![-v 1, v 0]
+def perpendicular (v : Vec2) : Vec2 := ![-v.y, v.x]
 
 /-!
-### Matrix Types and Operations
-
-2×2 matrices for linear transformations and their operations.
+### Matrices
 -/
 
-/-- 2×2 matrix type for linear transformations. -/
-abbrev Mat2 := Matrix (Fin 2) (Fin 2) Float
+/-- 2×2 matrix `!![a, b; c, d]` (row-major) for linear transformations.
+Entries can be accessed by index: `A 0 1 = b`. -/
+structure Mat2 where
+  /-- Entry (0, 0). -/
+  a : Float
+  /-- Entry (0, 1). -/
+  b : Float
+  /-- Entry (1, 0). -/
+  c : Float
+  /-- Entry (1, 1). -/
+  d : Float
+deriving BEq, Inhabited
+
+/-- Matrix literal `!![a, b; c, d]`. -/
+syntax "!![" term ", " term "; " term ", " term "]" : term
+macro_rules
+  | `(!![$a, $b; $c, $d]) => `(Mat2.mk $a $b $c $d)
+
+namespace Mat2
+
+/-- Entry access by indices. -/
+def get (A : Mat2) (i j : Fin 2) : Float :=
+  if i.val = 0 then (if j.val = 0 then A.a else A.b) else (if j.val = 0 then A.c else A.d)
+
+instance : CoeFun Mat2 (fun _ => Fin 2 → Fin 2 → Float) := ⟨get⟩
+
+instance : Repr Mat2 where
+  reprPrec A _ := s!"!![{A.a}, {A.b}; {A.c}, {A.d}]"
+
+/-- Determinant. -/
+def det (A : Mat2) : Float := A.a * A.d - A.b * A.c
+
+end Mat2
 
 /-- Identity matrix. -/
 instance : One Mat2 where
   one := !![1, 0; 0, 1]
 
-/--
-Matrix multiplication.
-Uses custom notation to distinguish from other operations.
--/
+/-- Matrix multiplication. -/
 def mat_mul (A B : Mat2) : Mat2 :=
-  fun i j => A i 0 * B 0 j + A i 1 * B 1 j
+  !![A.a * B.a + A.b * B.c, A.a * B.b + A.b * B.d;
+     A.c * B.a + A.d * B.c, A.c * B.b + A.d * B.d]
 
 /-- Custom infix notation for matrix multiplication. -/
 infixl:70 "∘ₘ" => mat_mul
 
 /-- Matrix-vector multiplication. -/
 def mul_vec (A : Mat2) (v : Vec2) : Vec2 :=
-  fun i => (A i 0) * v 0 + (A i 1) * v 1
+  ![A.a * v.x + A.b * v.y, A.c * v.x + A.d * v.y]
 
 /-- Infix notation for matrix-vector multiplication. -/
 infixl:65 "@" => mul_vec
@@ -170,22 +219,13 @@ They form the core geometric transformation system for Vizagrams.
 /--
 Affine transformation represented as matrix A and translation vector b.
 Transforms point x to Ax + b.
-
-This is the fundamental transformation type in Vizagrams, enabling
-all geometric manipulations while preserving affine properties.
 -/
 structure Mat2Vec2 where
   /-- Linear transformation component -/
   A : Mat2
   /-- Translation component -/
   b : Vec2
-deriving Repr
-
-/-!
-### Coercion System
-
-Smooth conversions between transformation types using the direct operations.
--/
+deriving Repr, BEq, Inhabited
 
 /-- Treat translation vector as affine transformation. -/
 instance : Coe Vec2 Mat2Vec2 where
@@ -194,12 +234,6 @@ instance : Coe Vec2 Mat2Vec2 where
 /-- Treat linear transformation as affine transformation (no translation). -/
 instance : Coe Mat2 Mat2Vec2 where
   coe M := { A := M, b := null_vec2 }
-
-/-!
-### Affine Map Operations
-
-Direct operations for Mat2Vec2 transformations, providing the categorical structure.
--/
 
 /-- Identity transformation (categorical identity morphism). -/
 def identity : Mat2Vec2 := { A := 1, b := null_vec2 }
@@ -227,9 +261,6 @@ instance : HMul Mat2Vec2 Mat2Vec2 Mat2Vec2 where
 
 /-!
 ### Standard Geometric Transformations
-
-Common transformations used throughout Vizagrams.
-These provide the building blocks for all geometric manipulations.
 -/
 
 /-- Translation by vector t. -/
@@ -254,8 +285,6 @@ def reflect (θ : Float) : Mat2Vec2 :=
 
 /-!
 ### Convenience Functions
-
-Higher-level operations built on the transformation primitives.
 -/
 
 /-- Apply rotation transformation to a vector. -/
@@ -268,7 +297,7 @@ def point_on_ellipse (θ rx ry : Float) : Vec2 :=
 
 /-- Angle of vector from positive x-axis (atan2 function). -/
 def atan2_pi (v : Vec2) : Float :=
-  Float.atan2 (v 1) (v 0)
+  Float.atan2 v.y v.x
 
 /-- Create transformation matrix for general 2D rotation around origin. -/
 def rotation_matrix (θ : Float) : Mat2 :=
@@ -282,8 +311,6 @@ def scaling_matrix (sx sy : Float) : Mat2 :=
 
 /-!
 ### Coordinate System Utilities
-
-Functions for working with different coordinate systems and transformations.
 -/
 
 /-- Convert from polar coordinates (r, θ) to Cartesian. -/
@@ -296,14 +323,12 @@ def to_polar (v : Vec2) : Float × Float :=
 
 /-- Transform that maps unit square [0,1]² to given rectangle. -/
 def rect_transform (corner : Vec2) (width height : Float) : Mat2Vec2 :=
-  let scaling := { A := !![width, 0; 0, height], b := null_vec2 }
+  let scaling : Mat2Vec2 := { A := !![width, 0; 0, height], b := null_vec2 }
   let translation := translate corner
   translation ∘ₜ scaling
 
 /-!
 ### Geometric Predicates and Tests
-
-Functions for geometric reasoning and validation.
 -/
 
 /-- Check if two vectors are approximately equal (within floating point tolerance). -/
@@ -320,7 +345,6 @@ def is_orthogonal (v₁ v₂ : Vec2) (ε : Float := 1e-10) : Bool :=
 
 /-- Check if transformation preserves orientation (determinant > 0). -/
 def preserves_orientation (t : Mat2Vec2) : Bool :=
-  let det := t.A 0 0 * t.A 1 1 - t.A 0 1 * t.A 1 0
-  det > 0
+  t.A.det > 0
 
 end LinearAlgebra

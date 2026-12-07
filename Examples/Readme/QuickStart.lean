@@ -1,7 +1,8 @@
 import Vizagrams
 
 open VizBackend
-open ProofWidgets Svg
+open ProofWidgets
+open Sty
 open Sty
 -- Simple circle
 def circle := new_circle 1 ![1,1] {fill_color := Color.mk 1 0 0}
