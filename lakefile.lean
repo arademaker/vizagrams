@@ -6,7 +6,7 @@ The library depends only on ProofWidgets (for in-editor `#html` rendering), pinn
 release matching the toolchain in `lean-toolchain`. Upgrade both together.
 -/
 require proofwidgets from git
-  "https://github.com/leanprover-community/ProofWidgets4" @ "v0.0.59"
+  "https://github.com/leanprover-community/ProofWidgets4" @ "v0.0.122"
 
 package «vizagrams» where
 
