@@ -182,27 +182,20 @@ t * #[p₁, p₂] = #[t * p₁, t * p₂]
 -/
 
 -- ### Translation on Mark
-#check (t_r₁ * circleₘ)  -- t_r₁ * circleₘ : Array Prim
-
 /-
 **Mark Transformation Behavior**
 
-When applying a transformation to a `Mark`, it's converted to `Array Prim`:
+Transformations act on mark *trees*: lift the mark to `𝕋 Mark` and the transformation
+to `ℍ`. The result is again a tree (`𝕋.act`), so the structure is preserved until
+rendering:
 ```lean
-instance : HMul Mat2Vec2 Mark (Array Prim) where
-  hMul g M := g * M.θ
+instance : HMul ℍ (𝕋 Mark) (𝕋 Mark) := ⟨fun h t => 𝕋.act h t⟩
 ```
-
-This shows that `Mark` alone is "unstable" — most operations on `Mark`
-return `Array Prim`. The proper compositional interface uses `𝕋 Mark`.
 -/
-
-#html draw_svg (t_r₁ * circleₘ)
-def circleₘtoright := t_r₁ * circleₘ
--- Since circleₘtoright is Array Prim, we need to convert circleₘ to Array Prim too
-def twoMarkCircles := circleₘtoright ⊕ (circleₘ : Array Prim)
-#check twoMarkCircles  -- twoMarkCircles : Array Prim
-#html draw_svg twoMarkCircles
+def circleₘtoright : FreeMonad.𝕋 Mark := (t_r₁ : FreeMonad.ℍ) * (circleₘ : FreeMonad.𝕋 Mark)
+#html draw circleₘtoright
+def twoMarkCircles : FreeMonad.𝕋 Mark := circleₘtoright + (circleₘ : FreeMonad.𝕋 Mark)
+#html draw twoMarkCircles
 
 -- ### Rotation
 def g_45 : Mat2Vec2 := rotate (π/4)
@@ -466,7 +459,7 @@ After applying 𝕋translation:
 Evaluation flattens the tree:
 ```lean
 def flat (t : 𝕋 Mark) : Array Prim :=
-  alg_θ (𝕋.map Mark.θ t)
+  alg_θ (μ (𝕋.map Mark.θ t))
 ```
 -/
 
@@ -534,7 +527,7 @@ The Mark system is defined as:
 
 ```lean
 class MarkInterface (a : Type) where
-  θ : a → Array Prim
+  θ : a → 𝕋 (Array Prim)
 
 structure Mark where
   {T : Type}
@@ -544,7 +537,9 @@ structure Mark where
 
 To create a custom mark:
 1. Define a structure for your mark's parameters
-2. Implement `MarkInterface` with the rendering function `θ`
+2. Implement `MarkInterface`, either with the rendering function `θ` (wrap a plain
+   `Array Prim` with `η`), or — to build it from other marks — with
+   `MarkInterface.ofζ (ζ : A → 𝕋 Mark)`
 3. Optionally add `Coe` instance for automatic conversion to `Mark`
 -/
 
@@ -557,7 +552,7 @@ instance : ToString Sierpinski where
 
 -- Implement MarkInterface
 instance : MarkInterface Sierpinski where
-  θ s := sierpinskiPrims s.n
+  θ s := η (sierpinskiPrims s.n)
 
 def Sierpinski₃ : Sierpinski := {n := 3}
 
@@ -600,7 +595,7 @@ def regToPoly (p : RegularPolygon) : Array Vec2 :=
   Array.map findPointbyAngle arr
 
 instance : MarkInterface RegularPolygon where
-  θ h := new_polygon (regToPoly h) h.style
+  θ h := η #[new_polygon (regToPoly h) h.style]
 
 instance : Coe RegularPolygon Mark where
   coe m := Mark.mk m
@@ -628,12 +623,11 @@ instance : ToString Arrow where
 
 def ArrowLine (α : Arrow) : Prim := new_line α.p₁ α.p₂ α.style
 
-instance : MarkInterface Arrow where
-  θ α :=
+-- The arrow is built from other marks (a line and a tip): give ζ, get θ.
+instance : MarkInterface Arrow := .ofζ fun α =>
     let c₁ : Mark := ArrowLine α
     let c₂ : Mark := α.tip
-    let m : FreeMonad.𝕋 Mark := envelope_position_marks c₁ (α.p₂ - α.p₁) c₂
-    FreeMonad.flat m
+    (c₁ : FreeMonad.𝕋 Mark) + envelope_position_marks c₁ (α.p₂ - α.p₁) c₂
 
 instance : Coe Arrow Mark where
   coe m := Mark.mk m

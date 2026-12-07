@@ -3,7 +3,7 @@ Copyright (c) 2025 Henrique Borges. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Davi Barreira, Henrique Borges
 -/
-import Vizagrams.Prim
+import Vizagrams.FreeMonad
 
 /-!
 # Graphical Marks for Vizagrams
@@ -11,16 +11,13 @@ import Vizagrams.Prim
 This module implements the foundational concept of graphical marks as defined in the categorical
 framework for data visualization. A graphical mark is fundamentally a tuple (A, θ_A) where:
 - A is a type representing the mark's parameters
-- θ_A : A → Array Prim is a function describing how to render the mark as primitives
+- θ_A : A → 𝕋 (Array Prim) is a function describing how to render the mark as a diagram tree
 
 ## Conceptual Hierarchy
 
 ```
-Prim (Primitive)     →  Array Prim  →  Visual Output
-     ↑                       ↑
-Mark (This module)    →  Array Prim  →  Visual Output
-     ↑                       ↑
-𝕋 Mark (Free Monad)  →  Array Prim  →  Visual Output
+Mark (A, θ_A)  ──θ──▶  𝕋 (Array Prim)  ──alg_θ──▶  Array Prim  ──▶  Visual Output
+𝕋 Mark         ──flat = alg_θ ∘ μ ∘ 𝕋.map θ──▶  Array Prim
 ```
 
 ## Key Design Principles
@@ -33,19 +30,22 @@ Mark (This module)    →  Array Prim  →  Visual Output
 ## Usage Examples
 
 ```lean
--- Basic mark creation and composition
-let circle : Mark := myPrim                    -- Automatic coercion
-let combined := mark1 + mark2                  -- Composition operator
-let transformed := transform * mark            -- Transformation operator
+-- A mark given directly by θ
+instance : MarkInterface MyShape where
+  θ s := η #[myPrim s]
 
--- All operations work seamlessly with type inference
+-- A mark built from other marks (thesis §4.6): give ζ, get θ for free
+instance : MarkInterface Flower := .ofζ fun f => petals f
+
+let combined : 𝕋 Mark := mark1 + mark2         -- Composition operator
+let transformed := (rotate 1 : ℍ) * combined    -- Transformation operator
 ```
 
 ## Theoretical Foundation
 
 Following the categorical theory from "Data Visualization from a Category Theory Perspective":
-- Marks are abstractions over Array Prim
-- θ provides semantic interpretation: abstract mark → concrete primitives
+- Marks are abstractions over diagram trees `𝕋 (Array Prim)`
+- θ provides semantic interpretation: abstract mark → diagram tree
 - Composition forms a monoid structure
 - Transformations preserve the categorical structure
 -/
@@ -54,40 +54,30 @@ namespace GraphicalMark
 open LinearAlgebra
 open GeometricPrimitive
 open GraphicalPrimitive
+open FreeMonad
 
 -- Explicit universe declaration for polymorphic operations
 universe u v
 
 /-!
 ### Core Type Class: MarkInterface
-
-The foundation of the mark system. Any type implementing this interface
-can be rendered as visual primitives through the θ (theta) function.
 -/
 
 /--
-**MarkInterface**: Defines how a type can be transformed into drawable primitives.
+**MarkInterface**: Defines how a type can be turned into a diagram.
 
-A type `α` can be drawn if there exists a function `θ : α → Array Prim`.
-This follows the mathematical definition where a mark is a tuple (A, θ_A).
+A graphical mark is a pair `(A, θ_A)` with `θ_A : A → 𝕋 (Array Prim)` (thesis §4.4):
+the result is a diagram *tree*, so the structure of a mark (compositions and
+transformations) is preserved until rendering.
 
-**Mathematical Interpretation:**
-- A ∈ Type_u (the parameter space)
-- θ_A : A → Array Prim (the rendering function)
-- (A, θ_A) forms a graphical mark in our categorical framework
-
-**Pipeline:** `α → Array Prim → Drawing`
+To build a mark from previously defined marks, use `MarkInterface.ofζ`.
 -/
 class MarkInterface (a : Type u) where
-  /-- The theta function: transforms mark parameters into primitive arrays -/
-  θ : a -> Array Prim
+  /-- The theta function: turns mark parameters into a diagram tree. -/
+  θ : a → 𝕋 (Array Prim)
 
 /-!
 ### Existential Mark Type
-
-The `Mark` type provides a uniform interface for heterogeneous collections of marks.
-It wraps any type implementing `MarkInterface`, enabling type-safe composition
-while hiding the underlying type complexity.
 -/
 
 /--
@@ -98,37 +88,28 @@ A Mark encapsulates:
 - `inst`: The MarkInterface instance providing θ
 - `val`: The concrete parameter values
 
-This enables heterogeneous mark collections while preserving type safety.
-
-**Design Benefits:**
-- **Type Erasure**: Users work with uniform `Mark` type
-- **Extensibility**: New mark types integrate seamlessly
-- **Composition**: All marks compose uniformly regardless of underlying type
+This enables heterogeneous mark collections (`𝕋 Mark`).
 -/
 structure Mark where
   {T : Type u}                    -- Hidden parameter type
   [inst : MarkInterface T]        -- Rendering capability
-  val : T                        -- Concrete parameter values
+  val : T                         -- Concrete parameter values
+
+/--
+**Mark.θ**: The diagram tree of any mark.
+-/
+def Mark.θ : Mark → 𝕋 (Array Prim) := fun m => m.inst.θ m.val
+
+/-- **Mark.flatten**: The primitives of a mark, `alg_θ ∘ θ`. -/
+def Mark.flatten (m : Mark) : Array Prim := alg_θ m.θ
 
 instance : Repr Mark where
-  reprPrec m := reprPrec (m.inst.θ m.val)
-
-/-!
-### Universe Level Management
-
-Support for combining marks defined at different universe levels.
-Essential for compositional mark construction across type hierarchies.
--/
+  reprPrec m := reprPrec m.flatten
 
 /--
 **Mark.ulift**: Lift mark to higher universe level.
 
 Enables combination of marks defined at different universe levels.
-This is crucial for building complex diagrams that combine marks
-from different abstraction levels.
-
-**Category Theory Note:** This preserves the categorical structure
-while enabling cross-universe composition.
 -/
 def Mark.ulift (x : Mark.{u}) : Mark.{max u v} where
   T := ULift x.T
@@ -137,153 +118,117 @@ def Mark.ulift (x : Mark.{u}) : Mark.{max u v} where
     θ := fun (v : ULift x.T) => x.inst.θ (ULift.down v)
   }
 
-/-!
-### Core Mark Operations
+/--
+**flat**: Evaluates a tree of marks into an array of primitives:
+`flat = alg_θ ∘ μ ∘ 𝕋.map Mark.θ` (`𝕋 Mark → 𝕋 (𝕋 (Array Prim)) → 𝕋 (Array Prim) → Array Prim`).
 -/
+def flat (t : 𝕋 Mark) : Array Prim := alg_θ (μ (t.map Mark.θ))
+
+/-- **𝕋 Mark is a mark**: `θ = μ ∘ 𝕋.map Mark.θ` (thesis §4.6, first property). -/
+instance : MarkInterface (𝕋 Mark.{u}) where
+  θ t := μ (t.map Mark.θ)
 
 /--
-**Mark.θ**: Extract primitive array from any mark.
+**MarkInterface.ofζ**: Build a mark from previously defined marks (thesis §4.6).
 
-This is the canonical rendering function that converts any Mark
-into its visual representation as an Array Prim.
+Instead of giving `θ_A : A → 𝕋 (Array Prim)`, give `ζ_A : A → 𝕋 Mark` and derive
+`θ_A = μ ∘ 𝕋.map Mark.θ ∘ ζ_A`.
 
-**Mathematical Interpretation:**
-Projects the existential type back to the primitive space:
-`∃T. (T, θ_T, val_T) → Array Prim`
+```lean
+instance : MarkInterface Flower := .ofζ fun f =>
+  petals.foldl (· + ·) (𝕋.pure (Mark.mk Nil.mk))
+```
 -/
-def Mark.θ : Mark → Array Prim := fun m => m.inst.θ m.val
+def MarkInterface.ofζ {α : Type u} (ζ : α → 𝕋 Mark.{v}) : MarkInterface α where
+  θ a := μ ((ζ a).map Mark.θ)
 
 /-!
 ### Fundamental Mark Instances
-
-Basic types that can serve as marks. These provide the foundation
-for more complex mark constructions.
 -/
 
 /--
 **Nil**: Empty mark type representing visual void.
-
-Analogous to the empty set ∅ in category theory.
 Serves as the identity element for mark composition.
 -/
 inductive Nil : Type
   | mk : Nil
 
-/-- **Nil Instance**: Renders as empty array (composition identity) -/
+/-- **Nil Instance**: Renders as the empty diagram. -/
 instance : MarkInterface Nil where
-  θ _ := #[]
+  θ _ := η #[]
 
-/-- **Unit Instance**: Alternative empty mark using built-in Unit type -/
+/-- **Unit Instance**: Alternative empty mark using built-in Unit type. -/
 instance : MarkInterface Unit where
-  θ _ := #[]
+  θ _ := η #[]
 
-/-- **Prim Instance**: Individual primitives are trivial marks -/
+/-- **Prim Instance**: Individual primitives are trivial marks. -/
 instance : MarkInterface Prim where
-  θ p := #[p]
+  θ p := η #[p]
+
+/-- **Array Prim Instance**: Diagrams (lists of primitives) are marks. -/
+instance : MarkInterface (Array Prim) where
+  θ ps := η ps
 
 /-!
-### Coercion System: Seamless Type Conversions
-
-Rich coercion system enabling intuitive syntax. Users can write
-natural code without explicit conversions between related types.
-
-**Design Philosophy:** Make the common cases effortless while preserving type safety.
+### Coercions
 -/
 
-/-- **Mark → Array Prim**: Extract primitives (every Mark can render) -/
+/-- **Mark → Array Prim**: Render a mark to primitives. -/
 instance : Coe Mark (Array Prim) where
-  coe m := m.θ
+  coe m := m.flatten
 
-/-- **Prim → Mark**: Lift primitive to mark level -/
+/-- **Prim → Mark**: Lift primitive to mark level. -/
 instance : Coe Prim Mark where
   coe p := { val := p }
 
-/-- **Nil → Mark**: Lift empty mark to uniform interface -/
+/-- **Nil → Mark**: Lift empty mark to uniform interface. -/
 instance : Coe Nil Mark where
   coe m := { val := m }
 
-/-- **Unit → Mark**: Lift unit to mark level -/
+/-- **Unit → Mark**: Lift unit to mark level. -/
 instance : Coe Unit Mark where
   coe m := { val := m }
 
-/-!
-### Composition Operations: The `+` Operator
-
-Rich composition system using the `+` operator for intuitive mark combination.
-This implements the monoidal structure of mark composition.
-
-**Mathematical Foundation:**
-- Operation: `+` (composition)
-- Identity: `Nil` (empty mark)
-- Associativity: `(a + b) + c = a + (b + c)`
-- Commutativity: Generally `a + b ≠ b + a` (order matters for rendering)
--/
-
-/-- **Prim + Mark**: Prepend primitive to mark's primitives -/
-instance : HAdd Prim Mark (Array Prim) where
-  hAdd p1 p2 := #[p1] ++ p2.θ
-
-/-- **Mark + Prim**: Append primitive to mark's primitives -/
-instance : HAdd Mark Prim (Array Prim) where
-  hAdd p1 p2 := p1.θ ++ #[p2]
-
-/-- **Array Prim + Mark**: Prepend primitive array to mark -/
-instance : HAdd (Array Prim) Mark (Array Prim) where
-  hAdd p1 p2 := p1 ++ p2.θ
-
-/-- **Mark + Mark**: Core composition operation -/
-instance : HAdd Mark Mark (Array Prim) where
-  hAdd p1 p2 := p1.θ ++ p2.θ
+/-- **Mark → 𝕋 Mark**: A mark is a leaf of a mark tree. -/
+instance : Coe Mark.{u} (𝕋 Mark.{u}) where
+  coe m := 𝕋.pure m
 
 /-!
-### Transformation Operations: The `*` Operator
+### Operators on Mark Trees
 
-Geometric and style transformation system using the `*` operator.
-This implements the action of the transformation group on marks.
-
-**Mathematical Foundation:**
-- Geometric transformations form a group under composition
-- Style transformations form a monoid under right-biased union
-- The `*` operator applies these transformations to mark content
-
-**Categorical Interpretation:**
-- Transformations are morphisms in the category of geometric objects
-- `*` implements the group action on the mark space
-- Preserves the compositional structure of marks
+- `t₁ + t₂` composes two trees (`𝕋.comp`), lifting universes as needed.
+- `h * t` / `t * h` applies a graphical transformation (`𝕋.act`).
 -/
 
-/-- **Mat2Vec2 * Mark**: Apply geometric transformation to mark -/
-instance : HMul Mat2Vec2 Mark (Array Prim) where
-  hMul g M := g * M.θ
+/-- **ulift**: Lift a tree of marks to a higher universe level. -/
+def 𝕋.ulift (a : 𝕋.{u+1} Mark.{u}) : 𝕋.{(max u v) + 1} Mark.{max u v} :=
+  match a with
+  | .pure x => .pure x.ulift
+  | .comp s t => .comp (𝕋.ulift s) (𝕋.ulift t)
+  | .act h t => .act h (𝕋.ulift t)
 
-/-- **Mark * Mat2Vec2**: Apply transformation (alternative syntax) -/
-instance : HMul Mark Mat2Vec2 (Array Prim) where
-  hMul M g := g * M.θ
+/-- Left multiplication: `h * t` applies transformation `h` to tree `t`. -/
+instance : HMul ℍ (𝕋 Mark.{u}) (𝕋 Mark.{u}) :=
+  ⟨fun h t => 𝕋.act h t⟩
 
-/-!
-### API Summary
+/-- Right multiplication: `t * h` applies transformation `h` to tree `t`. -/
+instance : HMul (𝕋 Mark.{u}) ℍ (𝕋 Mark.{u}) :=
+  ⟨fun t h => 𝕋.act h t⟩
 
-**Core Functions:**
-- `Mark.θ : Mark → Array Prim` - Extract primitives from any mark
-- `Mark.ulift : Mark.{u} → Mark.{max u v}` - Universe level lifting
+/-- Composition: `𝕋 Mark.{u} + 𝕋 Mark.{v}`. -/
+instance : HAdd (𝕋 Mark.{u}) (𝕋 Mark.{v}) (𝕋 Mark.{max u v}) where
+  hAdd m n := 𝕋.comp (𝕋.ulift m) (𝕋.ulift n)
 
-**Composition Operators:**
-- `mark1 + mark2` - Combine two marks
-- `prim + mark` / `mark + prim` - Mix primitives and marks
-- `array + mark` - Combine primitive arrays with marks
+/-- Composition: `Mark.{u} + 𝕋 Mark.{v}`. -/
+instance : HAdd Mark.{u} (𝕋 Mark.{v}) (𝕋 Mark.{max u v}) where
+  hAdd m n := 𝕋.comp (𝕋.pure m.ulift) (𝕋.ulift n)
 
-**Transformation Operators:**
-- `transform * mark` - Apply geometric/style transformation
-- `mark * transform` - Alternative syntax for transformation
+/-- Composition: `𝕋 Mark.{u} + Mark.{v}`. -/
+instance : HAdd (𝕋 Mark.{u}) Mark.{v} (𝕋 Mark.{max u v}) where
+  hAdd m n := 𝕋.comp (𝕋.ulift m) (𝕋.pure n.ulift)
 
-**Automatic Coercions:**
-- `Prim → Mark` - Primitives automatically become marks
-- `Nil → Mark` - Empty marks integrate seamlessly
-- `Unit → Mark` - Unit type as empty mark
-- `Mark → Array Prim` - Marks automatically render when needed
-
-This design enables highly ergonomic syntax while maintaining mathematical rigor
-and type safety throughout the system.
--/
+/-- Composition: `Mark.{u} + Mark.{v}`. -/
+instance : HAdd Mark.{u} Mark.{v} (𝕋 Mark.{max u v}) where
+  hAdd m n := 𝕋.comp (𝕋.pure (Mark.ulift m)) (𝕋.pure (Mark.ulift n))
 
 end GraphicalMark

@@ -6,7 +6,7 @@ Authors: Davi Barreira, Henrique Borges
 import ProofWidgets.Data.Svg
 import Vizagrams.Style
 import Vizagrams.Envelope
-import Vizagrams.FreeMonad
+import Vizagrams.Mark
 
 /-!
 # Visualization Backend for Vizagrams
@@ -61,6 +61,7 @@ open GeometricPrimitive
 open GraphicalPrimitive
 open Sty
 open FreeMonad
+open GraphicalMark
 open LinearAlgebra
 
 namespace VizBackend

@@ -23,12 +23,12 @@ structure Arrow where
     headstyle: Sty.Style
     headmark : Mark
 
-instance : MarkInterface Arrow where
-  θ m :=
+-- `Arrow` is built from other marks: we give `ζ : Arrow → 𝕋 Mark` and get θ.
+instance : MarkInterface Arrow := .ofζ fun m =>
     let line : 𝕋 Mark := new_line (m.pts.fst) (m.pts.snd)  {stroke_color := Color.mk 1 0 0 ,
                                                             stroke_width := Sty.StyleSize.px 10 }
     let 𝕞 : 𝕋 Mark := envelope_position_marks line (m.pts.snd - m.pts.fst) m.headmark
-    flat ( line + 𝕞)
+    line + 𝕞
 
 instance : Coe Arrow Mark where
  coe m := Mark.mk m
@@ -60,7 +60,7 @@ def regToPoly (p : RegularPolygon) : Array (Vec2) :=
   Array.map findPointbyAngle Arr
 
 instance : MarkInterface RegularPolygon where
-  θ h := new_polygon (regToPoly h) h.style
+  θ h := η #[new_polygon (regToPoly h) h.style]
 
 instance : Coe RegularPolygon Mark where
   coe m := Mark.mk m
@@ -100,8 +100,8 @@ structure Face where
   smile      : Float := 0
   smilestyle : Style := {}
 
-instance : MarkInterface Face where
-  θ f :=
+-- `Face` is built from other marks: we give `ζ : Face → 𝕋 Mark` and get θ.
+instance : MarkInterface Face := .ofζ fun f =>
     -- styles ---------------------------------------------
     let eyeStyle  := { fill_color := some (Color.mk 0 0 1) } ++ f.eyestyle
     let headStyle :=
@@ -127,7 +127,7 @@ instance : MarkInterface Face where
     let moveto : Vec2 := f.center + ![75,250]
     let qbezier : Vec2 × Vec2 := {fst := f.center + ![(f.center 0) + 150, 300 + f.smile], snd := moveto + ![225,0] }
     let smile : 𝕋 Mark := new_qbezier moveto qbezier f.smilestyle
-    flat (head + eyes + smile)
+    head + eyes + smile
 
 instance : Coe Face Mark where
   coe f := Mark.mk f
@@ -193,8 +193,8 @@ structure Tree_ where
   h : Float
 deriving Inhabited
 
-instance : MarkInterface Tree_ where
-  θ t :=
+-- `Tree_` is built from other marks: we give `ζ : Tree_ → 𝕋 Mark` and get θ.
+instance : MarkInterface Tree_ := .ofζ fun t =>
     let height := t.h
 
     let trunkStyle : Style := { fill_color := some (Color.mk 0.6 0.3 0.1) }
@@ -220,7 +220,7 @@ instance : MarkInterface Tree_ where
       smallLeaves.foldl (· + ·) bigLeaf
 
     let leafOff : Float := height/2 + 0.5
-    flat (𝕋scale 0.75 * (trunk + ((𝕋translate (![0, leafOff])) * leavesTotal)))
+    𝕋scale 0.75 * (trunk + ((𝕋translate (![0, leafOff])) * leavesTotal))
 
 instance : Coe Tree_ Mark where
   coe t := Mark.mk t
@@ -232,8 +232,8 @@ def diagram : 𝕋 Mark :=  (Tree_.mk 3) → Tree_.mk 6
 structure Forest where
   n : Nat
 
-instance : MarkInterface Forest where
-  θ f :=
+-- `Forest` is built from other marks: we give `ζ : Forest → 𝕋 Mark` and get θ.
+instance : MarkInterface Forest := .ofζ fun f =>
     let half := Float.sqrt (f.n.toFloat) * 0.5 + 1.0
 
     let lcg (s : UInt32) : UInt32 := s * 1664525 + 1013904223
@@ -250,21 +250,16 @@ instance : MarkInterface Forest where
         arr := arr.push ![(x * 2 - 1) * half, (y * 2 - 1) * half]
       pure (s, arr)
 
-    let treePrimsArr : Array (Array Prim) :=
-      posArr.map fun p =>
-        flat (𝕋translate p * (𝕋scale 0.001) * (Tree_.mk 2 : 𝕋 Mark))
-
-    let allTreePrims : Array Prim :=
-      treePrimsArr.foldl (· ++ ·) #[]
+    let trees : Array (𝕋 Mark) :=
+      posArr.map fun p => 𝕋translate p * (𝕋scale 0.001) * (Tree_.mk 2 : 𝕋 Mark)
 
     let bg : 𝕋 Mark :=
       new_polygon #[
         ![-half, -half], ![ half, -half],
         ![ half,  half], ![-half,  half]
       ] { fill_color := some (Color.mk 0.5 0.5 0.5)}
-    let bgPrims := flat bg
 
-    bgPrims ++ allTreePrims
+    trees.foldl (· + ·) bg
 
 instance : Coe Forest Mark where
   coe f := Mark.mk f

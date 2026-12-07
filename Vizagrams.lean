@@ -4,8 +4,8 @@ import Vizagrams.LinearAlgebra
 import Vizagrams.Geom
 import Vizagrams.Style
 import Vizagrams.Prim
-import Vizagrams.Mark
 import Vizagrams.FreeMonad
+import Vizagrams.Mark
 import Vizagrams.Envelope
 import Vizagrams.VizBackend
 import Vizagrams.GraphicExpression
