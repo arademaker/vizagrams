@@ -299,6 +299,21 @@ def point_on_ellipse (θ rx ry : Float) : Vec2 :=
 def atan2_pi (v : Vec2) : Float :=
   Float.atan2 v.y v.x
 
+/-- Normalize an angle to the range [0, 2π) (`adjust_angle` in Vizagrams.jl). -/
+def mod_2π (θ : Float) : Float :=
+  let twoPi := 2.0 * π
+  let r := θ - twoPi * Float.floor (θ / twoPi)
+  if r < 0 then r + twoPi else r
+
+/-- The counter-clockwise angle in [0, 2π) from `v1` to `v2` (`angle_between_vectors` in
+Vizagrams.jl). -/
+def angle_ccw (v1 v2 : Vec2) : Float :=
+  mod_2π (atan2_pi v2 - atan2_pi v1)
+
+/-- The z component of the cross product: positive when `v2` is counter-clockwise from `v1`. -/
+def cross (v1 v2 : Vec2) : Float :=
+  v1.x * v2.y - v1.y * v2.x
+
 /-- Create transformation matrix for general 2D rotation around origin. -/
 def rotation_matrix (θ : Float) : Mat2 :=
   let c := Float.cos θ

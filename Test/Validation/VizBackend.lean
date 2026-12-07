@@ -37,6 +37,10 @@ def renders_like_envelope (g : Geom) (ε : Float := 1e-6) : Bool :=
 #guard renders_like_envelope (.qbezier ![-1, -1] (![1, 2], ![2, -1])) 1e-2
 #guard renders_like_envelope (.cbezier ![-1, -1] (![0, 2], ![2, 2], ![2, -1])) 1e-2
 #guard renders_like_envelope (.arc 2 1 ![0.5, 0.5] 0 0 (3 * π / 2)) 1e-2
+-- slices around the origin (Illuminate's own envelope always includes the origin)
+#guard renders_like_envelope (.slice 2 0 ![0, 0] 1.2 0.7) 1e-2
+#guard renders_like_envelope (.slice 2 1 ![0.3, 0.2] 5 2) 1e-2
+#guard renders_like_envelope (.slice 2 1 ![0.3, 0.2] (2 * π)) 1e-2
 
 /-- The final diagram carries Vizagrams' exact envelope in every direction, also far from
 the origin (Illuminate would include the origin, and approximate curves diagonally). -/
@@ -51,6 +55,7 @@ def has_envelope (g : Geom) : Bool :=
 #guard has_envelope (.rect 4 3 ![10, 20])
 #guard has_envelope (.rect 4 3 ![10, 20] 1)
 #guard has_envelope (.ellipse 4 3 ![10, 20] 1)
+#guard has_envelope (.slice 4 3 ![10, 20] 2 1)
 #guard has_envelope (.polygon #[![5, 5], ![8, 5], ![6, 9]])
 -- stroked primitives are enlarged by half the stroke width
 def stroked : Prim :=

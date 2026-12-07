@@ -93,12 +93,6 @@ def to_icolor (c : Sty.Color) : Illuminate.Color :=
   let q (f : Float) : UInt8 := (Float.round (max 0 (min 1 f) * 255)).toUInt8
   { r := q c.r, g := q c.g, b := q c.b }
 
-/-- Normalize an angle to the range [0, 2π). -/
-def mod_2π (θ : Float) : Float :=
-  let twoPi := 2.0 * π
-  let r := θ - twoPi * Float.floor (θ / twoPi)
-  if r < 0 then r + twoPi else r
-
 /-- Tokenizes SVG path data into command letters and numbers. -/
 private def tokenize_path (d : String) : Array String := Id.run do
   let mut toks : Array String := #[]
@@ -224,6 +218,15 @@ def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Str
     path #[.moveTo m, .curveTo (m + (2 / 3 : Float) • (q - m)) (p + (2 / 3 : Float) • (q - p)) p]
   | .cbezier m (c1, c2, p) =>
     path #[.moveTo (to_ivec m), .curveTo (to_ivec c1) (to_ivec c2) (to_ivec p)]
+  | .slice rM rm c ang θ =>
+    -- outer arc counter-clockwise, then the inner one back (or the center for a pie slice)
+    let ang := slice_angle ang
+    let pt (r α : Float) := to_ivec (slice_point c r α)
+    let large := ang > π
+    let back := if rm > 0 then #[.lineTo (pt rm (θ + ang)), .arcTo rm rm 0 large false (pt rm θ)]
+      else #[.lineTo (to_ivec c)]
+    path (#[.moveTo (pt rM θ), .arcTo rM rM 0 large true (pt rM (θ + ang))] ++ back ++
+      #[.closePath])
 
 /-- Balanced composition: keeps painting order (left before right) and bounds the
 recursion depth for large diagrams. -/
