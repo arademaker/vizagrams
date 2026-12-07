@@ -63,3 +63,9 @@ def f : Mat2Vec2 := {A := !![2, 0; 0, 2], b := ![1, 0]}
 #guard gapprox (scale 2 * Geom.regular_polygon 4 ![1, 0] 1) (.regular_polygon 4 ![2, 0] 2)
 #guard gapprox (ψ (ϕ (Geom.square 2 ![1, 2] 0.4))) (.square 2 ![1, 2] 0.4)
 #guard gapprox (rotate (π / 2) * Geom.square 2 ![1, 0]) (.square 2 ![0, 1] (π / 2))
+
+-- Bézier curves are covariant: transformations move all their points
+#guard gapprox (translate ![1, 0] * Geom.qbezier #[![0, 0], ![2, 0]] #[![1, 1]])
+  (.qbezier #[![1, 0], ![3, 0]] #[![2, 1]])
+#guard gapprox (ψ (ϕ (Geom.cbezier_polygon #[![0, 0], ![1, 0]] #[![0, 1], ![1, 1], ![2, 2], ![3, 3]])))
+  (.cbezier_polygon #[![0, 0], ![1, 0]] #[![0, 1], ![1, 1], ![2, 2], ![3, 3]])

@@ -89,48 +89,49 @@ def envelope_pts (pts : Array Vec2) (v : Vec2) : Float :=
   | some first => pts.foldl (fun acc p => max acc ⟪v, p⟫) ⟪v, first⟫
   | none => 0.0
 
-/--
-**Quadratic Bezier Sampling**: Sample points along a quadratic Bezier curve.
+/-- The point at parameter `t` of the quadratic Bézier segment `p0 → p1` with control `c`. -/
+def qbezier_point (p0 c p1 : Vec2) (t : Float) : Vec2 :=
+  ((1 - t) ^ 2) • p0 + (2 * (1 - t) * t) • c + (t ^ 2) • p1
 
-Generates `n` evenly spaced points along the quadratic Bezier curve defined by
-control points `p0` (start), `c` (control), and `p1` (end).
+/-- The point at parameter `t` of the cubic Bézier segment `p0 → p1` with controls `c1`, `c2`. -/
+def cbezier_point (p0 c1 c2 p1 : Vec2) (t : Float) : Vec2 :=
+  ((1 - t) ^ 3) • p0 + (3 * (1 - t) ^ 2 * t) • c1 + (3 * (1 - t) * t ^ 2) • c2 + (t ^ 3) • p1
 
-**Mathematical Formula:**
-```
-B(t) = (1-t)² · p0 + 2(1-t)t · c + t² · p1
-```
-where `t ∈ [0,1]` parameterizes the curve.
--/
-def sample_qbezier (p0 c p1 : Vec2) (n : Nat) : Array Vec2 :=
-  List.range n |>.map (fun i =>
-    let t := Float.ofNat i / Float.ofNat (n - 1)
-    let oneMinusT := 1 - t
-    (oneMinusT ^ 2) • p0 +
-    (2 * oneMinusT * t) • c +
-    (t ^ 2) • p1
-  ) |>.toArray
+/-- The parameters in `[0, 1]` among the roots of `a t² + b t + c`. -/
+def unit_roots (a b c : Float) : Array Float :=
+  let roots :=
+    if a.abs < 1e-12 then (if b.abs < 1e-12 then #[] else #[-c / b])
+    else
+      let Δ := b ^ 2 - 4 * a * c
+      if Δ < 0 then #[] else #[(-b + Δ.sqrt) / (2 * a), (-b - Δ.sqrt) / (2 * a)]
+  roots.filter fun t => 0 ≤ t && t ≤ 1
 
 /--
-**Cubic Bezier Sampling**: Sample points along a cubic Bezier curve.
-
-Generates `n` evenly spaced points along the cubic Bezier curve defined by
-control points `p0` (start), `c1`, `c2` (control points), and `p1` (end).
-
-**Mathematical Formula:**
-```
-B(t) = (1-t)³ · p0 + 3(1-t)²t · c1 + 3(1-t)t² · c2 + t³ · p1
-```
-where `t ∈ [0,1]` parameterizes the curve.
+Exact envelope of a quadratic Bézier segment in the (unit) direction `v`: the maximum of
+`⟪v, B(t)⟫` over the endpoints and the zero of its derivative (as `quadbeziermax` in
+Vizagrams.jl).
 -/
-def sample_cbezier (p0 c1 c2 p1 : Vec2) (n : Nat) : Array Vec2 :=
-  List.range n |>.map (fun i =>
-    let t := Float.ofNat i / Float.ofNat (n - 1)
-    let oneMinusT := 1 - t
-    (oneMinusT ^ 3) • p0 +
-    (3 * oneMinusT ^ 2 * t) • c1 +
-    (3 * oneMinusT * t ^ 2) • c2 +
-    (t ^ 3) • p1
-  ) |>.toArray
+def envelope_qsegment (p0 c p1 v : Vec2) : Float :=
+  let a := ⟪v, c - p0⟫
+  let b := ⟪v, p1 - c⟫
+  (unit_roots 0 (b - a) a).foldl (fun m t => max m ⟪v, qbezier_point p0 c p1 t⟫)
+    (max ⟪v, p0⟫ ⟪v, p1⟫)
+
+/-- Exact envelope of a cubic Bézier segment in the (unit) direction `v` (as
+`cubicbeziermax` in Vizagrams.jl). -/
+def envelope_csegment (p0 c1 c2 p1 v : Vec2) : Float :=
+  let a := ⟪v, c1 - p0⟫
+  let b := ⟪v, c2 - c1⟫
+  let c := ⟪v, p1 - c2⟫
+  (unit_roots (a - 2 * b + c) (2 * (b - a)) a).foldl
+    (fun m t => max m ⟪v, cbezier_point p0 c1 c2 p1 t⟫) (max ⟪v, p0⟫ ⟪v, p1⟫)
+
+/-- Envelope of a sequence of segments; with no segment, of the base points alone. -/
+def envelope_segments {α : Type} (segs : Array α) (f : α → Float) (bpts : Array Vec2)
+    (v : Vec2) : Float :=
+  match segs[0]? with
+  | some s => segs.foldl (fun m s => max m (f s)) (f s)
+  | none => envelope_pts bpts v
 
 /-!
 ### Core Envelope Function
@@ -195,13 +196,17 @@ def envelope (g : Geom) (v' : Vec2) : Float :=
         let p := point_on_ellipse θ rx ry
         rotate_vec2 p rot + c)
       envelope_pts pts.toArray v
-  | .qbezier m (c, q) =>
-      let pts := sample_qbezier m c q 20
-      envelope_pts pts v
-
-  | .cbezier m (c1, c2, p1) =>
-      let pts := sample_cbezier m c1 c2 p1 20
-      envelope_pts pts v
+  | .qbezier bpts cpts =>
+      envelope_segments (qbezier_segments bpts cpts) (fun (a, c, b) => envelope_qsegment a c b v) bpts v
+  | .cbezier bpts cpts =>
+      envelope_segments (cbezier_segments bpts cpts)
+        (fun (a, c₁, c₂, b) => envelope_csegment a c₁ c₂ b v) bpts v
+  | .qbezier_polygon bpts cpts =>
+      envelope_segments (qbezier_segments bpts cpts true)
+        (fun (a, c, b) => envelope_qsegment a c b v) bpts v
+  | .cbezier_polygon bpts cpts =>
+      envelope_segments (cbezier_segments bpts cpts true)
+        (fun (a, c₁, c₂, b) => envelope_csegment a c₁ c₂ b v) bpts v
   | .regular_polygon n c r θ =>
       envelope_pts (regular_polygon_vertices n c r θ) v
   | .square l c θ =>

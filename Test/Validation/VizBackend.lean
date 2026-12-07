@@ -34,10 +34,16 @@ def renders_like_envelope (g : Geom) (ε : Float := 1e-6) : Bool :=
 #guard renders_like_envelope (.square 2 ![0.2, 0.1] 0.3)
 #guard renders_like_envelope (.line ![-1, -2] ![2, 5])
 #guard renders_like_envelope (.polyline #[![-1, 0], ![1, 3], ![4, -1]])
--- Béziers are y-up like everything else (regression: qbezier was not y-flipped);
--- Vizagrams samples the curve, hence the tolerance
-#guard renders_like_envelope (.qbezier ![-1, -1] (![1, 2], ![2, -1])) 1e-2
-#guard renders_like_envelope (.cbezier ![-1, -1] (![0, 2], ![2, 2], ![2, -1])) 1e-2
+-- Béziers are y-up like everything else (regression: qbezier was not y-flipped)
+#guard renders_like_envelope (.qbezier #[![-1, -1], ![2, -1]] #[![1, 2]])
+#guard renders_like_envelope (.cbezier #[![-1, -1], ![2, -1]] #[![0, 2], ![2, 2]])
+#guard renders_like_envelope (.qbezier #[![-1, -1], ![1, 0], ![2, 2]] #[![0, 2], ![2, -2]])
+#guard renders_like_envelope (.cbezier #[![-1, -1], ![1, 0], ![2, 2]]
+  #[![0, 2], ![0, 1], ![2, -2], ![3, 0]])
+#guard renders_like_envelope (.qbezier_polygon #[![-1, -1], ![1, -1], ![0, 1]]
+  #[![0, -2], ![2, 1], ![-2, 1]])
+#guard renders_like_envelope (.cbezier_polygon #[![-1, -1], ![1, -1]]
+  #[![0, -2], ![0, -2], ![2, 3], ![-2, 3]])
 #guard renders_like_envelope (.arc 2 1 ![0.5, 0.5] 0 0 (3 * π / 2)) 1e-2
 -- slices around the origin (Illuminate's own envelope always includes the origin)
 #guard renders_like_envelope (.slice 2 0 ![0, 0] 1.2 0.7) 1e-2
@@ -60,6 +66,7 @@ def has_envelope (g : Geom) : Bool :=
 #guard has_envelope (.slice 4 3 ![10, 20] 2 1)
 #guard has_envelope (.regular_polygon 7 ![10, 20] 3 1)
 #guard has_envelope (.square 3 ![10, 20] 1)
+#guard has_envelope (.cbezier_polygon #[![10, 10], ![12, 10]] #[![11, 8], ![11, 8], ![13, 13], ![9, 13]])
 #guard has_envelope (.polygon #[![5, 5], ![8, 5], ![6, 9]])
 -- stroked primitives are enlarged by half the stroke width
 def stroked : Prim :=

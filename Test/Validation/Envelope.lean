@@ -69,3 +69,13 @@ def l : 𝕋 Mark := (farLeft : Mark)
 #guard approx (envelope (.regular_polygon 4 ![0, 0] 1) ![0, -1]) (Float.sqrt 2 / 2)
 #guard approx (envelope (.square 2 ![0, 0]) ![1, 0]) 1
 #guard approx (envelope (.square 2 ![0, 0] (π / 4)) ![1, 0]) (Float.sqrt 2)
+
+-- Bézier curves: exact envelopes (`quadbeziermax` / `cubicbeziermax` in Vizagrams.jl)
+#guard approx (envelope (.qbezier #[![0, 0], ![2, 0]] #[![1, 2]]) ![0, 1]) 1
+#guard approx (envelope (.cbezier #[![0, 0], ![1, 0]] #[![0, 1], ![1, 1]]) ![0, 1]) 0.75
+#guard approx (envelope (.qbezier #[![0, 0], ![2, 0], ![4, 0]] #[![1, 2], ![3, -2]]) ![0, -1]) 1
+-- a closed curve also has its last segment, back to the first base point
+#guard approx (envelope (.qbezier_polygon #[![0, 0], ![2, 0]] #[![1, -2], ![1, 4]]) ![0, 1]) 2
+#guard approx (envelope (.qbezier #[![0, 0], ![2, 0]] #[![1, -2], ![1, 4]]) ![0, 1]) 0
+-- missing control points end the curve early instead of failing
+#guard approx (envelope (.cbezier #[![0, 0], ![1, 0], ![5, 5]] #[![0, 1], ![1, 1]]) ![1, 0]) 1
