@@ -2,11 +2,11 @@ import Lake
 open Lake DSL
 
 /-
-The library depends only on ProofWidgets (for in-editor `#html` rendering), pinned to the
-release matching the toolchain in `lean-toolchain`. Upgrade both together.
+The library depends only on Illuminate (rendering to SVG and the infoview widget), pinned to
+the tag matching the toolchain in `lean-toolchain`. Upgrade both together.
 -/
-require proofwidgets from git
-  "https://github.com/leanprover-community/ProofWidgets4" @ "v0.0.122"
+require illuminate from git
+  "https://github.com/leanprover/illuminate" @ "v4.37.0-rc2"
 
 package «vizagrams» where
 

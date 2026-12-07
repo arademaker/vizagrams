@@ -22,7 +22,6 @@ import Vizagrams.VizBackend
 open GeometricPrimitive
 open VizBackend
 open GraphicalPrimitive
-open ProofWidgets
 open Sty
 open GraphicalMark
 open FreeMonad
@@ -124,21 +123,21 @@ However, it doesn't work directly with `Array Prim` since there's no
 coercion `Array Prim → 𝕋 Mark`.
 -/
 
-#html draw_svg circleₚ
-#html draw circleₚ
+#diagram draw_svg circleₚ
+#diagram draw circleₚ
 
 /-
 The following would fail:
 ```lean
-#html draw circleₐ
+#diagram draw circleₐ
 -- Error: application type mismatch
 --   circleₐ has type Array Prim : Type
 --   but is expected to have type FreeMonad.𝕋 Mark : Type 1
 ```
 -/
 
-#html draw circleₘ
-#html draw 𝕋circle
+#diagram draw circleₘ
+#diagram draw 𝕋circle
 
 /-!
 ## 3. Geometric Transformations
@@ -159,19 +158,19 @@ def circleₚtoright := t_r₁ * circleₚ
 #check circleₚtoright  -- circleₚtoright : Prim
 
 -- Visualize the difference
-#html draw_svg circleₚ
-#html draw_svg circleₚtoright
+#diagram draw_svg circleₚ
+#diagram draw_svg circleₚtoright
 
 -- Combine primitives using ⊕ (array concatenation)
 #check circleₚ ⊕ circleₚtoright  -- circleₚ ⊕ circleₚtoright : Array Prim
 def two_circles := circleₚ ⊕ circleₚtoright
-#html draw_svg two_circles
+#diagram draw_svg two_circles
 
 -- Note: Cannot use `draw` with Array Prim (no coercion Array Prim → 𝕋 Mark)
 
 -- ### Translation on Array Prim
 #eval t_r₁ * two_circles
-#html draw_svg (t_r₁ * two_circles)
+#diagram draw_svg (t_r₁ * two_circles)
 
 /-
 **Transformation on Arrays**
@@ -194,25 +193,25 @@ instance : HMul ℍ (𝕋 Mark) (𝕋 Mark) := ⟨fun h t => 𝕋.act h t⟩
 ```
 -/
 def circleₘtoright : FreeMonad.𝕋 Mark := (t_r₁ : FreeMonad.ℍ) * (circleₘ : FreeMonad.𝕋 Mark)
-#html draw circleₘtoright
+#diagram draw circleₘtoright
 def twoMarkCircles : FreeMonad.𝕋 Mark := circleₘtoright + (circleₘ : FreeMonad.𝕋 Mark)
-#html draw twoMarkCircles
+#diagram draw twoMarkCircles
 
 -- ### Rotation
 def g_45 : Mat2Vec2 := rotate (π/4)
 
 -- Create a square to see rotation effects clearly
 def square₀ : Prim := new_polygon #[![0.7,0.7], ![-0.7,0.7], ![-0.7,-0.7], ![0.7,-0.7]]
-#html draw_svg square₀
+#diagram draw_svg square₀
 #check g_45 * square₀  -- g_45 * square₀ : Prim
 
 def squareᵣ := g_45 * square₀
-#html draw_svg squareᵣ
+#diagram draw_svg squareᵣ
 
 -- Rotation on Array Prim (element-wise application)
 def square₁ : Prim := t_r₁ * square₀
 def twoSquares := square₀ ⊕ square₁
-#html draw_svg (g_45 * twoSquares)
+#diagram draw_svg (g_45 * twoSquares)
 
 /-
 **Important: Rotation around origin**
@@ -225,11 +224,11 @@ To rotate around an object's center, combine translation operations.
 -- ### Scaling
 def scale2 : Mat2Vec2 := scale 2
 def bigSquare := scale2 * square₀
-#html draw_svg bigSquare
-#html draw_svg (scale2 * twoSquares)
+#diagram draw_svg bigSquare
+#diagram draw_svg (scale2 * twoSquares)
 
 -- Composing transformations using function composition
-#html draw_svg ((scale2 ∘ₜ g_45 ∘ₜ t_r₁) * square₀)
+#diagram draw_svg ((scale2 ∘ₜ g_45 ∘ₜ t_r₁) * square₀)
 
 /-!
 ## 4. Style Transformations
@@ -246,14 +245,14 @@ Styles compose using the `++` operator (right-biased merge).
 -/
 
 def borderToBlue : Sty.Style := {stroke_color := Color.mk 0 0 1}
-#html draw_svg (borderToBlue * bigSquare)
+#diagram draw_svg (borderToBlue * bigSquare)
 
 def size : Sty.StyleSize := .px 10
 def bigBorder : Sty.Style := {stroke_width := size}
-#html draw_svg (bigBorder * (borderToBlue * bigSquare))
+#diagram draw_svg (bigBorder * (borderToBlue * bigSquare))
 
 def toBlue : Sty.Style := {fill_color := Color.mk 0 0 1}
-#html draw_svg (toBlue * bigSquare)
+#diagram draw_svg (toBlue * bigSquare)
 
 /-
 **Style Composition with `++`**
@@ -274,14 +273,14 @@ nothing changes because `new_polygon` pre-sets `fill_color`.
 
 def newSquare : Prim := {geom := Geom.polygon #[![0,0], ![2,0], ![2,2], ![0,2]], style := {}}
 #eval newSquare
-#html draw_svg newSquare  -- Invisible (no fill or stroke)
-#html draw_svg (toBlue * newSquare)
+#diagram draw_svg newSquare  -- Invisible (no fill or stroke)
+#diagram draw_svg (toBlue * newSquare)
 
 -- Composing multiple styles
 def redBorder : Sty.Style := {stroke_color := Color.mk 1 0 0}
 #eval redBorder ++ toBlue
-#html draw_svg ((redBorder ++ toBlue) * (bigBorder * newSquare))
-#html draw_svg (g_45 * ((redBorder ++ toBlue) * (bigBorder * newSquare)))
+#diagram draw_svg ((redBorder ++ toBlue) * (bigBorder * newSquare))
+#diagram draw_svg (g_45 * ((redBorder ++ toBlue) * (bigBorder * newSquare)))
 
 /-!
 ## 5. Envelopes and Bounding Boxes
@@ -302,18 +301,18 @@ open Envelope
 -- Computing bounding box by evaluating envelope in all directions
 def boundingBox_square₀ := bounding_box_prim square₀
 #check boundingBox_square₀
-#html draw_svg square₀ (BoundingBox.toFrame boundingBox_square₀)
+#diagram draw_svg square₀ (BoundingBox.toFrame boundingBox_square₀)
 
 -- The bounding box of an axis-aligned square is the square itself
 def bb_s45 := bounding_box_prim (g_45 * square₀)
-#html draw_svg (g_45 * square₀) (BoundingBox.toFrame bb_s45)
+#diagram draw_svg (g_45 * square₀) (BoundingBox.toFrame bb_s45)
 -- After rotation, the square doesn't fill the entire bounding box
 
 -- Bounding box for Array Prim
 def bb_2s := bounding_box_prims twoSquares
-#html draw_svg twoSquares (BoundingBox.toFrame bb_2s)
+#diagram draw_svg twoSquares (BoundingBox.toFrame bb_2s)
 def bb_2s45 := bounding_box_prims (g_45 * twoSquares)
-#html draw_svg (g_45 * twoSquares) (BoundingBox.toFrame bb_2s45)
+#diagram draw_svg (g_45 * twoSquares) (BoundingBox.toFrame bb_2s45)
 
 /-
 ### Positioning diagrams using envelopes
@@ -342,13 +341,13 @@ def offset_h₁ : Float := limite_d₁ + limite_d₂
 def position : Vec2 := ![offset_h₁ * (h₁ 0), offset_h₁ * (h₁ 1)]
 
 #eval position
-#html draw_svg ((scale2 * circleₚ) ⊕ ((translate position) * circleₚ))
+#diagram draw_svg ((scale2 * circleₚ) ⊕ ((translate position) * circleₚ))
 
 def diagrama₁ := ((scale2 * circleₚ) ⊕ ((translate position) * circleₚ))
 #check diagrama₁
 #eval diagrama₁
 def bb_d := bounding_box_prims diagrama₁
-#html draw_svg diagrama₁ (BoundingBox.toFrame bb_d)
+#diagram draw_svg diagrama₁ (BoundingBox.toFrame bb_d)
 
 /-!
 ## 6. Envelope-Based Positioning Operators
@@ -363,13 +362,13 @@ These operators use envelopes internally to compute proper spacing.
 -/
 
 def circleₚpositioned := envelope_position_prim circleₚ ![1,1] circleₚ
-#html draw_svg (circleₚ ⊕ circleₚpositioned)
+#diagram draw_svg (circleₚ ⊕ circleₚpositioned)
 
-#html draw_svg (circleₚ → circleₚ → circleₚ)
-#html draw_svg (circleₚ → circleₚ ↑ square₀)
+#diagram draw_svg (circleₚ → circleₚ → circleₚ)
+#diagram draw_svg (circleₚ → circleₚ ↑ square₀)
 
 -- Positioning with custom spacing using →[gap]
-#html draw_svg (circleₚ →[0.5] circleₚ →[0.5] circleₚ)
+#diagram draw_svg (circleₚ →[0.5] circleₚ →[0.5] circleₚ)
 
 -- Example: Stacking circles recursively
 def stackCircles : Nat → Float → Array Prim
@@ -381,10 +380,10 @@ def stackCircles : Nat → Float → Array Prim
   else
     prev →[gap] #[circleₚ]
 
-#html draw_svg (circleₚ →[0.5] circleₚ →[0.5] circleₚ)
+#diagram draw_svg (circleₚ →[0.5] circleₚ →[0.5] circleₚ)
 
 def d := stackCircles 5 0.5
-#html draw_svg d
+#diagram draw_svg d
 
 /-!
 ## 7. Recursive Fractal Example: Sierpinski Triangle
@@ -415,7 +414,7 @@ def sierpinskiPrims : Nat → Array Prim
   -- Concatenate
   t1 ++ t2 ++ t3
 
-#html draw_svg (sierpinskiPrims 4) (BoundingBox.toFrame (bounding_box_prims (sierpinskiPrims 4)))
+#diagram draw_svg (sierpinskiPrims 4) (BoundingBox.toFrame (bounding_box_prims (sierpinskiPrims 4)))
 
 /-!
 ## 8. Transformations on 𝕋 Mark
@@ -432,12 +431,12 @@ This structure governs transformations on `𝕋 Mark` objects.
 
 -- Working with 𝕋 Mark
 #check 𝕋circle
-#html draw 𝕋circle
+#diagram draw 𝕋circle
 
 -- Applying transformations to 𝕋 Mark
 def 𝕋translation (x : Vec2) : FreeMonad.ℍ := ℍ.mk {} (translate x)
 def x : Vec2 := ![2,0]
-#html draw (𝕋translation x * 𝕋circle)
+#diagram draw (𝕋translation x * 𝕋circle)
 #check (𝕋translation x * 𝕋circle)
 
 /-
@@ -465,7 +464,7 @@ def flat (t : 𝕋 Mark) : Array Prim :=
 -/
 
 def twoCircles : FreeMonad.𝕋 Mark := 𝕋circle + (𝕋translation x * 𝕋circle)
-#html draw twoCircles
+#diagram draw twoCircles
 
 /-
 Tree structure of twoCircles:
@@ -484,8 +483,8 @@ def 𝕋scale (z : Float) : FreeMonad.ℍ := ℍ.mk {} (scale z)
 
 def 𝕋square : FreeMonad.𝕋 Mark := square₀
 
-#html draw (𝕋rotate (π/4) * 𝕋square)
-#html draw (𝕋scale 0.3 * 𝕋circle)
+#diagram draw (𝕋rotate (π/4) * 𝕋square)
+#diagram draw (𝕋scale 0.3 * 𝕋circle)
 
 /-
 ### Style Transformations on 𝕋 Mark
@@ -500,25 +499,25 @@ instance : Mul ℍ where
 def 𝕋style (w : Sty.Style) : FreeMonad.ℍ := ℍ.mk w (scale 1)
 def myStyle : Sty.Style := {stroke_color := Color.mk 0 0 1, fill_color := Color.mk 1 1 0}
 
-#html draw (𝕋style borderToBlue * 𝕋square)
-#html draw (𝕋style borderToBlue * 𝕋style bigBorder * 𝕋square)
+#diagram draw (𝕋style borderToBlue * 𝕋square)
+#diagram draw (𝕋style borderToBlue * 𝕋style bigBorder * 𝕋square)
 
 -- ### Envelopes and BoundingBox for 𝕋 Mark
 def blueBorderSquare : FreeMonad.𝕋 Mark := (𝕋style borderToBlue * 𝕋style bigBorder * 𝕋square)
 
 def bb_m₁ := bounding_box_𝕋 blueBorderSquare
 def bb_m₂ := bounding_box_𝕋 twoCircles
-#html draw blueBorderSquare (BoundingBox.toFrame bb_m₁)
-#html draw twoCircles (BoundingBox.toFrame bb_m₂)
+#diagram draw blueBorderSquare (BoundingBox.toFrame bb_m₁)
+#diagram draw twoCircles (BoundingBox.toFrame bb_m₂)
 
 -- Envelope positioning for 𝕋 Mark
-#html draw (twoCircles + envelope_position_marks twoCircles ![0,1] twoCircles)
-#html draw (twoCircles → twoCircles ↑ twoCircles)
-#html draw (twoCircles ↑ 𝕋square)
+#diagram draw (twoCircles + envelope_position_marks twoCircles ![0,1] twoCircles)
+#diagram draw (twoCircles → twoCircles ↑ twoCircles)
+#diagram draw (twoCircles ↑ 𝕋square)
 
 -- Positioning with spacing
 def bb_m₃ := bounding_box_𝕋 (twoCircles ↑[0.5] twoCircles)
-#html draw (twoCircles ↑[0.5] twoCircles) (BoundingBox.toFrame bb_m₃)
+#diagram draw (twoCircles ↑[0.5] twoCircles) (BoundingBox.toFrame bb_m₃)
 
 /-!
 ## 9. Creating Custom Marks
@@ -560,10 +559,10 @@ def Sierpinski₃ : Sierpinski := {n := 3}
 instance : Coe Sierpinski Mark where
   coe m := Mark.mk m
 
-#html draw₁ Sierpinski₃
+#diagram draw₁ Sierpinski₃
 
 def TT : FreeMonad.ℍ := ℍ.mk {} (translate ![3,0])
-#html draw (TT * (Sierpinski₃ : FreeMonad.𝕋 Mark))
+#diagram draw (TT * (Sierpinski₃ : FreeMonad.𝕋 Mark))
 
 /-!
 ## 10. Example: Regular Polygons
@@ -604,8 +603,8 @@ instance : Coe RegularPolygon Mark where
 def triangle : RegularPolygon := {center := ![0,0], sides := 3, size := 1, style := toBlue}
 def triangleₘ : FreeMonad.𝕋 Mark := triangle
 #check (triangle : FreeMonad.𝕋 Mark)
-#html draw (𝕋rotate (π/4) * triangleₘ)
-#html draw (𝕋style redBorder * (𝕋style bigBorder * triangleₘ))
+#diagram draw (𝕋rotate (π/4) * triangleₘ)
+#diagram draw (𝕋style redBorder * (𝕋style bigBorder * triangleₘ))
 
 /-!
 ## 11. Composing Custom Marks
@@ -635,4 +634,4 @@ instance : Coe Arrow Mark where
 
 def Arrow₁ : Arrow := {p₁ := ![0,0], p₂ := ![1,0], tip := triangle, style := bigBorder ++ borderToBlue}
 #eval Arrow₁.p₂ - Arrow₁.p₁
-#html draw₁ Arrow₁
+#diagram draw₁ Arrow₁

@@ -1,10 +1,8 @@
 import Vizagrams
-import ProofWidgets.Data.Html
 
 open GeometricPrimitive
 open VizBackend
 open GraphicalPrimitive
-open ProofWidgets
 open Sty
 open GraphicalMark
 open FreeMonad
@@ -84,4 +82,4 @@ def createRealSvg (data : List Float) (filename : String) : IO Unit := do
 -- Salva o .svg arquivo
 --#eval createRealSvg data₁ "barchart.svg"
 
-#html draw (bars.eval data₁)
+#diagram draw (bars.eval data₁)

@@ -139,7 +139,7 @@ instance : MarkInterface Flower := .ofζ fun f =>
   petals.foldl (· + ·) (𝕋.pure (Mark.mk Nil.mk))
 ```
 -/
-def MarkInterface.ofζ {α : Type u} (ζ : α → 𝕋 Mark.{v}) : MarkInterface α where
+@[reducible] def MarkInterface.ofζ {α : Type u} (ζ : α → 𝕋 Mark.{v}) : MarkInterface α where
   θ a := μ ((ζ a).map Mark.θ)
 
 /-!
