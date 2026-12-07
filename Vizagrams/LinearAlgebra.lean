@@ -84,6 +84,9 @@ instance : OfNat Vec2 0 := ⟨⟨0, 0⟩⟩
 /-- Scalar multiplication. -/
 def smul (s : Float) (v : Vec2) : Vec2 := ⟨s * v.x, s * v.y⟩
 
+/-- Scalar multiplication `s • v`. -/
+instance : HSMul Float Vec2 Vec2 := ⟨smul⟩
+
 /-- Scalar multiplication `s * v` (same as `s • v`). -/
 instance : HMul Float Vec2 Vec2 := ⟨smul⟩
 
@@ -91,9 +94,6 @@ instance : HMul Float Vec2 Vec2 := ⟨smul⟩
 def dot (u v : Vec2) : Float := u.x * v.x + u.y * v.y
 
 end Vec2
-
-/-- Scalar multiplication notation `s • v`. -/
-infixr:73 " • " => Vec2.smul
 
 /-- Standard basis vector e₁ = (1, 0). -/
 def e₁ : Vec2 := ![1, 0]
