@@ -184,6 +184,18 @@ def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Str
     let cs := pts.mapIdx fun i p =>
       if i == 0 then Illuminate.PathCmd.moveTo (to_ivec p) else .lineTo (to_ivec p)
     if closed then cs.push .closePath else cs
+  let start (bpts : Array Vec2) : Array Illuminate.PathCmd :=
+    match bpts[0]? with | some p => #[.moveTo (to_ivec p)] | none => #[]
+  -- quadratic segments are drawn as cubic ones (degree elevation)
+  let qcurve (bpts : Array Vec2) (segs : Array (Vec2 × Vec2 × Vec2)) :=
+    start bpts ++ segs.map fun (m, q, p) =>
+      let m := to_ivec m
+      let q := to_ivec q
+      let p := to_ivec p
+      Illuminate.PathCmd.curveTo (m + (2 / 3 : Float) • (q - m)) (p + (2 / 3 : Float) • (q - p)) p
+  let ccurve (bpts : Array Vec2) (segs : Array (Vec2 × Vec2 × Vec2 × Vec2)) :=
+    start bpts ++ segs.map fun (_, c₁, c₂, p) =>
+      Illuminate.PathCmd.curveTo (to_ivec c₁) (to_ivec c₂) (to_ivec p)
   match g with
   | .line a b => .prim (.path (Illuminate.PathData.line (to_ivec a) (to_ivec b)) .none stroke)
   | .circle r c =>
@@ -210,14 +222,10 @@ def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Str
     let p1 : Illuminate.Vec2 := ⟨rx * Float.cos f, ry * Float.sin f⟩
     .transform (Illuminate.Matrix.translate c.x c.y * Illuminate.Matrix.rotate rot)
       (.prim (.path ⟨#[.moveTo p0, .arcTo rx ry 0 (d > π) true p1]⟩ fill stroke))
-  | .qbezier m (q, p) =>
-    -- degree elevation of the quadratic curve to a cubic one
-    let m := to_ivec m
-    let q := to_ivec q
-    let p := to_ivec p
-    path #[.moveTo m, .curveTo (m + (2 / 3 : Float) • (q - m)) (p + (2 / 3 : Float) • (q - p)) p]
-  | .cbezier m (c1, c2, p) =>
-    path #[.moveTo (to_ivec m), .curveTo (to_ivec c1) (to_ivec c2) (to_ivec p)]
+  | .qbezier bpts cpts => path (qcurve bpts (qbezier_segments bpts cpts))
+  | .cbezier bpts cpts => path (ccurve bpts (cbezier_segments bpts cpts))
+  | .qbezier_polygon bpts cpts => path (qcurve bpts (qbezier_segments bpts cpts true) |>.push .closePath)
+  | .cbezier_polygon bpts cpts => path (ccurve bpts (cbezier_segments bpts cpts true) |>.push .closePath)
   | .regular_polygon n c r θ => path (poly (regular_polygon_vertices n c r θ) true)
   | .square l c θ => path (poly (rect_corners l l c θ) true)
   | .slice rM rm c ang θ =>
@@ -392,7 +400,7 @@ Create a quadratic Bézier curve primitive.
 - `st`: Style (default: empty)
 -/
 def new_qbezier (m : Vec2) (q : Vec2 × Vec2) (st : Style := {}) : Prim :=
-  let bezier := Geom.qbezier m q
+  let bezier := Geom.qbezier #[m, q.2] #[q.1]
   {geom := bezier , style := st}
 
 end VizBackend

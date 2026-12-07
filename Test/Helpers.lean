@@ -48,14 +48,15 @@ def gapprox (g h : Geom) (ε : Float := 1e-9) : Bool :=
   | .arc rx ry c r i f, .arc rx' ry' c' r' i' f' =>
       approx rx rx' ε && approx ry ry' ε && vapprox c c' ε &&
       approx r r' ε && approx i i' ε && approx f f' ε
-  | .qbezier m (a, b), .qbezier m' (a', b') => vapprox m m' ε && vapprox a a' ε && vapprox b b' ε
+  | .qbezier b c, .qbezier b' c' => ptsapprox b b' ε && ptsapprox c c' ε
+  | .cbezier b c, .cbezier b' c' => ptsapprox b b' ε && ptsapprox c c' ε
+  | .qbezier_polygon b c, .qbezier_polygon b' c' => ptsapprox b b' ε && ptsapprox c c' ε
+  | .cbezier_polygon b c, .cbezier_polygon b' c' => ptsapprox b b' ε && ptsapprox c c' ε
   | .regular_polygon n c r θ, .regular_polygon n' c' r' θ' =>
       n == n' && vapprox c c' ε && approx r r' ε && approx θ θ' ε
   | .square l c θ, .square l' c' θ' => approx l l' ε && vapprox c c' ε && approx θ θ' ε
   | .slice rM rm c a θ, .slice rM' rm' c' a' θ' =>
       approx rM rM' ε && approx rm rm' ε && vapprox c c' ε && approx a a' ε && approx θ θ' ε
-  | .cbezier m (a, b, c), .cbezier m' (a', b', c') =>
-      vapprox m m' ε && vapprox a a' ε && vapprox b b' ε && vapprox c c' ε
   | _, _ => false
 
 end Test

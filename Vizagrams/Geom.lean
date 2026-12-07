@@ -42,8 +42,19 @@ inductive Geom where
   | text     (pos : Vec2) (content : String) (size : Float) (θ : Float := 0)
       (fontfamily : String := "Helvetica")
   | arc      (rx ry : Float) (c : Vec2) (rot init final : Float)
-  | qbezier  (moveto : Vec2) (qbezier_curveto : Vec2 × Vec2)
-  | cbezier  (moveto : Vec2) (cbezier_curveto : Vec2 × Vec2 × Vec2)
+  /-- Quadratic Bézier curve through the base points `bpts`, with one control point per
+  segment: segment `i` goes from `bpts[i]` to `bpts[i+1]` with control `cpts[i]`
+  (`QBezier(bpts, cpts)` in Vizagrams.jl, `cpts.size = bpts.size - 1`). -/
+  | qbezier  (bpts cpts : Array Vec2)
+  /-- Cubic Bézier curve: segment `i` goes from `bpts[i]` to `bpts[i+1]` with controls
+  `cpts[2i]`, `cpts[2i+1]` (`CBezier(bpts, cpts)`, `cpts.size = 2 (bpts.size - 1)`). -/
+  | cbezier  (bpts cpts : Array Vec2)
+  /-- Closed quadratic Bézier curve: as `qbezier`, plus a last segment back to `bpts[0]`
+  (`QBezierPolygon(bpts, cpts)`, `cpts.size = bpts.size`). -/
+  | qbezier_polygon (bpts cpts : Array Vec2)
+  /-- Closed cubic Bézier curve: as `cbezier`, plus a last segment back to `bpts[0]`
+  (`CBezierPolygon(bpts, cpts)`, `cpts.size = 2 bpts.size`). -/
+  | cbezier_polygon (bpts cpts : Array Vec2)
   /-- Annular sector (`Slice(rmajor, rminor, c, ang, θ)` in Vizagrams.jl): radii `rmajor ≥
   rminor ≥ 0` around `c`, spanning the angle `ang` counter-clockwise from the direction
   `θ - π/2` (so `θ = 0` starts pointing down). `rminor = 0` gives a pie slice. -/
@@ -76,8 +87,10 @@ inductive CovGeom where
   baseline direction. -/
   | text     (p1 p2 : Vec2) (content : String) (fontfamily : String)
   | arc      (p1 p2 c p4 p5 : Vec2)
-  | qbezier  (moveto : Vec2) (qbezier_curveto : Vec2 × Vec2)
-  | cbezier  (moveto : Vec2) (cbezier_curveto : Vec2 × Vec2 × Vec2)
+  | qbezier  (bpts cpts : Array Vec2)
+  | cbezier  (bpts cpts : Array Vec2)
+  | qbezier_polygon (bpts cpts : Array Vec2)
+  | cbezier_polygon (bpts cpts : Array Vec2)
   /-- `CovSlice` of Vizagrams.jl (center, outer start, outer end, inner start) plus the
   middle of the outer arc, which tells the orientation apart so that reflections give the
   right slice. -/
@@ -119,6 +132,26 @@ def regular_polygon_vertices (n : Nat) (c : Vec2) (r θ : Float) : Array Vec2 :=
     let α := start + θ + 2 * π * Float.ofNat i / Float.ofNat n
     c + ![r * Float.cos α, r * Float.sin α]
 
+/-- The segments `(start, control, end)` of a quadratic Bézier curve (closed: with a last
+segment back to the first base point). Missing points end the curve early. -/
+def qbezier_segments (bpts cpts : Array Vec2) (closed : Bool := false) :
+    Array (Vec2 × Vec2 × Vec2) :=
+  let ends := if closed then bpts ++ bpts[0:1].toArray else bpts
+  (Array.range (ends.size - 1)).filterMap fun i =>
+    match ends[i]?, cpts[i]?, ends[i + 1]? with
+    | some a, some c, some b => some (a, c, b)
+    | _, _, _ => none
+
+/-- The segments `(start, control₁, control₂, end)` of a cubic Bézier curve (closed: with a
+last segment back to the first base point). Missing points end the curve early. -/
+def cbezier_segments (bpts cpts : Array Vec2) (closed : Bool := false) :
+    Array (Vec2 × Vec2 × Vec2 × Vec2) :=
+  let ends := if closed then bpts ++ bpts[0:1].toArray else bpts
+  (Array.range (ends.size - 1)).filterMap fun i =>
+    match ends[i]?, cpts[2 * i]?, cpts[2 * i + 1]?, ends[i + 1]? with
+    | some a, some c₁, some c₂, some b => some (a, c₁, c₂, b)
+    | _, _, _, _ => none
+
 /-- Converts a semantic `Geom` to its covariant representation `CovGeom`. -/
 def ϕ : Geom → CovGeom
   | .line src trg          => .line src trg
@@ -140,8 +173,10 @@ def ϕ : Geom → CovGeom
       let p4 := rotate_vec2 (point_on_ellipse i rx ry) rot + c
       let p5 := rotate_vec2 (point_on_ellipse f rx ry) rot + c
       .arc p1 p2 c p4 p5
-  | .qbezier m cv          => .qbezier m cv
+  | .qbezier bpts cpts     => .qbezier bpts cpts
   | .cbezier bpts cpts     => .cbezier bpts cpts
+  | .qbezier_polygon bpts cpts => .qbezier_polygon bpts cpts
+  | .cbezier_polygon bpts cpts => .cbezier_polygon bpts cpts
   | .slice rM rm c ang θ   =>
       let ang := slice_angle ang
       .slice c (slice_point c rM θ) (slice_point c rM (θ + ang)) (slice_point c rm θ)
@@ -182,8 +217,10 @@ def ψ : CovGeom → Geom
       let v2 := rotate_vec2 (p5 - c) (-rot)
       let f := atan2_pi ![v2 0 / rx, v2 1 / ry]
       .arc rx ry c rot i f
-  | .qbezier m cv          => .qbezier m cv
+  | .qbezier bpts cpts     => .qbezier bpts cpts
   | .cbezier bpts cpts     => .cbezier bpts cpts
+  | .qbezier_polygon bpts cpts => .qbezier_polygon bpts cpts
+  | .cbezier_polygon bpts cpts => .cbezier_polygon bpts cpts
   | .slice c pS pE pI pM   =>
       -- The slice runs counter-clockwise from `pS` to `pE` through `pM`; after a reflection
       -- it runs clockwise, i.e. counter-clockwise from `pE` to `pS`.
@@ -213,10 +250,10 @@ instance : HMul Mat2Vec2 CovGeom CovGeom where
     | .path d            => .path d
     | .text p1 p2 txt ff => .text (g ▷ p1) (g ▷ p2) txt ff
     | .arc p1 p2 c p4 p5 => .arc (g ▷ p1) (g ▷ p2) (g ▷ c) (g ▷ p4) (g ▷ p5)
-    | .qbezier m (cp, trg) =>
-        .qbezier (g ▷ m) (g ▷ cp, g ▷ trg)
-    | .cbezier m (p1, p2, p3) =>
-        .cbezier (g ▷ m) (g ▷ p1, g ▷ p2, g ▷ p3)
+    | .qbezier bpts cpts => .qbezier (bpts.map (g ▷ ·)) (cpts.map (g ▷ ·))
+    | .cbezier bpts cpts => .cbezier (bpts.map (g ▷ ·)) (cpts.map (g ▷ ·))
+    | .qbezier_polygon bpts cpts => .qbezier_polygon (bpts.map (g ▷ ·)) (cpts.map (g ▷ ·))
+    | .cbezier_polygon bpts cpts => .cbezier_polygon (bpts.map (g ▷ ·)) (cpts.map (g ▷ ·))
     | .slice c pS pE pI pM => .slice (g ▷ c) (g ▷ pS) (g ▷ pE) (g ▷ pI) (g ▷ pM)
     | .regular_polygon pts => .regular_polygon (pts.map (g ▷ ·))
     | .square p1 p2      => .square (g ▷ p1) (g ▷ p2)

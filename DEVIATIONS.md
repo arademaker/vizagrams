@@ -45,13 +45,21 @@ Status: **deliberate** means chosen to fit the thesis better or to use what Lean
 - **Where:** `Vizagrams/Envelope.lean`, case `path`; `Vizagrams/VizBackend.lean`,
   `prim_to_diagram`.
 
-### Arc and Bézier envelopes are sampled (limitation)
-- **Julia:** finds the maxima of Bézier curves analytically. For arcs it uses the full
-  ellipse's envelope when the direction falls inside the arc's angular range, and the two
-  endpoints otherwise.
-- **Lean:** arcs are sampled at 64 points, Béziers at 20. Within the tests' tolerance this is
-  exact enough, but it is still an approximation. The analytic versions should be ported.
-- **Where:** `Vizagrams/Envelope.lean`.
+### Arc envelopes are sampled (limitation)
+- **Julia:** for arcs it uses the full ellipse's envelope when the direction falls inside
+  the arc's angular range, and the two endpoints otherwise.
+- **Lean:** arcs are sampled at 64 points. Within the tests' tolerance this is exact enough,
+  but it is still an approximation. Bézier envelopes are exact, as in Julia
+  (`envelope_qsegment` / `envelope_csegment`).
+- **Where:** `Vizagrams/Envelope.lean`, case `arc`.
+
+### Bézier curves with missing points (deliberate)
+- **Julia:** the constructors of `QBezier`, `CBezier`, `QBezierPolygon` and `CBezierPolygon`
+  assert the number of control points.
+- **Lean:** `Geom` constructors cannot check this, so a curve with missing points ends early:
+  `qbezier_segments` / `cbezier_segments` keep the segments that have all their points.
+  Rendering and the envelope never fail.
+- **Where:** `Vizagrams/Geom.lean`.
 
 ### Circles under non-uniform scaling stay circles (limitation, shared with Julia)
 - **Thesis:** G contains only translations, rotations, uniform scalings and reflections, so
