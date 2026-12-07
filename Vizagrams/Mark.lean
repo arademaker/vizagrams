@@ -215,6 +215,27 @@ instance : HMul ℍ (𝕋 Mark.{u}) (𝕋 Mark.{u}) :=
 instance : HMul (𝕋 Mark.{u}) ℍ (𝕋 Mark.{u}) :=
   ⟨fun t h => 𝕋.act h t⟩
 
+/-- A geometric transformation acts on a tree as the graphical transformation `(g, id_S)`
+(thesis §4.1.4), so `rotate θ * t` needs no conversion to `ℍ`. -/
+instance : HMul Mat2Vec2 (𝕋 Mark.{u}) (𝕋 Mark.{u}) :=
+  ⟨fun g t => 𝕋.act (ℍ.mk {} g) t⟩
+
+/-- A style transformation acts on a tree as the graphical transformation `(id_G, s)`. -/
+instance : HMul Sty.Style (𝕋 Mark.{u}) (𝕋 Mark.{u}) :=
+  ⟨fun s t => 𝕋.act (ℍ.mk s identity) t⟩
+
+/-- `g * m` on a single mark gives the tree `act g (pure m)`. -/
+instance : HMul Mat2Vec2 Mark.{u} (𝕋 Mark.{u}) :=
+  ⟨fun g m => 𝕋.act (ℍ.mk {} g) (𝕋.pure m)⟩
+
+/-- `s * m` on a single mark gives the tree `act s (pure m)`. -/
+instance : HMul Sty.Style Mark.{u} (𝕋 Mark.{u}) :=
+  ⟨fun s m => 𝕋.act (ℍ.mk s identity) (𝕋.pure m)⟩
+
+/-- `h * m` on a single mark gives the tree `act h (pure m)`. -/
+instance : HMul ℍ Mark.{u} (𝕋 Mark.{u}) :=
+  ⟨fun h m => 𝕋.act h (𝕋.pure m)⟩
+
 /-- Composition: `𝕋 Mark.{u} + 𝕋 Mark.{v}`. -/
 instance : HAdd (𝕋 Mark.{u}) (𝕋 Mark.{v}) (𝕋 Mark.{max u v}) where
   hAdd m n := 𝕋.comp (𝕋.ulift m) (𝕋.ulift n)
