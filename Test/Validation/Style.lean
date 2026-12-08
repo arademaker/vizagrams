@@ -19,3 +19,13 @@ def fillGreenStrokeBlue : Style := {stroke_color := Color.mk 0 0 1, fill_color :
 -- sizes
 #guard (StyleSize.px 15) == .px 15
 #guard (StyleSize.abs 0.8) != .px 1
+
+-- the fill is one attribute: a fill color on the right replaces a gradient on the left, and
+-- the other way round
+def fillGrad : Style := {fill_gradient := some "g"}
+#guard (fillGrad ++ fillRed).fill_gradient.isNone
+#guard (fillGrad ++ fillRed).fill_color.map (·.r) == some 1
+#guard (fillRed ++ fillGrad).fill_color.isNone
+#guard (fillRed ++ fillGrad).fill_gradient == some "g"
+-- a style without fill keeps the left one
+#guard (fillGrad ++ ({stroke_color := Color.mk 0 0 1} : Style)).fill_gradient == some "g"

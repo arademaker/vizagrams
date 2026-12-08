@@ -69,3 +69,19 @@ def f : Mat2Vec2 := {A := !![2, 0; 0, 2], b := ![1, 0]}
   (.qbezier #[![1, 0], ![3, 0]] #[![2, 1]])
 #guard gapprox (ψ (ϕ (Geom.cbezier_polygon #[![0, 0], ![1, 0]] #[![0, 1], ![1, 1], ![2, 2], ![3, 3]])))
   (.cbezier_polygon #[![0, 0], ![1, 0]] #[![0, 1], ![1, 1], ![2, 2], ![3, 3]])
+
+-- linear gradients (`LinearGradient` of Vizagrams.jl, `test/primitives/test_gradient.jl`):
+-- the two points transform, offsets and colors are kept
+def grad₀ : Geom := new_linear_gradient
+#guard match grad₀ with
+  | .linear_gradient id p1 p2 os cs =>
+    id == "lgrad_bluesreds" && vapprox p1 ![0, 0] && vapprox p2 ![1, 0] && os == #[0, 0.5, 1] &&
+    cs.size == 3
+  | _ => false
+#guard gapprox (rotate (π / 2) * grad₀) (new_linear_gradient (pts := #[![0, 0], ![0, 1]]))
+#guard gapprox (translate ![1, 2] * grad₀) (new_linear_gradient (pts := #[![1, 2], ![2, 2]]))
+#guard gapprox (scale 3 * grad₀) (new_linear_gradient (pts := #[![0, 0], ![3, 0]]))
+#guard gapprox (ψ (ϕ grad₀)) grad₀
+-- a single point gives a gradient from that point to itself
+#guard gapprox (new_linear_gradient (pts := #[![1, 2]])) (new_linear_gradient (pts := #[![1, 2], ![1, 2]]))
+#guard !grad₀.has_extent && (Geom.circle 1 ![0, 0]).has_extent
