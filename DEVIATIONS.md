@@ -185,5 +185,6 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   `Linear(domain=(0,10), codomain=(0,100))`, `inverse(scale, 1.0) == 10.0`.
 - **Lean:** `Linear.inverse` is the actual inverse (`0.1` in the example), i.e. the linear
   scale from the codomain to the domain.
+- **Reported:** Vizagrams.jl#108.
 - **Where:** `Vizagrams/Scales.lean`. The generated references use the closed-form inverse
   (`Test/Reference/reference.jl`).
