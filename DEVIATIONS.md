@@ -144,3 +144,22 @@ the font size so that `pos` is close to the baseline start, as in Julia.
 ### Text cannot be filled with a gradient (limitation)
 Illuminate's text color is a plain color, so text with `fill_gradient` is drawn with its
 `fill_color` (black by default). SVG would fill the glyphs with the gradient.
+
+## Scales and ticks (thesis §4.7)
+
+### Tick steps use a correctly rounded power of ten (deliberate)
+- **Julia:** the Extended Wilkinson step is `j * q * 10.0^z`. Julia's `^` is not always
+  correctly rounded (Julia 1.13: `10.0^-7.0 == 1.0000000000000001e-7`, and likewise for `-2`),
+  so `lmin` can miss being an exact multiple of the step. Then the candidate loses its
+  simplicity bonus and other labels win. For `(1e-6, 3e-6)` with 10 ticks, Vizagrams.jl
+  chooses steps of 2.5e-7.
+- **Lean:** `Float.pow` (C's `pow`) is correctly rounded, so the labels are 1.0, 1.2, …, 3.0
+  (× 1e-6), as in exact arithmetic. This depends on the Julia version, not on the thesis or
+  Vizagrams.jl, so the Lean port does not reproduce it.
+- **Where:** `Vizagrams/Ticks.lean`, `wilk_ext`. Tests: `Test/Validation/Ticks.lean`. The
+  case is left out of the generated references (`Test/Reference/reference.jl`).
+
+### Exact remainder in the simplicity score (deliberate, Lean-specific)
+Julia tests `abs(lmin % lstep) ≈ 0`, which with the default tolerances means an exact zero
+remainder. Lean has no floating-point remainder, so `rem_is_zero` decides it exactly with
+integer arithmetic on the mantissas and exponents.
