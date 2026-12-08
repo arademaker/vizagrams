@@ -67,7 +67,7 @@ open DataTable
 
 #guard csvMatches "x\nnan\nNaN\nNAN\nInf\ninf\n+Inf\n-inf\nINF\nInfinity\n-Infinity\ninfinity\n"
   #["x"]
-  #[Column.float #[some ((0 : Float) / 0), some ((0 : Float) / 0), some ((0 : Float) / 0), some ((1 : Float) / 0), some ((1 : Float) / 0), some ((1 : Float) / 0), some (-(1 : Float) / 0), some ((1 : Float) / 0), some ((1 : Float) / 0), some (-(1 : Float) / 0), some ((1 : Float) / 0)]]
+  #[Column.float #[some Float.nan, some Float.nan, some Float.nan, some Float.inf, some Float.inf, some Float.inf, some (-Float.inf), some Float.inf, some Float.inf, some (-Float.inf), some Float.inf]]
 
 #guard csvMatches "a,b,c\n1_000,0x10,1d3\n"
   #["a", "b", "c"]
