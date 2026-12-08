@@ -81,7 +81,8 @@ inductive Scale where
   | generic (f : Value → Option Value)
 deriving Inhabited
 
-/-- The number of a value for a continuous scale: booleans count as `0` and `1`, as in Julia. -/
+/-- The number of a value for a continuous scale: booleans count as `0` and `1`, as in Julia
+(used when a boolean field is declared quantitative). -/
 def number? : Value → Option Float
   | .int i => some (Float.ofInt i)
   | .float x => some x
@@ -130,12 +131,14 @@ def numbers (c : Column) : Array Float := (values c).filterMap number?
 private def minMax (xs : Array Float) : Float × Float :=
   (xs.foldl min (xs[0]?.getD 0), xs.foldl max (xs[0]?.getD 0))
 
-/-- The level of measurement of a column (`infer_datatype`): strings are nominal; integers
-are ordinal when they span fewer than 10 values (`length(minimum:maximum) < 10`); everything
-else, booleans included, is quantitative. -/
+/-- The level of measurement of a column (`infer_datatype`): strings and booleans are
+nominal; integers are ordinal when they span fewer than 10 values
+(`length(minimum:maximum) < 10`); everything else is quantitative. Julia makes booleans
+quantitative (`false` = 0, `true` = 1); here they are two categories, as Bertin's levels of
+measurement suggest (see `DEVIATIONS.md`). -/
 def inferDatatype (c : Column) : Measure :=
   match c with
-  | .string _ => .nominal
+  | .string _ | .bool _ => .nominal
   | .int a =>
     let is := a.filterMap id
     match is[0]? with
@@ -188,10 +191,11 @@ def Domain.size : Domain → Nat
   | .values vs => vs.size
   | .interval .. => 0
 
-/-- `n` numbers evenly spaced from `a` to `b` (`range(a, b, length = n)`); `#[a]` when `n = 1`,
-where Julia fails. -/
+/-- `n` numbers evenly spaced from `a` to `b` (`range(a, b, length = n)`). For `n = 1`, where
+Julia fails, the single number is the middle `(a + b) / 2`, as a categorical scale places a
+single category. -/
 def linspace (a b : Float) (n : Nat) : Array Float :=
-  if n ≤ 1 then (if n == 1 then #[a] else #[])
+  if n ≤ 1 then (if n == 1 then #[(a + b) / 2] else #[])
   else (Array.range n).map fun i => a + Float.ofNat i * (b - a) / Float.ofNat (n - 1)
 
 /-- The codomain of a channel (`infer_codomain`, cartesian rows): positions span the frame

@@ -39,7 +39,8 @@ measure(dt) = Dict(:q => ".quantitative", :o => ".ordinal", :n => ".nominal")[dt
 columns = Any[
     [22.73, 185.7, 90.8, 62.6], [-3.7, 12.2, 0.5], [0.001, 0.0013], [5.0, 5.0], [1.0, 2.0],
     collect(1:10), [0, 100, 37], [3, 1, 2, 3], [7], collect(1:9), [-2, 4, 0],
-    [true, false, true],
+    # no Bool column: the port makes booleans nominal where Julia makes them quantitative
+    # (DEVIATIONS.md); they are tested in Test/Validation/Encoding.lean
     ["b", "a", "é", "Z", "a"], ["only"], ["Japan", "USA", "Europe", "USA"],
 ]
 channels = [:x, :y, :color, :size, :foo]

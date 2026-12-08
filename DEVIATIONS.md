@@ -220,8 +220,23 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 
 ### `size` with a single category (deliberate)
 - **Julia:** the codomain `range(3, 10, length = 1)` fails.
-- **Lean:** the category gets size 3.
+- **Lean:** the category gets size 6.5, the middle of the range 3 to 10, as the categorical
+  scale puts a single category in the middle of its codomain (for `x`, the center of the
+  frame).
 - **Where:** `Vizagrams/Encoding.lean` (`linspace`).
+
+### Booleans are nominal (deliberate)
+- **Julia:** `infer_datatype` makes a `Bool` column quantitative: `false` is 0 and `true` is
+  1, so on a 300-pixel `x` axis they land near the edges (17.6 and 282.4) under ticks
+  0.0, 0.2, …, 1.0, and as colors they are the two ends of a gradient.
+- **Lean:** a `Bool` column is nominal, two categories, as Bertin's levels of measurement
+  (thesis §1.3.1) suggest for a yes/no variable: on the same axis `false` is at 75 and `true`
+  at 225, and as colors they are the first two colors of a categorical palette. A boolean
+  field can still be declared quantitative (`datatype := some .quantitative`) to get Julia's
+  scale.
+- **Where:** `Vizagrams/Encoding.lean` (`inferDatatype`). Tests:
+  `Test/Validation/Encoding.lean`; the boolean column is left out of
+  `Test/Reference/encodings.jl`.
 
 ### Encodings keep their order (deliberate)
 - **Julia:** the encodings come out of a `Dict`, so the columns of the scaled data are in no
