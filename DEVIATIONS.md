@@ -236,7 +236,7 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   to the table first (`DataTable.addColumn`).
 - Only cartesian coordinates: the polar rows of `infer_domain` and `infer_codomain` (`r`,
   `angle`) wait for #24.
-- No date columns (see "Data"), so no `Date`/`DateTime` rows in `infer_datatype`.
+- No date columns (see "Data" and #54), so no `Date`/`DateTime` rows in `infer_datatype`.
 - Julia's `scale_range` is the same as `scale_codomain`; Lean has only `codomain`.
 - **Where:** `Vizagrams/Encoding.lean`.
 
@@ -266,7 +266,7 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 ### No date columns (limitation)
 - **Julia:** `infer_datatype` treats `Date` columns as ordinal and `DateTime` as nominal.
 - **Lean:** columns are `Int`, `Float`, `String` or `Bool` only. Dates have to be stored as
-  numbers or strings.
+  numbers or strings. Date and time columns are planned in #54.
 - **Where:** `DataTable/Column.lean`.
 
 ### CSV reading (deliberate differences, and limitations)
