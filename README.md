@@ -46,7 +46,7 @@ The Vizagrams library is organized into the following core modules:
 
 - **[VizBackend](Vizagrams/VizBackend.lean)** - Rendering through [Illuminate](https://github.com/leanprover/illuminate): `#diagram draw t` shows a diagram in the infoview, `to_svg`/`save_svg` produce SVG files.
 
-- **[GraphicExpression](Vizagrams/GraphicExpression.lean)** - Expression types for graphic specifications.
+- **[GraphicExpression](Vizagrams/GraphicExpression.lean)** - Graphic expressions (thesis Def. 4.7.1): split the data (`tableCoalg`: rows or groups of a column), draw each piece, combine the drawings (`opAlg`). Written `∑ (i := "color") (op := (· →[0.5] ·)) expr`, with the combinators `∘` (nesting), `+` and `t * Σ`.
 
 - **[Data](Vizagrams/Data.lean)** - The `Dataset` class through which graphic expressions split (`rows`, `groupBy`), sort (`orderBy`) and read (`column?`) their data.
 

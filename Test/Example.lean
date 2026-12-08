@@ -15,19 +15,10 @@ def barPolygon (h : Float) (w : Float := 0.8) : Prim :=
     #[![0, 0], ![w, 0], ![w, h], ![0, h]]
   new_polygon pts {fill_color := Color.mk (3*h/2) (2*h/3) (h/5) }
 
--- one bar per row: the coalgebra splits the table into its rows
 def barExpr (row : DataTable) : 𝕋 Mark :=
   𝕋.pure (barPolygon (row.getFloatD 0 "h"))
 
-def algBar (τ : List (𝕋 Mark)) : 𝕋 Mark :=
-  match τ with
-  | x :: xs => List.foldl (· →[0.5] ·) x xs
-  | [] => 𝕋.pure Nil.mk
+-- one bar per row, each to the right of the previous one
+def bars : GraphicExpression DataTable := ∑ (op := (· →[0.5] ·)) barExpr
 
-def bars : GraphicExpression DataTable := {
-  expr := barExpr
-  coalg := Dataset.rows
-  alg := algBar
-}
-
-#diagram draw₁ ( bars.eval data₁)
+#diagram draw₁ (bars data₁)

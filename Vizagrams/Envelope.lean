@@ -288,9 +288,12 @@ def envelope₀ (g : Geom) (v : Vec2) : Float :=
 **Envelope Position (Geom)**: Place `g₂` adjacent to `g₁` in direction `v`.
 
 Translates `g₂` so that its envelope in direction `-v` touches `g₁`'s envelope in direction `v`,
-with an optional `gap` between them.
+with an optional `gap` between them. If either has no extent (a gradient), `g₂` is not moved,
+as in Julia's `beside` for an empty diagram.
 -/
 def envelope_position (g₁ : Geom) ( v : Vec2 ) ( g₂ : Geom ) (gap : Float := 0): Geom :=
+  -- as Julia's `beside`: if either side has no extent, nothing is moved
+  if !g₁.has_extent || !g₂.has_extent then g₂ else
   let v₁ := normalize v
   let offset := (envelope₀ g₁ v₁) + (envelope₀ g₂ (-v₁)) + gap
   let position := offset • v₁
@@ -364,33 +367,39 @@ def envelope_position_prim (p₁ : Prim) (v : Vec2) (p₂ : Prim) (gap : Float :
   { geom := g , style := p₂.style : Prim}
 
 /-- **Envelope of Prim Array**: Maximum envelope of an array of primitives in direction `v`,
-or `0.0` for the empty array (an empty diagram is treated as sitting at the origin).
-Primitives without extent (gradients) are skipped. -/
-def envelope_array (A' : Array Prim) (v : Vec2) : Float :=
+or `none` for an empty diagram (Julia's `envelope` gives `nothing`). Primitives without
+extent (gradients) are skipped. -/
+def envelope_array? (A' : Array Prim) (v : Vec2) : Option Float :=
   let A := A'.filter (·.geom.has_extent)
-  match A[0]? with
-  | some first => A.foldl (fun acc p => max acc (envelope p.geom v)) (envelope first.geom v)
-  | none => 0.0
+  A[0]?.map fun first => A.foldl (fun acc p => max acc (envelope p.geom v)) (envelope first.geom v)
+
+/-- `envelope_array?`, with `0.0` for an empty diagram. -/
+def envelope_array (A : Array Prim) (v : Vec2) : Float :=
+  (envelope_array? A v).getD 0.0
 
 /-- **Envelope Position (Array → Prim)**: Place `p₂` adjacent to array `A` in direction `v`,
-with optional `gap`. -/
+with optional `gap`. If either side is empty, `p₂` is not moved (Julia's `beside`). -/
 def envelope_position_prims (A : Array Prim) (v : Vec2) (p₂ : Prim) (gap : Float := 0) : Prim :=
   let v₁ := normalize v
-  let offset := (envelope_array A v₁) + (envelope₀ p₂.geom (-v₁)) + gap
-  let position := offset • v₁
+  match envelope_array? A v₁, envelope_array? #[p₂] (-v₁) with
+  | some e₁, some e₂ =>
+  let position := (e₁ + e₂ + gap) • v₁
   let g := translate position * p₂.geom
   { geom := g , style := p₂.style : Prim }
+  | _, _ => p₂
 
 /-- **Envelope Position (Array → Array)**: Translate array `B` adjacent to `A` in direction `v`,
-with optional `gap`. -/
+with optional `gap`. If either side is empty, `B` is not moved (Julia's `beside`). -/
 def envelope_position_prims_array
     (A : Array Prim) (v : Vec2) (B : Array Prim) (gap : Float := 0) : Array Prim :=
   let v₁ := normalize v
-  let offset := (envelope_array A v₁) + (envelope_array B (-v₁)) + gap
-  let position := offset • v₁
-  B.map (fun p =>
-    { geom := translate position * p.geom
-      style := p.style : Prim })
+  match envelope_array? A v₁, envelope_array? B (-v₁) with
+  | some e₁, some e₂ =>
+    let position := (e₁ + e₂ + gap) • v₁
+    B.map (fun p =>
+      { geom := translate position * p.geom
+        style := p.style : Prim })
+  | _, _ => B
 
 /-!
 ### Array-Level Layout Operations
@@ -453,17 +462,17 @@ def bounding_box_𝕋 (t : 𝕋 Mark) : BoundingBox :=
 **Envelope Position (Marks)**: Place mark tree `𝕄₂` adjacent to `𝕄₁` in direction `v`.
 
 Evaluates both trees to primitives, computes the required translation, and wraps `𝕄₂`
-in a homomorphism that applies that translation.
+in a homomorphism that applies that translation. If either tree is empty, `𝕄₂` is not moved
+and the gap is not added, as in Julia's `beside`.
 -/
 def envelope_position_marks
     (𝕄₁ : 𝕋 Mark) (v : Vec2) (𝕄₂ : 𝕋 Mark) (gap : Float := 0) : 𝕋 Mark :=
-  let 𝕞₁ := flat 𝕄₁
-  let 𝕞₂ := flat 𝕄₂
   let v₁ := normalize v
-  let offset := (envelope_array 𝕞₁ v₁) + (envelope_array 𝕞₂ (-v₁)) + gap
-  let position := offset • v₁
-  let h : ℍ := { s := {} , g := translate position }
-  h * 𝕄₂
+  match envelope_array? (flat 𝕄₁) v₁, envelope_array? (flat 𝕄₂) (-v₁) with
+  | some e₁, some e₂ =>
+    let h : ℍ := { s := {} , g := translate ((e₁ + e₂ + gap) • v₁) }
+    h * 𝕄₂
+  | _, _ => 𝕄₂
 
 /-!
 ### Mark-Level Layout Operations

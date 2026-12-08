@@ -87,6 +87,8 @@ def circlePrim : Prim := Prim.circle 1 ![10, 0]
 #guard approx (envelope_array #[gradPrim] ![1, 0]) 0
 #guard vapprox (bounding_box_prims #[gradPrim, circlePrim]).lower ![9, -1]
 #guard vapprox (bounding_box_prims #[gradPrim]).upper ![0, 0]
--- a gradient placed next to something counts as an empty diagram at the origin
-#guard gapprox (envelope_position (.circle 1 ![0, 0]) ![1, 0] gradPrim.geom)
-  (translate ![1, 0] * gradPrim.geom)
+-- a gradient has no extent: placing it next to something (or something next to it) does not
+-- move it, as Julia's `beside` with an empty diagram
+#guard gapprox (envelope_position (.circle 1 ![0, 0]) ![1, 0] gradPrim.geom) gradPrim.geom
+#guard gapprox (envelope_position gradPrim.geom ![1, 0] (.circle 1 ![0, 0])) (.circle 1 ![0, 0])
+#guard (envelope_array? #[gradPrim] ![1, 0]).isNone
