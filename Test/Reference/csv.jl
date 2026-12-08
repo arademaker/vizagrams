@@ -49,8 +49,8 @@ leanstr(s) = "\"" * replace(String(s), "\\" => "\\\\", "\"" => "\\\"", "\n" => "
                             "\r" => "\\r", "\t" => "\\t") * "\""
 paren(s) = startswith(s, "-") ? "($s)" : s
 function leanfloat(x)
-    isnan(x) && return "((0 : Float) / 0)"
-    isinf(x) && return x > 0 ? "((1 : Float) / 0)" : "(-(1 : Float) / 0)"
+    isnan(x) && return "Float.nan"
+    isinf(x) && return x > 0 ? "Float.inf" : "(-Float.inf)"
     return paren(isinteger(x) && abs(x) < 1e15 ? string(x) : repr(x))
 end
 leanopt(f, v) = ismissing(v) ? "none" : "some " * f(v)

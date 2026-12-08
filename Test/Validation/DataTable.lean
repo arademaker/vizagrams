@@ -91,7 +91,7 @@ def withMissing : DataTable := .ofColumns! #[
 #guard CSV.parseFloat? "abc" == none
 #guard CSV.parseInt? "-42" == some (-42)
 #guard CSV.parseInt? "4.2" == none
-#guard CSV.parseFloat? "inf" == some ((1 : Float) / 0)
+#guard CSV.parseFloat? "inf" == some Float.inf
 #guard (CSV.parseFloat? "-NaN").map Float.isNaN == some true
 #guard CSV.parseBool? "T" == none
 #guard CSV.records "a,\"b, c\",\"say \"\"hi\"\"\",\n\n\"x\ny\",\"\"" ==

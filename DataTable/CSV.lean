@@ -55,8 +55,8 @@ with an optional sign. -/
 def parseFloat? (s : String) : Option Float := do
   let (neg, cs) := splitSign s
   let word := (String.ofList cs).toLower
-  if word == "nan" then return (0 : Float) / 0
-  if word == "inf" || word == "infinity" then return if neg then -(1 : Float) / 0 else 1 / 0
+  if word == "nan" then return Float.nan
+  if word == "inf" || word == "infinity" then return if neg then -Float.inf else Float.inf
   let (intDs, cs) := cs.span Char.isDigit
   let (fracDs, cs) := match cs with
     | '.' :: r => r.span Char.isDigit
