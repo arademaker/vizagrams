@@ -72,7 +72,9 @@ repository defines three lake libraries, all built by default:
 - `VizagramsTest` (`Test/`) — the test suite. `Test/Validation/` holds one file per
   library module with `#guard` assertions; a failing `#guard` is a compile error.
   `Test/Tutorials/` holds the tutorials. `Test/Golden/` compares the rendering with
-  Vizagrams.jl (see [Test/Golden/README.md](Test/Golden/README.md)).
+  Vizagrams.jl (see [Test/Golden/README.md](Test/Golden/README.md)), and `Test/Reference/`
+  holds `#guard`s generated from Vizagrams.jl for numeric code such as ticks (see
+  [Test/Reference/README.md](Test/Reference/README.md)).
 - `VizagramsExamples` (`Examples/`) — examples such as the README quick start and the
   chess board.
 
