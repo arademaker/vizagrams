@@ -163,3 +163,27 @@ Illuminate's text color is a plain color, so text with `fill_gradient` is drawn 
 Julia tests `abs(lmin % lstep) ≈ 0`, which with the default tolerances means an exact zero
 remainder. Lean has no floating-point remainder, so `rem_is_zero` decides it exactly with
 integer arithmetic on the mantissas and exponents.
+
+### Scales are split by type (deliberate, Lean-specific)
+Julia has one `Linear` and one `Categorical` whose codomain may be numbers, a color scheme
+name or a pair of colors, dispatching at run time. Lean has one structure per case:
+`Linear` and `LinearColor` (with `LinearColor.between` for two colors), `Categorical`,
+`CategoricalTo` (any codomain array) and `CategoricalColor` (with `.between`). Color schemes
+are values (`Scales.hawaii`, …) instead of symbols; `color_scheme? name` looks one up by
+name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/ColorSchemes.lean`).
+
+### Values outside a categorical domain give `none` (deliberate)
+- **Julia:** a value missing from the domain gives `nothing` for numeric codomains and the
+  transparent color `"#00000000"` for color codomains.
+- **Lean:** all categorical scales return an `Option`, and `none` in both cases. Lean colors
+  have no alpha yet; the transparent color can be restored as a default once they do.
+- **Where:** `Vizagrams/Scales.lean`. Tests: `Test/Reference/Scales.lean`.
+
+### The inverse of a linear scale (deliberate, fixes a Julia bug)
+- **Julia:** `inverse(scale::Linear, y)` swaps domain and codomain and then applies the
+  forward formula with the swapped names, which gives back `scale(y)`: for
+  `Linear(domain=(0,10), codomain=(0,100))`, `inverse(scale, 1.0) == 10.0`.
+- **Lean:** `Linear.inverse` is the actual inverse (`0.1` in the example), i.e. the linear
+  scale from the codomain to the domain.
+- **Where:** `Vizagrams/Scales.lean`. The generated references use the closed-form inverse
+  (`Test/Reference/reference.jl`).

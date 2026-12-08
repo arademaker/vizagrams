@@ -11,3 +11,4 @@ import Vizagrams.VizBackend
 import Vizagrams.GraphicExpression
 import Vizagrams.DataFrame
 import Vizagrams.Ticks
+import Vizagrams.Scales

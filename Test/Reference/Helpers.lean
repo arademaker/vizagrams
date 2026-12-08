@@ -28,4 +28,14 @@ def ticks_close (xs ys : Array Float) : Bool :=
   let scale := (ys.foldl (fun m y => max m (Float.abs y)) 0)
   xs.size == ys.size && (xs.zip ys).all fun (x, y) => Float.abs (x - y) ≤ 1e-9 * max 1 scale
 
+/-- Both absent, or both present and `close`. -/
+def close_opt (a b : Option Float) : Bool :=
+  match a, b with
+  | some x, some y => close x y
+  | none, none => true
+  | _, _ => false
+
+/-- The color of a `#RRGGBB` literal (black if malformed). -/
+def hex (s : String) : Sty.Color := (Sty.Color.of_hex? s).getD ⟨0, 0, 0⟩
+
 end Test.Reference
