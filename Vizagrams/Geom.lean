@@ -173,8 +173,8 @@ red from `(0, 0)` to `(1, 0)`. Given a single point (`pts = #[p]`), the gradient
 `p` to `p`, as in Vizagrams.jl. -/
 def new_linear_gradient (id : String := "lgrad_bluesreds") (pts : Array Vec2 := #[![0, 0], ![1, 0]])
     (offsets : Array Float := #[0, 0.5, 1])
-    (colors : Array Sty.Color := #[⟨0, 0, 139 / 255⟩, ⟨204 / 255, 217 / 255, 204 / 255⟩,
-      ⟨139 / 255, 0, 0⟩]) : Geom :=
+    (colors : Array Sty.Color := #[.rgb 0 0 (139 / 255), .rgb (204 / 255) (217 / 255) (204 / 255),
+      .rgb (139 / 255) 0 0]) : Geom :=
   let p1 := pts.getD 0 ![0, 0]
   .linear_gradient id p1 (pts.getD 1 p1) offsets colors
 

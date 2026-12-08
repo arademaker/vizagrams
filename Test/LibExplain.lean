@@ -244,14 +244,14 @@ structure Style where
 Styles compose using the `++` operator (right-biased merge).
 -/
 
-def borderToBlue : Sty.Style := {stroke_color := Color.mk 0 0 1}
+def borderToBlue : Sty.Style := {stroke_color := Color.rgb 0 0 1}
 #diagram draw_svg (borderToBlue * bigSquare)
 
 def size : Sty.StyleSize := .px 10
 def bigBorder : Sty.Style := {stroke_width := size}
 #diagram draw_svg (bigBorder * (borderToBlue * bigSquare))
 
-def toBlue : Sty.Style := {fill_color := Color.mk 0 0 1}
+def toBlue : Sty.Style := {fill_color := Color.rgb 0 0 1}
 #diagram draw_svg (toBlue * bigSquare)
 
 /-
@@ -277,7 +277,7 @@ def newSquare : Prim := {geom := Geom.polygon #[![0,0], ![2,0], ![2,2], ![0,2]],
 #diagram draw_svg (toBlue * newSquare)
 
 -- Composing multiple styles
-def redBorder : Sty.Style := {stroke_color := Color.mk 1 0 0}
+def redBorder : Sty.Style := {stroke_color := Color.rgb 1 0 0}
 #eval redBorder ++ toBlue
 #diagram draw_svg ((redBorder ++ toBlue) * (bigBorder * newSquare))
 #diagram draw_svg (g_45 * ((redBorder ++ toBlue) * (bigBorder * newSquare)))
@@ -497,7 +497,7 @@ instance : Mul ℍ where
 -/
 
 def 𝕋style (w : Sty.Style) : FreeMonad.ℍ := ℍ.mk w (scale 1)
-def myStyle : Sty.Style := {stroke_color := Color.mk 0 0 1, fill_color := Color.mk 1 1 0}
+def myStyle : Sty.Style := {stroke_color := Color.rgb 0 0 1, fill_color := Color.rgb 1 1 0}
 
 #diagram draw (𝕋style borderToBlue * 𝕋square)
 #diagram draw (𝕋style borderToBlue * 𝕋style bigBorder * 𝕋square)

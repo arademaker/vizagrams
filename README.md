@@ -34,7 +34,7 @@ The Vizagrams library is organized into the following core modules:
   - `Geom`: Semantic representation (intuitive for users, e.g., circle defined by center and radius)
   - `CovGeom`: Covariant representation (points-based, ideal for applying transformations)
 
-- **[Style](Vizagrams/Style.lean)** - Styling primitives for geometric objects. Defines `Color` and `Style` (stroke/fill colors and stroke width, in pixels or diagram units), with composable styling via the `++` operator.
+- **[Style](Vizagrams/Style.lean)** - Styling primitives for geometric objects. Defines `Color` (RGB with alpha) and `Style` (stroke/fill colors, stroke width in pixels or diagram units, gradient fill, and the opacities `opacity`, `fill_opacity`, `stroke_opacity`), with composable styling via the `++` operator.
 
 - **[Prim](Vizagrams/Prim.lean)** - Graphical primitives that combine geometry with style, forming the basic building blocks of diagrams.
 
@@ -131,7 +131,7 @@ import Vizagrams
 open VizBackend
 open Sty
 -- Simple circle
-def circle := new_circle 1 ![1,1] {fill_color := Color.mk 1 0 0}
+def circle := new_circle 1 ![1,1] {fill_color := Color.rgb 1 0 0}
 
 #diagram draw circle default_frame
 ```
@@ -161,8 +161,8 @@ def rotated := rotate (π/4) * square
 #diagram draw rotated default_frame
 -- Scaling and styling
 
-def styled := ℍ.mk {fill_color := Color.mk 1 0 0,
-                    stroke_color := Color.mk 0 0 1,
+def styled := ℍ.mk {fill_color := Color.rgb 1 0 0,
+                    stroke_color := Color.rgb 0 0 1,
                     stroke_width := Sty.StyleSize.px 4}
                    (scale 2) 
 
@@ -185,15 +185,15 @@ Combine multiple marks using the `+` operator:
 
 ```lean
 def blueCircle := 
-    new_circle 1 ![0,0] {fill_color := Color.mk 0 0 1}
+    new_circle 1 ![0,0] {fill_color := Color.rgb 0 0 1}
 
 def redTriangle := 
     new_polygon #[![-0.85,-0.5],![0.85,-0.5],![0,1]]
-                               {fill_color := Color.mk 1 0 0}
+                               {fill_color := Color.rgb 1 0 0}
 def greenSquare := 
     scale 0.5 * 
     new_polygon #[![-1,-1], ![-1,1], ![1,1], ![1,-1]]
-                {fill_color := Color.mk 0 1 0}
+                {fill_color := Color.rgb 0 1 0}
 
 -- Combine all three shapes
 def composition := 
@@ -220,11 +220,11 @@ Use envelope-based positioning for precise layout:
 
 ```lean
 def c₁ : 𝕋 Mark := 
-  new_circle 1 ![0,0] {fill_color := Color.mk 1 0 0}
+  new_circle 1 ![0,0] {fill_color := Color.rgb 1 0 0}
 
 def c₂ : 𝕋 Mark := 
   new_polygon #[![0,-0.5], ![1,-0.5], ![1,0.5], ![0,0.5]]
-                     {fill_color := Color.mk 0 0 1}
+                     {fill_color := Color.rgb 0 0 1}
 
 -- Place c₂ to the right of c₁ with gap of 1 unit
 def layout := c₁ →[1] c₂
@@ -253,8 +253,8 @@ def innerDiagram : 𝕋 Mark:= blueCircle →[1] redTriangle
 
 -- Use it as part of a larger diagram
 def outerCircle := new_circle 2.5 ![0,0]
-  {fill_color := Color.mk 1 1 1,
-   stroke_color := Color.mk 0 0 0,
+  {fill_color := Color.rgb 1 1 1,
+   stroke_color := Color.rgb 0 0 0,
    stroke_width := Sty.StyleSize.px 1}
 
 def final := outerCircle + innerDiagram

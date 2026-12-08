@@ -8,10 +8,11 @@ Authors: Davi Barreira, Henrique Borges
 
 This module defines the data structures used for styling geometric objects.
 It includes:
-- `Color`: an RGB color with components in `[0, 1]`.
+- `Color`: an RGB color with an alpha (opacity) component, all in `[0, 1]`.
 - `StyleSize`: A unit of length, which can be in pixels or absolute coordinates.
-- `Style`: A container for optional styling attributes like stroke and fill color/width, or a
-  fill by a named gradient.
+- `Style`: A container for optional styling attributes like stroke and fill color/width, a
+  fill by a named gradient, and opacities (`opacity`, `fill_opacity`, `stroke_opacity`, the
+  keys `:opacity`, `:fillOpacity` and `:strokeOpacity` of Vizagrams.jl).
 - An `Append` instance for `Style`, allowing composition with the `++` operator.
 
 The module is backend-independent: conversion to a rendering backend (e.g. Illuminate)
@@ -20,7 +21,9 @@ happens in `Vizagrams.VizBackend`.
 
 namespace Sty
 
-/-- An RGB color; each component ranges over `[0, 1]`. -/
+/-- An RGB color with an alpha component; each component ranges over `[0, 1]`. Alpha is the
+opacity: `0` is transparent, `1` (the default) opaque. Write `⟨r, g, b, a⟩`, or
+`{ r := …, g := …, b := … }` for an opaque color. -/
 structure Color where
   /-- Red component. -/
   r : Float
@@ -28,7 +31,15 @@ structure Color where
   g : Float
   /-- Blue component. -/
   b : Float
+  /-- Alpha (opacity) component. -/
+  a : Float := 1
 deriving Repr, BEq, Inhabited
+
+/-- The opaque color of the given components. -/
+def Color.rgb (r g b : Float) : Color := { r, g, b }
+
+/-- The transparent color (`"#00000000"` in Vizagrams.jl). -/
+def Color.transparent : Color := ⟨0, 0, 0, 0⟩
 
 /-- A component in `[0, 1]` as an 8-bit value, rounding half to even (as Julia's conversion
 to `N0f8`). -/
@@ -39,13 +50,15 @@ private def to_byte (x : Float) : Nat :=
     else if (f.toUInt64.toNat % 2 == 0) then f else f + 1
   r.toUInt64.toNat
 
-/-- The color as `#RRGGBB` (upper-case hex digits, as `hex` in Colors.jl). -/
+/-- The color as `#RRGGBB` (upper-case hex digits, as `hex` in Colors.jl), or `#RRGGBBAA`
+when it is not opaque (as `hex(c, :RRGGBBAA)`). -/
 def Color.to_hex (c : Color) : String :=
   let digit (n : Nat) : Char := "0123456789ABCDEF".toList[n]!
-  let byte (x : Float) : String := let b := to_byte x; String.mk [digit (b / 16), digit (b % 16)]
-  "#" ++ byte c.r ++ byte c.g ++ byte c.b
+  let byte (x : Float) : String :=
+    let b := to_byte x; String.ofList [digit (b / 16), digit (b % 16)]
+  "#" ++ byte c.r ++ byte c.g ++ byte c.b ++ (if to_byte c.a < 255 then byte c.a else "")
 
-/-- The color of `#RRGGBB` (or `RRGGBB`), if well formed. -/
+/-- The color of `#RRGGBB` or `#RRGGBBAA` (the `#` is optional), if well formed. -/
 def Color.of_hex? (s : String) : Option Color :=
   let s : String := if s.startsWith "#" then (s.drop 1).toString else s
   let hexval (ch : Char) : Option Nat :=
@@ -55,7 +68,10 @@ def Color.of_hex? (s : String) : Option Color :=
   match s.toList.mapM hexval with
   | some [a, b, c, d, e, f] =>
     let byte (h l : Nat) : Float := Float.ofNat (16 * h + l) / 255
-    some ⟨byte a b, byte c d, byte e f⟩
+    some ⟨byte a b, byte c d, byte e f, 1⟩
+  | some [a, b, c, d, e, f, g, h] =>
+    let byte (h l : Nat) : Float := Float.ofNat (16 * h + l) / 255
+    some ⟨byte a b, byte c d, byte e f, byte g h⟩
   | _ => none
 
 /-- Represents a size unit, either in absolute coordinates or screen pixels. -/
@@ -78,6 +94,15 @@ structure Style where
   /-- Fill with the gradient primitive of this id (`fill = "url(#id)"` in Vizagrams.jl).
   When the diagram has no gradient with this id, `fill_color` is used instead. -/
   fill_gradient := (none : Option String)
+  /-- The opacity of the whole primitive, in `[0, 1]` (`:opacity`): its fill and stroke are
+  drawn, then faded together, so the fill does not show through the stroke. -/
+  opacity := (none : Option Float)
+  /-- The opacity of the fill, in `[0, 1]` (`:fillOpacity`); it multiplies the fill color's
+  alpha. -/
+  fill_opacity := (none : Option Float)
+  /-- The opacity of the stroke, in `[0, 1]` (`:strokeOpacity`); it multiplies the stroke
+  color's alpha. -/
+  stroke_opacity := (none : Option Float)
 deriving Repr, Inhabited
 
 /--
@@ -85,7 +110,9 @@ Combines two styles. Attributes from the right-hand style (`s2`) override those
 from the left-hand style (`s1`). This allows for chaining `style1 ++ style2 ++ ...`.
 
 The fill is one attribute, as `:fill` in Vizagrams.jl: if `s2` sets a fill color or a fill
-gradient, it replaces both of `s1`'s.
+gradient, it replaces both of `s1`'s. The opacities are attributes of their own, as in
+Vizagrams.jl, where `:fill` and `:fillOpacity` are separate keys: they override, they do not
+multiply.
 -/
 instance : Append Style where
   append s1 s2 := {
@@ -95,6 +122,9 @@ instance : Append Style where
       else s2.fill_color.orElse fun () => s1.fill_color
     fill_gradient := if s2.fill_color.isSome then s2.fill_gradient
       else s2.fill_gradient.orElse fun () => s1.fill_gradient
+    opacity := s2.opacity.orElse fun () => s1.opacity
+    fill_opacity := s2.fill_opacity.orElse fun () => s1.fill_opacity
+    stroke_opacity := s2.stroke_opacity.orElse fun () => s1.stroke_opacity
   }
 
 end Sty

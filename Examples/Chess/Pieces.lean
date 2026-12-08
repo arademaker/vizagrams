@@ -43,9 +43,9 @@ structure Piece where
 deriving Repr, BEq
 
 -- Colors for pieces
-def whitePieceColor : Color := Color.mk 0.95 0.95 0.95  -- Almost white
-def blackPieceColor : Color := Color.mk 0.15 0.15 0.15  -- Almost black
-def pieceOutlineColor : Color := Color.mk 0 0 0         -- Black outline
+def whitePieceColor : Color := Color.rgb 0.95 0.95 0.95  -- Almost white
+def blackPieceColor : Color := Color.rgb 0.15 0.15 0.15  -- Almost black
+def pieceOutlineColor : Color := Color.rgb 0 0 0         -- Black outline
 
 -- Get color for a piece
 def getPieceColor (c : PieceColor) : Color :=

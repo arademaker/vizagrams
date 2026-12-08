@@ -10,8 +10,8 @@ def d₀ : Array Prim := #[p₀]
 
 def tA : ℍ := (translate ![1, 0] : Mat2Vec2)
 def tB : ℍ := (translate ![0, 7] : Mat2Vec2)
-def red : ℍ := ({fill_color := Color.mk 1 0 0} : Style)
-def blue : ℍ := ({fill_color := Color.mk 0 0 1} : Style)
+def red : ℍ := ({fill_color := Color.rgb 1 0 0} : Style)
+def blue : ℍ := ({fill_color := Color.rgb 0 0 1} : Style)
 
 /-- Shape of a tree, ignoring the leaves and the transformations. -/
 def shape {α : Type} : 𝕋 α → String

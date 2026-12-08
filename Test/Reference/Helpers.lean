@@ -35,7 +35,7 @@ def close_opt (a b : Option Float) : Bool :=
   | none, none => true
   | _, _ => false
 
-/-- The color of a `#RRGGBB` literal (black if malformed). -/
-def hex (s : String) : Sty.Color := (Sty.Color.of_hex? s).getD ⟨0, 0, 0⟩
+/-- The color of a `#RRGGBB` or `#RRGGBBAA` literal (black if malformed). -/
+def hex (s : String) : Sty.Color := (Sty.Color.of_hex? s).getD (.rgb 0 0 0)
 
 end Test.Reference

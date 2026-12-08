@@ -77,6 +77,21 @@ Status: **deliberate** means chosen to fit the thesis better or to use what Lean
   backend uses `fill_color` (SVG would draw no fill).
 - **Where:** `Vizagrams/Style.lean`, `Vizagrams/VizBackend.lean`, `to_diagram`.
 
+### Opacity is typed style fields and a color component (deliberate)
+- **Julia:** opacity is given with the free style keys `:opacity`, `:fillOpacity` and
+  `:strokeOpacity`, and a color with alpha is an SVG string such as `"#FF000080"`. The SVG
+  backend writes them as CSS on each primitive.
+- **Lean:** `Style` has the fields `opacity`, `fill_opacity` and `stroke_opacity`, merged by
+  `++` like the other attributes (the right-hand one wins; they do not multiply, as in
+  Julia's dictionary merge), and `Color` has an alpha component `a` (default `1`).
+  `fill_opacity` and `stroke_opacity` multiply the alpha of the fill and stroke colors.
+  `opacity` fades the whole primitive, as CSS `opacity` on an SVG element: the primitive is
+  drawn in an Illuminate `cellophane` group, so where the stroke covers the fill, the fill
+  does not show through. Golden cases `opacity_*`, `fill_stroke_opacity`,
+  `frame_fill_opacity_0` and `fill_rgba` check this against Julia, including Code 5.5 of the
+  thesis.
+- **Where:** `Vizagrams/Style.lean`, `Vizagrams/VizBackend.lean` (`prim_to_diagram`).
+
 ### Gradient points are in diagram units (deliberate)
 - **Julia:** emits `<linearGradient>` without `gradientUnits`, so SVG reads the points in
   `objectBoundingBox` units (fractions of the filled shape's box), yet `act` moves them with
@@ -187,8 +202,11 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 ### Values outside a categorical domain give `none` (deliberate)
 - **Julia:** a value missing from the domain gives `nothing` for numeric codomains and the
   transparent color `"#00000000"` for color codomains.
-- **Lean:** all categorical scales return an `Option`, and `none` in both cases. Lean colors
-  have no alpha yet; the transparent color can be restored as a default once they do.
+- **Lean:** all categorical scales return an `Option`, and `none` in both cases. Colors now
+  have alpha (`Color.transparent`), but the scales still give `none`, so that the scaled data
+  marks the value as missing. A mark that draws a scaled color must then draw a missing
+  color as transparent, as Julia does (the `scatter` of #23); otherwise the default style
+  would fill it black.
 - **Where:** `Vizagrams/Scales.lean`. Tests: `Test/Reference/Scales.lean`.
 
 ### The inverse of a linear scale (deliberate, fixes a Julia bug)
@@ -207,7 +225,8 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 - **Julia:** a color scale gives `RGB` values, stored as such in the scaled `StructArray`.
 - **Lean:** the scaled data is a `DataTable`, like any other dataset (thesis §4.7.3,
   `Graphic Expression ∘ Scale(Data, Encodings)`), so graphic expressions can split and group
-  it. A color is stored as its `#RRGGBB` string, as in the thesis's Fig. 4.12, and read back
+  it. A color is stored as its `#RRGGBB` string (`#RRGGBBAA` if it is not opaque), as in the
+  thesis's Fig. 4.12, and read back
   with `DataTable.getColor?`. Interpolated colors are thus rounded to 8 bits (at most 1/510
   per channel), as in an SVG file.
 - **Where:** `Vizagrams/Encoding.lean` (`Scale.apply`, `scaleData`).

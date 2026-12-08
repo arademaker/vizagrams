@@ -5,7 +5,7 @@ import Test.Helpers
 open LinearAlgebra GeometricPrimitive GraphicalPrimitive Sty Test
 
 def g₁ : Geom := .circle 1 ![0, 0]
-def s₁ : Style := {fill_color := Color.mk 0 1 0}
+def s₁ : Style := {fill_color := Color.rgb 0 1 0}
 def p₁ : Prim := {geom := g₁, style := s₁}
 def p₂ : Prim := Prim.line ![0, 0] ![1, 1]
 def f : Mat2Vec2 := {A := !![2, 0; 0, 2], b := ![1, 0]}
@@ -38,8 +38,8 @@ def f : Mat2Vec2 := {A := !![2, 0; 0, 2], b := ![1, 0]}
 #guard gapprox (scale 2 * Geom.text ![1, 1] "ab" 2) (.text ![2, 2] "ab" 4)
 
 -- style application: the primitive's own style wins
-#guard (({fill_color := Color.mk 1 0 0} : Style) * p₁ : Prim).style.fill_color.map (·.g) == some 1
-#guard (({stroke_color := Color.mk 1 0 0} : Style) * p₁ : Prim).style.stroke_color.isSome
+#guard (({fill_color := Color.rgb 1 0 0} : Style) * p₁ : Prim).style.fill_color.map (·.g) == some 1
+#guard (({stroke_color := Color.rgb 1 0 0} : Style) * p₁ : Prim).style.stroke_color.isSome
 
 -- composition with ⊕ concatenates in order
 #guard (p₁ ⊕ p₂).size == 2

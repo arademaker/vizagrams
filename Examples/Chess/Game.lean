@@ -20,9 +20,9 @@ Everything is self-contained in this file.
 -- ========== BOARD DEFINITIONS ==========
 
 def squareSize : Float := 1.0
-def lightSquareColor : Color := Color.mk 0.93 0.87 0.8
-def darkSquareColor : Color := Color.mk 0.72 0.53 0.39
-def labelColor : Color := Color.mk 0.2 0.2 0.2
+def lightSquareColor : Color := Color.rgb 0.93 0.87 0.8
+def darkSquareColor : Color := Color.rgb 0.72 0.53 0.39
+def labelColor : Color := Color.rgb 0.2 0.2 0.2
 
 def makeSquare (row col : Nat) : 𝕋 Mark :=
   let isLight := (row + col) % 2 == 0
@@ -31,7 +31,7 @@ def makeSquare (row col : Nat) : 𝕋 Mark :=
   let y := row.toFloat * squareSize
   let square := new_polygon #[![0,0], ![0,squareSize], ![squareSize,squareSize], ![squareSize,0]]
     { fill_color := color
-    , stroke_color := Color.mk 0.5 0.5 0.5
+    , stroke_color := Color.rgb 0.5 0.5 0.5
     , stroke_width := StyleSize.px 1 }
   (translate ![x, y] : ℍ) * (square : 𝕋 Mark)
 
@@ -78,7 +78,7 @@ def rowLabels : 𝕋 Mark :=
 def boardBorder : 𝕋 Mark :=
   let borderSize := 8.0 * squareSize
   let borderPoly := {geom := .polyline #[![0,0], ![0,borderSize], ![borderSize,borderSize], ![borderSize,0], ![0,0]],
-                     style := {stroke_color := Color.mk 0.1 0.1 0.1, stroke_width := StyleSize.px 3}}
+                     style := {stroke_color := Color.rgb 0.1 0.1 0.1, stroke_width := StyleSize.px 3}}
   (borderPoly : Prim)
 
 def chessBoard : 𝕋 Mark :=
@@ -105,9 +105,9 @@ structure Piece where
   color : PieceColor
 deriving Repr, BEq
 
-def whitePieceColor : Color := Color.mk 0.95 0.95 0.95
-def blackPieceColor : Color := Color.mk 0.15 0.15 0.15
-def pieceOutlineColor : Color := Color.mk 0 0 0
+def whitePieceColor : Color := Color.rgb 0.95 0.95 0.95
+def blackPieceColor : Color := Color.rgb 0.15 0.15 0.15
+def pieceOutlineColor : Color := Color.rgb 0 0 0
 
 def getPieceColor (c : PieceColor) : Color :=
   match c with

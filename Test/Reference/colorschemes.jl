@@ -27,7 +27,7 @@ open(out, "w") do io
     # Color schemes
 
     The color schemes used by Vizagrams.jl's scale inference, with the colors of
-    ColorSchemes.jl (RGB components in `[0, 1]`).
+    ColorSchemes.jl (opaque, RGB components in `[0, 1]`).
     -/
 
     namespace Scales
@@ -46,7 +46,7 @@ open(out, "w") do io
         println(io, "  colors := #[")
         for c in cs.colors
             c = RGB{Float64}(c)
-            println(io, "    ⟨$(fmt(red(c))), $(fmt(green(c))), $(fmt(blue(c)))⟩,")
+            println(io, "    ⟨$(fmt(red(c))), $(fmt(green(c))), $(fmt(blue(c))), 1.0⟩,")
         end
         println(io, "  ]\n")
     end

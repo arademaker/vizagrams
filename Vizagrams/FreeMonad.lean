@@ -68,7 +68,7 @@ group `G` and the style monoid `S`.
 
 **Usage:**
 ```lean
-let redRotated : ℍ := ℍ.mk {fill_color := Color.mk 1 0 0} (rotate (π/4))
+let redRotated : ℍ := ℍ.mk {fill_color := Color.rgb 1 0 0} (rotate (π/4))
 let transformed := redRotated * myMark
 ```
 -/
