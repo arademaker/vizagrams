@@ -2,6 +2,7 @@ name: Lean Action CI
 
 # Builds the library, the `#guard` test suite (`Test/`) and the examples (`Examples/`).
 # All three are default lake targets, so any failing `#guard` or broken example fails CI.
+# Then runs the golden tests against Vizagrams.jl (`Test/Golden/`).
 
 on:
   push:
@@ -20,3 +21,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
+      # Golden tests: compare the rendering with the Vizagrams.jl references in
+      # Test/Golden/ref (see Test/Golden/README.md). Julia is not needed.
+      - name: Install librsvg and ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin imagemagick
+      - name: Golden tests
+        run: |
+          lake exe golden .lake/golden
+          python3 scripts/golden.py .lake/golden

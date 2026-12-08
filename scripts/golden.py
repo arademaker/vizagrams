@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Golden tests: compare the Lean rendering of each case with Vizagrams.jl.
+
+    lake exe golden .lake/golden && python3 scripts/golden.py .lake/golden
+
+For each case of `Test/Golden/Cases.lean`:
+
+1. The bounding box written by `lake exe golden` must match Julia's (`ref/bboxes.tsv`).
+2. Both SVGs are drawn in Julia's viewBox at the same pixel size, on white, with
+   `rsvg-convert`, and compared with `magick compare` (fuzz 10%). The scale is
+   400 px per max(bbox width, height), the nominal width that the Lean backend uses to
+   convert pixel stroke widths, so Julia's `non-scaling-stroke` widths match ours. The case
+   fails if more than THRESHOLD of the pixels differ.
+
+Every image must contain something besides the background (blank against blank would
+pass), and a negative control (each Lean image shifted by SHIFT of the bounding box) must
+fail, so that the threshold is known to catch small misplacements.
+
+Needs `rsvg-convert` (librsvg) and ImageMagick (`magick` of version 7, or `compare` and
+`convert` of version 6) on the PATH.
+"""
+
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+REF = Path(__file__).resolve().parent.parent / "Test" / "Golden" / "ref"
+THRESHOLD = 0.01  # fraction of differing pixels
+SHIFT = 0.02  # negative control: shift by this fraction of the bounding box
+NOMINAL_PX = 400  # `VizBackend.nominal_width_px`
+BBOX_TOL = 1e-5
+
+# ImageMagick 7 has one `magick` command; version 6 (Ubuntu) has `compare` and `convert`.
+IM7 = shutil.which("magick") is not None
+COMPARE = ["magick", "compare"] if IM7 else ["compare"]
+CONVERT = ["magick"] if IM7 else ["convert"]
+
+
+def read_bboxes(path):
+    out = {}
+    for line in path.read_text().splitlines():
+        if line.strip():
+            name, *nums = line.split()
+            out[name] = [float(x) for x in nums]
+    return out
+
+
+def set_root(svg, viewbox, width, height):
+    """Replace the viewBox, width and height of the root <svg> element."""
+    head, rest = svg.split(">", 1)
+    head = re.sub(r'\s(viewBox|width|height|preserveAspectRatio)="[^"]*"', "", head)
+    vb = " ".join(repr(v) for v in viewbox)
+    head += (f' viewBox="{vb}" width="{width}" height="{height}"'
+             ' preserveAspectRatio="none"')
+    return head + ">" + rest
+
+
+def viewbox(svg):
+    m = re.search(r'viewBox="([^"]*)"', svg)
+    return [float(x) for x in m.group(1).replace(",", " ").split()]
+
+
+def rasterize(svg, png):
+    src = png.with_suffix(".svg")
+    src.write_text(svg)
+    subprocess.run(["rsvg-convert", "-b", "white", str(src), "-o", str(png)], check=True)
+
+
+def diff_fraction(a, b, w, h):
+    r = subprocess.run(COMPARE + ["-metric", "AE", "-fuzz", "10%", str(a), str(b), "null:"],
+                       capture_output=True, text=True)
+    if r.returncode not in (0, 1):
+        sys.exit(f"magick compare failed: {r.stderr}")
+    return float(r.stderr.split()[0]) / (w * h)
+
+
+def ink(png):
+    """Fraction of non-white pixels."""
+    r = subprocess.run(CONVERT + [str(png), "-fuzz", "10%", "-fill", "black", "+opaque", "white",
+                        "-fill", "white", "-opaque", "white", "-negate", "-format", "%[fx:mean]",
+                        "info:"], capture_output=True, text=True, check=True)
+    return float(r.stdout)
+
+
+def main():
+    out = Path(sys.argv[1] if len(sys.argv) > 1 else ".lake/golden")
+    ref_bb, lean_bb = read_bboxes(REF / "bboxes.tsv"), read_bboxes(out / "bboxes.tsv")
+    failures = []
+    tmp = Path(tempfile.mkdtemp(prefix="golden-"))
+    print(f"{'case':14} {'bbox':5} {'diff':>8} {'control':>8}")
+    for name, rb in ref_bb.items():
+        lb = lean_bb.get(name)
+        bbox_ok = lb is not None and all(abs(x - y) < BBOX_TOL for x, y in zip(rb, lb))
+        ref_svg = (REF / f"{name}.svg").read_text()
+        lean_svg = (out / f"{name}.svg").read_text()
+        vb = viewbox(ref_svg)
+        scale = NOMINAL_PX / max(rb[2] - rb[0], rb[3] - rb[1])
+        w, h = round(vb[2] * scale), round(vb[3] * scale)
+        a, b, c = tmp / f"{name}.ref.png", tmp / f"{name}.lean.png", tmp / f"{name}.ctrl.png"
+        rasterize(set_root(ref_svg, vb, w, h), a)
+        rasterize(set_root(lean_svg, vb, w, h), b)
+        dx = SHIFT * max(rb[2] - rb[0], rb[3] - rb[1])
+        rasterize(set_root(lean_svg, [vb[0] + dx, vb[1] + dx, vb[2], vb[3]], w, h), c)
+        diff, ctrl = diff_fraction(a, b, w, h), diff_fraction(a, c, w, h)
+        blank = ink(a) == 0 or ink(b) == 0
+        problems = [p for p, bad in [("bbox", not bbox_ok), ("blank", blank),
+                                     ("diff", diff > THRESHOLD),
+                                     ("control passes", ctrl <= THRESHOLD)] if bad]
+        print(f"{name:14} {'ok' if bbox_ok else 'FAIL':5} {diff:8.2%} {ctrl:8.2%}"
+              f"  {'ok' if not problems else 'FAIL: ' + ', '.join(problems)}")
+        if problems:
+            failures.append(name)
+    print(f"images in {tmp}")
+    if failures:
+        sys.exit(f"{len(failures)} golden case(s) failed: {' '.join(failures)}")
+
+
+if __name__ == "__main__":
+    main()

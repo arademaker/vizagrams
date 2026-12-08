@@ -29,3 +29,8 @@ with the library. -/
 lean_lib «VizagramsExamples» where
   roots := #[`Examples]
   globs := #[.submodules `Examples]
+
+/-- `lake exe golden <dir>`: SVGs of the golden test cases, compared with Vizagrams.jl by
+`scripts/golden.sh`. -/
+lean_exe golden where
+  root := `Test.Golden.Main

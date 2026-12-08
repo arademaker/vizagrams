@@ -71,15 +71,19 @@ repository defines three lake libraries, all built by default:
 - `Vizagrams` (`Vizagrams/`) — the library itself; it contains no tests.
 - `VizagramsTest` (`Test/`) — the test suite. `Test/Validation/` holds one file per
   library module with `#guard` assertions; a failing `#guard` is a compile error.
-  `Test/Tutorials/` holds the tutorials.
+  `Test/Tutorials/` holds the tutorials. `Test/Golden/` compares the rendering with
+  Vizagrams.jl (see [Test/Golden/README.md](Test/Golden/README.md)).
 - `VizagramsExamples` (`Examples/`) — examples such as the README quick start and the
   chess board.
 
 ```
-lake build           # library + tests + examples
+lake build                                  # library + tests + examples
+lake exe golden .lake/golden                # golden tests: Lean SVGs ...
+python3 scripts/golden.py .lake/golden      # ... compared with Vizagrams.jl
 ```
 
-CI runs the same build on every pull request.
+The golden tests need `rsvg-convert` (librsvg) and ImageMagick. CI runs all of
+this on every pull request.
 
 To get an SVG file instead of the infoview preview, use `save_svg`:
 
