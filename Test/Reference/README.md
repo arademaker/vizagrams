@@ -7,6 +7,10 @@ compare the Lean functions with its results:
 - `Scales.lean`: the scales of `Vizagrams/Scales.lean` (`Linear`, `LinearColor`,
   `Categorical*`, `histrange`, `BinScale`). Colors are compared as `#RRGGBB` strings.
 
+- `CSV.lean` (from `csv.jl`, with CSV.jl): `DataTable.ofCSV` on CSV texts covering type
+  inference, quoting, missing values, line ends and column names. Like the rest of the
+  `DataTable` tests, it imports only `DataTable` (`CSVHelpers.lean`).
+
 The generated files are committed, so `lake build` checks them without Julia. `Helpers.lean`
 holds the comparison functions, with a relative tolerance of 1e-9. Inputs where the port
 differs on purpose are left out of the grid, with a comment in `reference.jl`. They are
@@ -25,6 +29,9 @@ The environment also needs ColorSchemes.jl and Colors.jl (`Pkg.add(["ColorScheme
 "Colors"])`). The color schemes themselves are not a test: `colorschemes.jl` writes the
 library file `Vizagrams/ColorSchemes.lean` from ColorSchemes.jl (currently 3.32.0, with
 Colors.jl 0.13.4), with the provenance and license of each scheme. Run it the same way when the schemes change.
+
+`csv.jl` only needs CSV.jl (currently 1.3.0): `julia --project=<env> -e 'using Pkg;
+Pkg.add("CSV")'`, then `julia --project=<env> Test/Reference/csv.jl`.
 
 Then update the versions in the header of `reference.jl` and in this file, run `lake build`,
 and review the diff of the generated files.

@@ -91,12 +91,19 @@ def withMissing : DataTable := .ofColumns! #[
 #guard CSV.parseFloat? "abc" == none
 #guard CSV.parseInt? "-42" == some (-42)
 #guard CSV.parseInt? "4.2" == none
-#guard CSV.splitLine "a,\"b, c\",\"say \"\"hi\"\"\"," == #["a", "b, c", "say \"hi\"", ""]
+#guard CSV.parseFloat? "inf" == some ((1 : Float) / 0)
+#guard (CSV.parseFloat? "-NaN").map Float.isNaN == some true
+#guard CSV.parseBool? "T" == none
+#guard CSV.records "a,\"b, c\",\"say \"\"hi\"\"\",\n\n\"x\ny\",\"\"" ==
+  #[⟨#[some "a", some "b, c", some "say \"hi\"", none], 1⟩, ⟨#[some "x\ny", some ""], 3⟩]
+#guard CSV.columnNames #[some "a", none, some "a", some "a", some "a_1"] ==
+  #["a", "Column2", "a_2", "a_3", "a_1"]
 
+-- the comparison with CSV.jl is in `Test/Reference/CSV.lean`
 def csv : DataTable :=
   match DataTable.ofCSV "name,age,salary,active,flag\r
-João,25,5000.5,true,1\r
-Maria,30,-6000,F,0\r
+João,25,5000.5,True,1\r
+Maria,30,-6000,false,0\r
 \r
 Carlos,,1e3,TRUE,1\r
 " with
@@ -116,9 +123,9 @@ Carlos,,1e3,TRUE,1\r
 #guard csv.get? 0 "name" == some (.string "João")
 
 #guard (DataTable.ofCSV "a,b\n1,2\n3").toOption.isNone
--- the error names the line of the text, blank lines included
-#guard match DataTable.ofCSV "a,b\n\n1,2\n3" with
-  | .error e => e == "line 4 has 1 fields, the header has 2"
+-- the error names the line of the text, counting empty lines and quoted line breaks
+#guard match DataTable.ofCSV "a,b\n\n1,\"2\n\"\n3" with
+  | .error e => e == "line 5 has 1 fields, the header has 2"
   | .ok _ => false
 #guard (DataTable.ofCSV "a,b\n").toOption.map (·.columnNames) == some #["a", "b"]
 #guard (DataTable.ofCSV "").toOption.map (·.ncols) == some 0
