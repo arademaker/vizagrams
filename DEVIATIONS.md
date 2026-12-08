@@ -118,6 +118,21 @@ the thesis corresponds to this.
   `#diagram` previews in the infoview.
 - **Where:** `Vizagrams/VizBackend.lean`.
 
+### Default style of Slice and CBezierPolygon (deliberate)
+- **Julia:** a primitive's unset attributes come from a per-type default in `primtosvg`.
+  Open curves (`Line`, `QBezier`, `CBezier`, `Arc`) get a black stroke and no fill, and the
+  other shapes get SVG's default, a black fill. Two exceptions have no stated reason: `Slice`
+  is filled blue with a black stroke, and `CBezierPolygon` gets no fill and a black stroke,
+  while `QBezierPolygon` is filled black.
+- **Lean:** `default_style` follows Julia, except that `slice` and `cbezier_polygon` are
+  closed shapes and get the same default as the others: a black fill and no stroke.
+- **Where:** `Vizagrams/VizBackend.lean`, `default_style`. Tests: the default-style `#guard`s
+  in `Test/Validation/VizBackend.lean`.
+
+### Default style of path strings (deliberate, Lean-specific)
+Julia has no raw path primitive. A `Geom.path d` string gets SVG's default, a black fill,
+even when the path is open.
+
 ### Pixel stroke widths are approximate (limitation)
 `StyleSize.px` is converted to diagram units assuming the drawing is shown 400 pixels wide
 (`nominal_width_px`), because Illuminate has no pixel-based stroke width.
