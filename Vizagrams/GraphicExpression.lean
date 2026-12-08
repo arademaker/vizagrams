@@ -31,7 +31,7 @@ thesis: split the data, draw each piece, combine the drawings (split-apply-combi
 | `table_coalg(; i, orderby, descend, group_all)` | `tableCoalg i orderby descend groupAll` |
 | `op_alg(op; init)` | `opAlg op init` |
 | `∑(expr; op, i, orderby, descend, init, group_all)` | `∑ (op := …) (i := …) … expr` |
-| `Σ₂ ∘ Σ₁` | `Σ₂ ∘ Σ₁` |
+| `Σ₂ ∘ Σ₁` | `Σ₂ ∘ Σ₁` (after `open GraphicExpression`), or `comp Σ₂ Σ₁` |
 | `Σ₂ + Σ₁` | `Σ₂ + Σ₁` |
 | `t * Σ` (`t` in `G`, `S` or `H`) | `t * Σ` (`Mat2Vec2`, `Style` or `ℍ`) |
 
@@ -128,7 +128,9 @@ def comp (outer inner : GraphicExpression D) : GraphicExpression D where
   alg := outer.alg
   coalg := outer.coalg
 
-@[inherit_doc] infixr:90 " ∘ " => GraphicExpression.comp
+/-- `Σ₂ ∘ Σ₁` is `comp Σ₂ Σ₁`. Scoped, so that function composition keeps its own error
+messages elsewhere: write `open GraphicExpression` to use it. -/
+scoped infixr:90 " ∘ " => GraphicExpression.comp
 
 /-- `Σ₂ + Σ₁` draws both graphics on the same data and composes them. -/
 instance : HAdd (GraphicExpression D) (GraphicExpression D) (GraphicExpression D) where
