@@ -12,6 +12,11 @@ package «vizagrams» where
   -- Unbound names are errors instead of new implicit variables (as in Illuminate).
   leanOptions := #[⟨`autoImplicit, false⟩, ⟨`relaxedAutoImplicit, false⟩]
 
+/-- Typed data tables. Independent of Vizagrams: nothing in `DataTable/` imports it (checked
+in CI), so it can later become a package of its own. -/
+@[default_target]
+lean_lib «DataTable» where
+
 /-- The Vizagrams library. -/
 @[default_target]
 lean_lib «Vizagrams» where

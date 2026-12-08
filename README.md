@@ -48,7 +48,9 @@ The Vizagrams library is organized into the following core modules:
 
 - **[GraphicExpression](Vizagrams/GraphicExpression.lean)** - Expression types for graphic specifications.
 
-- **[DataFrame](Vizagrams/DataFrame.lean)** - Data structure support for data-driven visualizations.
+- **[Data](Vizagrams/Data.lean)** - The `Dataset` class through which graphic expressions split (`rows`, `groupBy`), sort (`orderBy`) and read (`column?`) their data.
+
+- **[DataTable](DataTable.lean)** - A separate library (`lake build DataTable`) of typed data tables, independent of Vizagrams: columns of `Int`, `Float`, `String` or `Bool` with missing values, `groupBy`, `orderBy`, `unique` and CSV reading. It is the first instance of `Dataset`.
 
 Where the port departs from the thesis or from Vizagrams.jl, and why, is recorded in
 [DEVIATIONS.md](DEVIATIONS.md).
