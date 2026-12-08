@@ -206,9 +206,11 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   transparent color `"#00000000"` for color codomains.
 - **Lean:** all categorical scales return an `Option`, and `none` in both cases. Colors now
   have alpha (`Color.transparent`), but the scales still give `none`, so that the scaled data
-  marks the value as missing. A mark that draws a scaled color must then draw a missing
-  color as transparent, as Julia does (the `scatter` of #23); otherwise the default style
-  would fill it black.
+  marks the value as missing, without an arbitrary stand-in value. A value outside a
+  domain set by hand is not an error: fixing the domain is a way to show only some
+  categories, and real missing values take the same path. The marks of #23 (`scatter`, …)
+  must not draw a row whose scaled color is missing; otherwise the default style would fill
+  it black, where Julia's point is invisible.
 - **Where:** `Vizagrams/Scales.lean`. Tests: `Test/Reference/Scales.lean`.
 
 ### The inverse of a linear scale (deliberate, fixes a Julia bug)
