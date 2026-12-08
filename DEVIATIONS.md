@@ -87,9 +87,11 @@ Status: **deliberate** means chosen to fit the thesis better or to use what Lean
   `fill_opacity` and `stroke_opacity` multiply the alpha of the fill and stroke colors.
   `opacity` fades the whole primitive, as CSS `opacity` on an SVG element: the primitive is
   drawn in an Illuminate `cellophane` group, so where the stroke covers the fill, the fill
-  does not show through. Golden cases `opacity_*`, `fill_stroke_opacity`,
-  `frame_fill_opacity_0` and `fill_rgba` check this against Julia, including Code 5.5 of the
-  thesis.
+  does not show through. Golden cases `opacity_stroke_fill`, `opacity_nested`,
+  `fill_stroke_opacity`, `frame_fill_opacity_0` and `fill_rgba` check this against Julia
+  (each fails if its opacity is dropped). `opacity_thesis` is Code 5.5 of the thesis; its
+  rectangle at opacity 0.1 is too faint for the comparison's tolerance, so that case checks
+  only the circle and the square.
 - **Where:** `Vizagrams/Style.lean`, `Vizagrams/VizBackend.lean` (`prim_to_diagram`).
 
 ### Gradient points are in diagram units (deliberate)

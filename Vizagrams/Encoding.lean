@@ -29,9 +29,10 @@ rows wait for #24.
 | `infer_encodings_data` | `inferEncodings` |
 | `scaledata(spec, data)` | `scaleData` |
 
-A scaled column holds `DataTable.Value`s: numbers as `Float`, colors as `#RRGGBB` strings, as
-in Fig. 4.12 (`DataTable.getColor?` reads them back). So the scaled dataset is a `DataTable`
-like any other, which graphic expressions can split and group.
+A scaled column holds `DataTable.Value`s: numbers as `Float`, colors as `#RRGGBB` strings
+(`#RRGGBBAA` if not opaque), as in Fig. 4.12 (`DataTable.getColor?` reads them back). So the
+scaled dataset is a `DataTable` like any other, which graphic expressions can split and
+group.
 -/
 
 open DataTable (Value Column)
@@ -89,8 +90,9 @@ def number? : Value → Option Float
   | .bool b => some (if b then 1 else 0)
   | .string _ => none
 
-/-- The scale applied to a value. Numbers come out as `Float`, colors as `#RRGGBB` strings;
-`none` for a value the scale does not map (not a number, or not in a categorical domain). -/
+/-- The scale applied to a value. Numbers come out as `Float`, colors as `#RRGGBB` strings
+(`#RRGGBBAA` if not opaque); `none` for a value the scale does not map (not a number, or not
+in a categorical domain). -/
 def Scale.apply : Scale → Value → Option Value
   | .linear s, v => (number? v).map fun x => .float (s x)
   | .linearColor s, v => (number? v).map fun x => .string (s x).to_hex
@@ -277,6 +279,7 @@ def scaleData (encodings : Array (String × Encoding)) (data : DataTable) :
 
 end Encodings
 
-/-- The color in row `i` of column `name`, stored as `#RRGGBB` by a color scale. -/
+/-- The color in row `i` of column `name`, stored as `#RRGGBB` or `#RRGGBBAA` by a color
+scale. -/
 def DataTable.getColor? (t : DataTable) (i : Nat) (name : String) : Option Color :=
   (t.get? i name).bind Value.toString? |>.bind Color.of_hex?
