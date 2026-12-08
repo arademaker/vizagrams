@@ -42,7 +42,7 @@ def rotate45 : ℍ := ℍ.mk {} (rotate (π/4))
 d = S(:fill=>:red,:stroke=>:blue,:stroke_width=>0.1)R(π/4)*Square()
 draw(d,height=100)
 -/
-def toRed : ℍ := ℍ.mk {fill_color := Color.mk 1 0 0 , stroke_color := Color.mk 0 0 1, stroke_width := Sty.StyleSize.px 4 } (scale 1)
+def toRed : ℍ := ℍ.mk {fill_color := Color.rgb 1 0 0 , stroke_color := Color.rgb 0 0 1, stroke_width := Sty.StyleSize.px 4 } (scale 1)
 
 #diagram draw₁ (toRed * square₁)
 
@@ -54,9 +54,9 @@ def toRed : ℍ := ℍ.mk {fill_color := Color.mk 1 0 0 , stroke_color := Color.
 d = S(:fill=>:blue)Circle() + S(:fill=>:red)RegularPolygon(n=3) +S(:fill=>:green)Square()
 draw(d,height=100)
 -/
-def circleblue : 𝕋 Mark := new_circle 1 ![0,0] { fill_color := Color.mk 0 0 1 }
-def squaregreen : 𝕋 Mark := ({s := {} , g := scale 0.5}:ℍ) * (new_polygon #[![-1,-1], ![-1,1], ![1,1], ![1,-1]] {fill_color := Color.mk 0 1 0}: 𝕋 Mark)
-def trianglered : 𝕋 Mark := ({s := {} , g := scale 1}:ℍ) * (new_polygon #[![-0.85,-0.5],![0.85,-0.5],![0,1]] {fill_color := Color.mk 1 0 0}: 𝕋 Mark)
+def circleblue : 𝕋 Mark := new_circle 1 ![0,0] { fill_color := Color.rgb 0 0 1 }
+def squaregreen : 𝕋 Mark := ({s := {} , g := scale 0.5}:ℍ) * (new_polygon #[![-1,-1], ![-1,1], ![1,1], ![1,-1]] {fill_color := Color.rgb 0 1 0}: 𝕋 Mark)
+def trianglered : 𝕋 Mark := ({s := {} , g := scale 1}:ℍ) * (new_polygon #[![-0.85,-0.5],![0.85,-0.5],![0,1]] {fill_color := Color.rgb 1 0 0}: 𝕋 Mark)
 
 #diagram draw₁ (circleblue + trianglered + squaregreen)
 /-
@@ -74,7 +74,7 @@ d = S(:fill=>:blue)*(T(3,0)Circle() + T(0,2)RegularPolygon(n=3) +R(π/10)U(2)Squ
 draw(d,height=100)
 -/
 
-def line₁ : 𝕋 Mark := ( {geom := .polyline #[ ![0,0], ![3,0], ![3,3]], style := {stroke_color := Color.mk 1 0 0, stroke_width :=  Sty.StyleSize.px 20}} : Prim)
+def line₁ : 𝕋 Mark := ( {geom := .polyline #[ ![0,0], ![3,0], ![3,3]], style := {stroke_color := Color.rgb 1 0 0, stroke_width :=  Sty.StyleSize.px 20}} : Prim)
 
 #diagram draw₁ (((t3x * circle₁) + (t2y * trianglered) + (rs * squaregreen) ) + (((translate ![2,-2]): ℍ) * line₁ ))
 

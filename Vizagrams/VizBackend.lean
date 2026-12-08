@@ -99,10 +99,20 @@ def nominal_width_px : Float := 400
 /-- Converts a vector to an Illuminate vector. -/
 def to_ivec (v : Vec2) : Illuminate.Vec2 := ⟨v.x, v.y⟩
 
-/-- Converts a color (components in `[0, 1]`) to an 8-bit Illuminate color. -/
-def to_icolor (c : Sty.Color) : Illuminate.Color :=
+/-- Converts a color (components in `[0, 1]`) to an 8-bit Illuminate color, with its alpha
+multiplied by `opacity` (`fill-opacity` or `stroke-opacity` in SVG). -/
+def to_icolor (c : Sty.Color) (opacity : Float := 1) : Illuminate.Color :=
   let q (f : Float) : UInt8 := (Float.round (max 0 (min 1 f) * 255)).toUInt8
-  { r := q c.r, g := q c.g, b := q c.b }
+  { r := q c.r, g := q c.g, b := q c.b, a := max 0 (min 1 (c.a * opacity)) }
+
+/-- The gradient with the alpha of its stops multiplied by `opacity` (`fill-opacity` on a
+gradient fill in SVG). -/
+def fade_gradient (opacity : Float) : Illuminate.Gradient → Illuminate.Gradient
+  | .linear x1 y1 x2 y2 stops spread => .linear x1 y1 x2 y2 (fade stops) spread
+  | .radial cx cy r fx fy fr stops spread => .radial cx cy r fx fy fr (fade stops) spread
+where
+  fade (stops : Array Illuminate.GradientStop) : Array Illuminate.GradientStop :=
+    stops.map fun st => { st with color.a := max 0 (min 1 (st.color.a * opacity)) }
 
 /-- Tokenizes SVG path data into command letters and numbers. -/
 private def tokenize_path (d : String) : Array String := Id.run do
@@ -300,33 +310,46 @@ black like the other closed shapes (see `DEVIATIONS.md`).
 -/
 def default_style : Geom → Style
   | .line .. | .polyline _ | .qbezier .. | .cbezier .. | .arc .. =>
-    { stroke_color := some ⟨0, 0, 0⟩ }
-  | _ => { fill_color := some ⟨0, 0, 0⟩ }
+    { stroke_color := some (.rgb 0 0 0) }
+  | _ => { fill_color := some (.rgb 0 0 0) }
 
 /-- A primitive as an Illuminate diagram, with Vizagrams' envelope; `unitsPerPx` converts
 pixel stroke widths and `gradients` gives the gradients of the diagram by id. The
-primitive's style is completed with `default_style`. -/
+primitive's style is completed with `default_style`.
+
+`fill_opacity` and `stroke_opacity` multiply the alpha of the fill and stroke colors (and of
+a gradient's stops). `opacity` fades the primitive as a whole, as the CSS `opacity` of an SVG
+element: it is drawn in a group of that opacity (Illuminate's `cellophane`), so where the
+stroke covers the fill, the fill does not show through. -/
 def prim_to_diagram (unitsPerPx : Float) (p₀ : Prim)
     (gradients : Std.HashMap String Illuminate.Gradient := {}) :
     Illuminate.Diagram Illuminate.SVG :=
   let p : Prim := { p₀ with style := default_style p₀.geom ++ p₀.style }
+  let fillOpacity := p.style.fill_opacity.getD 1
+  let strokeOpacity := p.style.stroke_opacity.getD 1
   let fill : Illuminate.Fill := match p.style.fill_color with
-    | some c => .solid { color := to_icolor c }
+    | some c => .solid { color := to_icolor c fillOpacity }
     | none => .none
   let w : Float := match p.style.stroke_width with
     | some (.abs u) => u
     | some (.px n) => n.toFloat * unitsPerPx
     | none => unitsPerPx
   let stroke : Illuminate.Stroke := match p.style.stroke_color with
-    | some c => { color := to_icolor c, width := w }
+    | some c => { color := to_icolor c strokeOpacity, width := w }
     | none => { width := 0 }
-  let textColor := (p.style.fill_color.map to_icolor).getD Illuminate.Color.black
+  let textColor :=
+    (p.style.fill_color.map (to_icolor · fillOpacity)).getD
+      { Illuminate.Color.black with a := fillOpacity }
   -- Use Vizagrams' exact envelope (plus half the stroke width): Illuminate's envelopes of
   -- paths are only exact in the axis directions and always contain the origin.
   -- (Vizagrams has no envelope for raw SVG `path` strings, so Illuminate's is kept there.)
   let halfStroke := if p.style.stroke_color.isSome then w / 2 else 0
-  let gradient := p.style.fill_gradient.bind gradients.get?
+  let gradient := (p.style.fill_gradient.bind gradients.get?).map
+    fun gr => if fillOpacity < 1 then fade_gradient fillOpacity gr else gr
   let d := geom_to_diagram p.geom fill stroke textColor gradient
+  let d := match p.style.opacity with
+    | some α => .cellophane α d
+    | none => d
   match p.geom with
   | .path _ | .linear_gradient .. => d
   | g => .withEnv (.nonempty fun v => Envelope.envelope g ![v.x, v.y] + halfStroke) d
@@ -415,7 +438,7 @@ Create a circle primitive.
 - `st`: Style (default: black fill)
 -/
 def new_circle (r : Float := 1) (c : Vec2 := ![0,0])
-    (st : Style := {fill_color := Color.mk 0 0 0}) : Prim :=
+    (st : Style := {fill_color := Color.rgb 0 0 0}) : Prim :=
   let rc := Geom.circle r c
   {geom := rc, style := st}
 
@@ -426,7 +449,7 @@ Create a polygon primitive from an array of vertices.
 - `pts`: Array of vertices as `Vec2`
 - `st`: Style (default: black fill)
 -/
-def new_polygon (pts : Array (Vec2)) (st : Style := {fill_color := Color.mk 0 0 0}) : Prim :=
+def new_polygon (pts : Array (Vec2)) (st : Style := {fill_color := Color.rgb 0 0 0}) : Prim :=
   let p := Geom.polygon pts
   {geom := p , style := st}
 
@@ -438,7 +461,7 @@ Create a line segment primitive.
 - `l₂`: End point as `Vec2`
 - `st`: Style (default: black stroke)
 -/
-def new_line ( l₁ l₂  : Vec2 ) ( st : Style := {stroke_color := Color.mk 0 0 0} ): Prim :=
+def new_line ( l₁ l₂  : Vec2 ) ( st : Style := {stroke_color := Color.rgb 0 0 0} ): Prim :=
   let line := Geom.line l₁ l₂
   {geom := line , style := st}
 
@@ -452,7 +475,7 @@ Create a text primitive.
 - `st`: Style (default: black fill)
 -/
 def new_text (content : String) (pos : Vec2 := ![0,0]) (size : Float := 1)
-    (st : Style := {fill_color := Color.mk 0 0 0}) : Prim :=
+    (st : Style := {fill_color := Color.rgb 0 0 0}) : Prim :=
   let text := Geom.text pos content size
   {geom := text , style := st}
 

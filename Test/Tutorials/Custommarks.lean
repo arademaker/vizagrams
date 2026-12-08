@@ -25,7 +25,7 @@ structure Arrow where
 
 -- `Arrow` is built from other marks: we give `ζ : Arrow → 𝕋 Mark` and get θ.
 instance : MarkInterface Arrow := .ofζ fun m =>
-    let line : 𝕋 Mark := new_line (m.pts.fst) (m.pts.snd)  {stroke_color := Color.mk 1 0 0 ,
+    let line : 𝕋 Mark := new_line (m.pts.fst) (m.pts.snd)  {stroke_color := Color.rgb 1 0 0 ,
                                                             stroke_width := Sty.StyleSize.px 10 }
     let 𝕞 : 𝕋 Mark := envelope_position_marks line (m.pts.snd - m.pts.fst) m.headmark
     line + 𝕞
@@ -66,19 +66,19 @@ instance : Coe RegularPolygon Mark where
   coe m := Mark.mk m
 
 -- Drawing an Arrow with a Triangle as HeadMark
-def triangle : RegularPolygon := {center := ![0, 0], sides := 3 , size := 1, style := {fill_color := Color.mk 0 0 1 }}
+def triangle : RegularPolygon := {center := ![0, 0], sides := 3 , size := 1, style := {fill_color := Color.rgb 0 0 1 }}
 #diagram draw₁ triangle
 
 def arrow₁ : 𝕋 Mark :=
   {
     pts := (![0, 0], ![2, 0]),
     headsize := 0.3,
-    headstyle := {fill_color := Color.mk 1 0 0},
+    headstyle := {fill_color := Color.rgb 1 0 0},
     headmark := Mark.mk {
       center := ![0, 0],
       sides := 3,
       size := 0.3,
-      style := {fill_color := Color.mk 1 0 0}
+      style := {fill_color := Color.rgb 1 0 0}
     : RegularPolygon}
   : Arrow }
 
@@ -104,12 +104,12 @@ structure Face where
 -- `Face` is built from other marks: we give `ζ : Face → 𝕋 Mark` and get θ.
 instance : MarkInterface Face := .ofζ fun f =>
     -- styles ---------------------------------------------
-    let eyeStyle  := { fill_color := some (Color.mk 0 0 1) } ++ f.eyestyle
+    let eyeStyle  := { fill_color := some (Color.rgb 0 0 1) } ++ f.eyestyle
     let headStyle :=
-      { fill_color := some (Color.mk 1 1 1),
-        stroke_color := some (Color.mk 0 0 0) } ++ f.headstyle
+      { fill_color := some (Color.rgb 1 1 1),
+        stroke_color := some (Color.rgb 0 0 0) } ++ f.headstyle
     let smileStyle :=
-      { stroke_color := some (Color.mk 0 0 0), stroke_width := some (.px 3) } ++ f.smilestyle
+      { stroke_color := some (Color.rgb 0 0 0), stroke_width := some (.px 3) } ++ f.smilestyle
 
     -- head -----------------------------------------------
     let head : 𝕋 Mark := new_circle 5 f.center headStyle
@@ -140,17 +140,17 @@ def face₁ : 𝕋 Mark :=
   { center    := ![5, 5],
     size      := 0.0001,
     smile     := 1,
-    eyestyle  := { fill_color := some (Color.mk 0.5 0.5 1) },
+    eyestyle  := { fill_color := some (Color.rgb 0.5 0.5 1) },
     headstyle := {},
     smilestyle :=
-    { stroke_color := Color.mk 0 0 1,
+    { stroke_color := Color.rgb 0 0 1,
       stroke_width := Sty.StyleSize.px 5}
   : Face }
 
 #diagram draw ( (𝕋scale 1) * face₁) --(BoundingBox.toFrame (bounding_box_𝕋 ( face₁)) )
 
 
-def rectEstilo : Style := { fill_color := some (Color.mk 0.5 0.5 0.5) }
+def rectEstilo : Style := { fill_color := some (Color.rgb 0.5 0.5 0.5) }
 def rect₁ : 𝕋 Mark := new_polygon #[![0,0],![2,0],![2,1],![0,1]] rectEstilo
 def rectTransladada : 𝕋 Mark := 𝕋translate (![0, -1.5]) * rect₁
 
@@ -162,12 +162,12 @@ def rotatedArrow (a : Float) : 𝕋 Mark :=
     center := ![0, 0],
     sides  := 3,
     size   := a / 10,
-    style  := { fill_color := some (Color.mk 1 0 0) }
+    style  := { fill_color := some (Color.rgb 1 0 0) }
   }
   let arr : Arrow := {
     pts       := (![1, 0], ![2, 0]),
     headsize  := a / 10,
-    headstyle := { fill_color := some (Color.mk 1 0 0) },
+    headstyle := { fill_color := some (Color.rgb 1 0 0) },
     headmark  := Mark.mk headTri
   }
   𝕋rotate a * (arr : 𝕋 Mark)
@@ -180,10 +180,10 @@ def allArrows : 𝕋 Mark :=
     rotatedArrow 0
 
 def centerCircle : 𝕋 Mark :=
-  new_circle 0.5 ![0, 0] { fill_color := some (Color.mk 0 0 1) }
+  new_circle 0.5 ![0, 0] { fill_color := some (Color.rgb 0 0 1) }
 
 def greyRectangle : 𝕋 Mark :=
-  let rectStyle : Style := { fill_color := some (Color.mk 0.5 0.5 0.5) }
+  let rectStyle : Style := { fill_color := some (Color.rgb 0.5 0.5 0.5) }
   let rect : 𝕋 Mark := new_polygon #[![-1,0],![1,0],![1,1],![-1,1]] rectStyle
   𝕋translate ![0, -1.5] * rect
 
@@ -200,14 +200,14 @@ deriving Inhabited
 instance : MarkInterface Tree_ := .ofζ fun t =>
     let height := t.h
 
-    let trunkStyle : Style := { fill_color := some (Color.mk 0.6 0.3 0.1) }
+    let trunkStyle : Style := { fill_color := some (Color.rgb 0.6 0.3 0.1) }
     let trunk : 𝕋 Mark :=
       new_polygon #[
         ![-0.25, 0], ![ 0.25, 0],
         ![ 0.25, height/2], ![-0.25, height/2]
       ] trunkStyle
 
-    let leafStyle : Style := { fill_color := some (Color.mk 0   0.8 0) }
+    let leafStyle : Style := { fill_color := some (Color.rgb 0   0.8 0) }
 
     let bigLeaf : 𝕋 Mark :=
       new_circle 0.5 ![0,0] leafStyle
@@ -260,7 +260,7 @@ instance : MarkInterface Forest := .ofζ fun f =>
       new_polygon #[
         ![-half, -half], ![ half, -half],
         ![ half,  half], ![-half,  half]
-      ] { fill_color := some (Color.mk 0.5 0.5 0.5)}
+      ] { fill_color := some (Color.rgb 0.5 0.5 0.5)}
 
     trees.foldl (· + ·) bg
 

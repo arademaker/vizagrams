@@ -34,9 +34,11 @@ open Sty
 
 /-! ### Color interpolation (ColorSchemes.jl) -/
 
-/-- `w · c₁ + (1 - w) · c₂`, component-wise in RGB. -/
+/-- `w · c₁ + (1 - w) · c₂`, component-wise in RGB and alpha (`weighted_color_mean` in
+Colors.jl). -/
 def mix (w : Float) (c₁ c₂ : Color) : Color :=
-  ⟨w * c₁.r + (1 - w) * c₂.r, w * c₁.g + (1 - w) * c₂.g, w * c₁.b + (1 - w) * c₂.b⟩
+  let m (x y : Float) := w * x + (1 - w) * y
+  ⟨m c₁.r c₂.r, m c₁.g c₂.g, m c₁.b c₂.b, m c₁.a c₂.a⟩
 
 /-- The color of `x` in the scheme, with `range` mapped onto the whole scheme and values
 outside it clamped; between two colors of the scheme the result is interpolated in RGB
@@ -44,7 +46,7 @@ outside it clamped; between two colors of the scheme the result is interpolated 
 def ColorScheme.get (cs : ColorScheme) (x : Float) (range : Float × Float) : Color :=
   let (lo, hi) := if range.2 - range.1 != 0 then range else (0, 1)
   let n := cs.colors.size
-  if n == 0 then ⟨0, 0, 0⟩ else
+  if n == 0 then .rgb 0 0 0 else
   let scaleby := Float.ofNat (n - 1) / (hi - lo)
   let xclamp := max lo (min hi x)
   let beforeFp := (xclamp - lo) * scaleby + 1

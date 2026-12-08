@@ -28,11 +28,11 @@ def square : 𝕋 Mark := (Prim.square 1 : Mark)
 /-- `RegularPolygon(n=3)`. -/
 def triangle : 𝕋 Mark := (Prim.regular_polygon 3 : Mark)
 
-def red : Color := ⟨1, 0, 0⟩
-def green : Color := ⟨0, 128 / 255, 0⟩
-def blue : Color := ⟨0, 0, 1⟩
-def white : Color := ⟨1, 1, 1⟩
-def black : Color := ⟨0, 0, 0⟩
+def red : Color := .rgb 1 0 0
+def green : Color := .rgb 0 (128 / 255) 0
+def blue : Color := .rgb 0 0 1
+def white : Color := .rgb 1 1 1
+def black : Color := .rgb 0 0 0
 
 /-- `S(:fill => c)`. -/
 def fill (c : Color) : Style := { fill_color := some c }
@@ -42,6 +42,20 @@ def redBlue2 : Style :=
   { fill_color := some red, stroke_color := some blue, stroke_width := some (.px 2) }
 
 def d1 : 𝕋 Mark := circle + translate ![2, 0] * square
+
+/-- `Rectangle(h=h, w=w)`. -/
+def rectangle (h w : Float) : 𝕋 Mark := (Prim.rect h w : Mark)
+
+/-- Code 5.5 of the thesis, without its text mark:
+`d3 + T(-1,0)∗d1` with `d1 = S(:fill=>:red,:strokeWidth=>10,:stroke=>:black)Circle(r=1.5) +
+T(1.5,0)R(π/4)∗Square(l=2)` and `d3 = U(4)S(:opacity=>0.1)Rectangle(h=1,w=2)`. -/
+def thesis55 : 𝕋 Mark :=
+  let d1 : 𝕋 Mark :=
+    ({ fill_color := some red, stroke_width := some (.px 10), stroke_color := some black } :
+      Style) * (Prim.circle 1.5 : Mark) +
+    translate ![1.5, 0] * (rotate (π / 4) * (Prim.square 2 : Mark))
+  let d3 : 𝕋 Mark := scale 4 * (({ opacity := some 0.1 } : Style) * rectangle 1 2)
+  d3 + translate ![-1, 0] * d1
 
 def d8 : 𝕋 Mark :=
   translate ![3, 0] * circle + translate ![0, 2] * triangle + rotate (π / 10) * (scale 2 * square)
@@ -97,7 +111,27 @@ def cases : List (String × 𝕋 Mark) := [
   -- graphic expressions: group by `c`, the groups one above the other, the circles of each
   -- group side by side
   ("gexpr_nested", (∑ (i := "c") (op := (· ↑[0.5] ·)) sideBySide) gexprData),
-  ("gexpr_style", (fill red * sideBySide) gexprData)
+  ("gexpr_style", (fill red * sideBySide) gexprData),
+  -- opacity
+  ("opacity_thesis", thesis55),
+  -- the stroke covers the fill: with `opacity` the fill does not show through the stroke
+  ("opacity_stroke_fill",
+    ({ fill_color := some red, stroke_color := some blue, stroke_width := some (.px 60),
+       opacity := some 0.5 } : Style) * circle),
+  ("fill_stroke_opacity",
+    ({ fill_color := some red, fill_opacity := some 0.3, stroke_color := some blue,
+       stroke_opacity := some 0.6, stroke_width := some (.px 20) } : Style) * square),
+  -- a frame as in the thesis: no fill, a black stroke, over a red circle
+  ("frame_fill_opacity_0",
+    fill red * circle +
+      ({ fill_opacity := some 0, stroke_color := some black } : Style) * rectangle 1 3),
+  -- a color with alpha (`"#FF000080"`) over a blue square
+  ("fill_rgba", translate ![0.5, 0] * (fill blue * square) + fill ⟨1, 0, 0, 128 / 255⟩ * circle),
+  -- the inner opacity overrides the outer one, they do not multiply
+  ("opacity_nested",
+    ({ opacity := some 0.2 } : Style) *
+      (({ fill_color := some blue, opacity := some 0.8 } : Style) * circle +
+        translate ![2.5, 0] * (fill blue * circle)))
 ]
 
 end Test.Golden

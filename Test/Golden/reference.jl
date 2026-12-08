@@ -8,7 +8,7 @@
 #
 # Each case is a diagram of the Vizagrams.jl README, of the tutorial "Basics of Diagram
 # Drawing" (docs/src/tutorials/1_basics.md, block number in the name), or a check of the
-# default style (`default_*`). `Test/Golden/Cases.lean`
+# default style (`default_*`), or a check of opacity. `Test/Golden/Cases.lean`
 # has the same diagrams in Lean. For every case this writes `ref/<name>.svg` and a line
 # `<name> xmin ymin xmax ymax` (Julia's `boundingbox`) in `ref/bboxes.tsv`.
 
@@ -61,6 +61,26 @@ cases = [
     # group side by side
     "gexpr_nested" => ∑(side_by_side; i=:c, op=(x, y) -> x ↑ (T(0, 0.5), y))(gexpr_data),
     "gexpr_style" => (S(:fill => :red) * side_by_side)(gexpr_data),
+    # opacity: Code 5.5 of the thesis, without its text mark
+    "opacity_thesis" => let
+        d1 = S(:fill => :red, :strokeWidth => 10, :stroke => :black)Circle(r=1.5) +
+             T(1.5, 0)R(π / 4) * Square(l=2)
+        d3 = U(4)S(:opacity => 0.1)Rectangle(h=1, w=2)
+        d3 + T(-1, 0) * d1
+    end,
+    # the stroke covers the fill: with `opacity` the fill does not show through the stroke
+    "opacity_stroke_fill" => S(:fill => :red, :stroke => :blue, :strokeWidth => 60,
+        :opacity => 0.5) * Circle(),
+    "fill_stroke_opacity" => S(:fill => :red, :fillOpacity => 0.3, :stroke => :blue,
+        :strokeOpacity => 0.6, :strokeWidth => 20) * Square(),
+    # a frame as in the thesis: no fill, a black stroke, over a red circle
+    "frame_fill_opacity_0" => S(:fill => :red)Circle() +
+                              S(:fillOpacity => 0, :stroke => :black)Rectangle(h=1, w=3),
+    # a color with alpha over a blue square
+    "fill_rgba" => T(0.5, 0)S(:fill => :blue)Square() + S(:fill => "#FF000080")Circle(),
+    # the inner opacity overrides the outer one, they do not multiply
+    "opacity_nested" => S(:opacity => 0.2) * (S(:fill => :blue, :opacity => 0.8)Circle() +
+                                              T(2.5, 0)S(:fill => :blue)Circle()),
 ]
 
 dir = joinpath(@__DIR__, "ref")

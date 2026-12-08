@@ -5,8 +5,9 @@ These tests check that Vizagrams in Lean draws the same pictures as
 
 - `reference.jl` holds the diagrams in Julia, taken from the Vizagrams.jl README and from the
   tutorial "Basics of Diagram Drawing", plus checks of the default style (`default_*`), of
-  stacking next to the empty diagram (`beside_empty_*`) and of graphic expressions
-  (`gexpr_*`).
+  stacking next to the empty diagram (`beside_empty_*`), of graphic expressions
+  (`gexpr_*`) and of opacity (`opacity_*`, `fill_stroke_opacity`, `frame_fill_opacity_0`,
+  `fill_rgba`; `opacity_thesis` is Code 5.5 of the thesis without its text).
 - `Cases.lean` holds the same diagrams in Lean, written as literally as possible.
 - `ref/` holds the reference output of `reference.jl`: one `<case>.svg` per case and
   `bboxes.tsv` (Julia's `boundingbox` of each case). These files are committed, so the tests
