@@ -102,3 +102,33 @@ def framedExtent : List (Option Float) := [![1, 0], ![-1, 0], ![0, 1], ![0, -1]]
   "matrix(0,1,-1,0,-0.3,0)").length > 1
 #guard ((to_svg (Mark.mk (Prim.mk (.text ![0, 0] "hi" 1 0 "Courier") {}) : 𝕋 Mark)).splitOn
   "Courier").length > 1
+
+-- gradients: shapes with `fill_gradient` are filled with the gradient of that id, in
+-- diagram units; shapes drawn inside a transform (circle, ellipse) get it in their own frame
+def grad : Prim :=
+  { geom := .linear_gradient "g" ![5, 0] ![15, 0] #[0, 1] #[Color.mk 1 0 0, Color.mk 0 0 1]
+    style := {} }
+def gradFilled (g : Geom) : Prim := { geom := g, style := { fill_gradient := some "g" } }
+#guard ((draw_svg #[grad, gradFilled (.circle 5 ![10, 0])]).renderDiagram 0).contains
+  "x1=\"-5\" y1=\"0\" x2=\"5\" y2=\"0\""
+#guard ((draw_svg #[grad, gradFilled (.rect 2 10 ![10, 0])]).renderDiagram 0).contains
+  "x1=\"5\" y1=\"0\" x2=\"15\" y2=\"0\""
+-- the rotated ellipse's frame maps (0, 5) and (0, -5) back to (5, 0) and (15, 0)
+#guard ((draw_svg #[grad, gradFilled (.ellipse 5 2 ![10, 0] (π / 2))]).renderDiagram 0).contains
+  "y1=\"5\" x2=\"0\" y2=\"-5\""
+-- the gradient itself draws nothing and does not change the extent
+#guard ((draw_svg #[grad]).renderDiagram 0).contains "<path" == false
+#guard ((ienv (to_diagram #[grad, gradFilled (.circle 5 ![10, 0])]) ![-1, 0]).map
+  (approx · (-5))) == some true
+-- an unknown id falls back to the fill color
+def unknownGrad : Prim :=
+  { geom := .circle 1 ![0, 0], style := { fill_gradient := some "nope", fill_color := Color.mk 1 0 0 } }
+#guard ((draw_svg #[unknownGrad]).renderDiagram 0).contains "fill=\"rgb(255,0,0)\""
+
+-- in a mark tree, the gradient moves with the shapes it fills, and an outer fill color does
+-- not override the shape's own gradient
+def gradTree : 𝕋 Mark :=
+  scale 2 * (({fill_color := Color.mk 0 1 0} : Style) *
+    ((grad : Mark) + (gradFilled (.rect 2 10 ![10, 0]) : Mark)))
+#guard (to_svg gradTree).contains "x1=\"10\" y1=\"0\" x2=\"30\" y2=\"0\""
+#guard (to_svg gradTree).contains "url(#grad"

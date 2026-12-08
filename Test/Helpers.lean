@@ -57,6 +57,8 @@ def gapprox (g h : Geom) (ε : Float := 1e-9) : Bool :=
   | .square l c θ, .square l' c' θ' => approx l l' ε && vapprox c c' ε && approx θ θ' ε
   | .slice rM rm c a θ, .slice rM' rm' c' a' θ' =>
       approx rM rM' ε && approx rm rm' ε && vapprox c c' ε && approx a a' ε && approx θ θ' ε
+  | .linear_gradient i p1 p2 os cs, .linear_gradient i' p1' p2' os' cs' =>
+      i == i' && vapprox p1 p1' ε && vapprox p2 p2' ε && os == os' && cs == cs'
   | _, _ => false
 
 end Test

@@ -68,6 +68,41 @@ Status: **deliberate** means chosen to fit the thesis better or to use what Lean
   applied. Circles, rects and slices then come back as the nearest shape of the same kind,
   not as the true image.
 
+### Gradients are filled by a typed style field (deliberate)
+- **Julia:** a shape uses a gradient with the style `:fill => "url(#id)"`, a free SVG string,
+  so a fill color and a gradient are the same `:fill` key.
+- **Lean:** `Style` is typed, so the gradient goes in its own field, `fill_gradient := some id`.
+  `++` treats `fill_color` and `fill_gradient` as one attribute: a style that sets either
+  replaces both of the other style's. When the id names no gradient of the diagram, the
+  backend uses `fill_color` (SVG would draw no fill).
+- **Where:** `Vizagrams/Style.lean`, `Vizagrams/VizBackend.lean`, `to_diagram`.
+
+### Gradient points are in diagram units (deliberate)
+- **Julia:** emits `<linearGradient>` without `gradientUnits`, so SVG reads the points in
+  `objectBoundingBox` units (fractions of the filled shape's box), yet `act` moves them with
+  the diagram's transformations.
+- **Lean:** the points are in diagram units (`gradientUnits="userSpaceOnUse"`). Only then is
+  moving them under G meaningful: scaling a diagram scales its gradients with it. The default
+  gradient from `(0, 0)` to `(1, 0)` therefore spans one unit, not the whole shape.
+- **Where:** `Vizagrams/VizBackend.lean`, `gradient_of`.
+
+### Repeated gradient ids use the first gradient (limitation, shared with Julia)
+As with `url(#id)` in SVG, all shapes with `fill_gradient := some id` use the first gradient
+with that id. Two transformed copies of a mark that holds gradient `"g"` are both filled with
+the first copy's gradient, so the second copy's points are ignored. Give each copy its own id.
+
+### Gradients have no envelope (shared with Julia)
+- **Julia:** `envelope` of a `LinearGradient` is `nothing`, and `fmax` skips it.
+- **Lean:** `envelope` returns `-∞` (neutral for `max`), and `Geom.has_extent` lets
+  `bounding_box_prims`, `bounding_box_group`, `envelope_array` and the `envelope_position`
+  functions skip gradients (a lone gradient counts as an empty diagram at the origin).
+- **Where:** `Vizagrams/Envelope.lean`.
+
+### Gradient offsets and colors of different lengths (deliberate)
+- **Julia:** the constructor asserts the same length.
+- **Lean:** they are paired in order and the extra ones are dropped, as for Bézier curves.
+- **Where:** `Vizagrams/VizBackend.lean`, `gradient_of`.
+
 ## Graphical marks (thesis §4.2–4.3)
 
 ### Universe levels of marks (deliberate, Lean-specific)
@@ -90,3 +125,7 @@ the thesis corresponds to this.
 ### Text position is approximately the baseline (limitation)
 Illuminate centers text vertically on its anchor. The backend shifts the text up by 0.3 of
 the font size so that `pos` is close to the baseline start, as in Julia.
+
+### Text cannot be filled with a gradient (limitation)
+Illuminate's text color is a plain color, so text with `fill_gradient` is drawn with its
+`fill_color` (black by default). SVG would fill the glyphs with the gradient.

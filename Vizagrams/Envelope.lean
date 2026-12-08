@@ -178,6 +178,10 @@ def envelope (g : Geom) (v' : Vec2) : Float :=
   | .path _ =>
       -- No semantics defined, conservatively treat as zero envelope
       0.0
+  | .linear_gradient .. =>
+      -- No extent (`nothing` in Vizagrams.jl): neutral for `max`. Callers that combine
+      -- envelopes skip such primitives (`Geom.has_extent`).
+      -1 / 0
   | .text pos content size θ _ =>
       -- Approximate text box: characters 0.6 * size wide, height `size`, starting at `pos`
       -- on the baseline, rotated by `θ` around `pos`
@@ -267,12 +271,18 @@ def BoundingBox.union (b₁ b₂ : BoundingBox) : BoundingBox :=
 
 
 /-- **Bounding Box of Geom Array**: Union bounding box over an array of geometric primitives. -/
-def bounding_box_group (gs : Array Geom) : BoundingBox :=
+def bounding_box_group (gs' : Array Geom) : BoundingBox :=
+  let gs := gs'.filter (·.has_extent)
   if h : gs.size > 0 then
     let firstBB := bounding_box gs[0]     -- bounding box of a single Geom
     gs.foldl (fun acc g => acc.union (bounding_box g)) firstBB
   else
     { lower := ![0.0, 0.0], upper := ![0.0, 0.0] }
+
+/-- The envelope of `g` in direction `v`, or `0` when `g` has no extent (a gradient), as for
+an empty diagram. -/
+def envelope₀ (g : Geom) (v : Vec2) : Float :=
+  if g.has_extent then envelope g v else 0
 
 /--
 **Envelope Position (Geom)**: Place `g₂` adjacent to `g₁` in direction `v`.
@@ -282,7 +292,7 @@ with an optional `gap` between them.
 -/
 def envelope_position (g₁ : Geom) ( v : Vec2 ) ( g₂ : Geom ) (gap : Float := 0): Geom :=
   let v₁ := normalize v
-  let offset := (envelope g₁ v₁) + (envelope g₂ (-v₁)) + gap
+  let offset := (envelope₀ g₁ v₁) + (envelope₀ g₂ (-v₁)) + gap
   let position := offset • v₁
   (translate position) * g₂
 
@@ -310,8 +320,8 @@ def v_stack_down (g₁ g₂ : Geom) : Geom :=
 
 /-- **Center Geom**: Translate a geometric primitive so its bounding box is centered at origin. -/
 def center_geom (g : Geom) : Geom :=
-  let dx := (envelope g (![1,0]) - envelope g (![-1,0])) / 2
-  let dy := (envelope g (![0,1]) - envelope g (![0,-1])) / 2
+  let dx := (envelope₀ g (![1,0]) - envelope₀ g (![-1,0])) / 2
+  let dy := (envelope₀ g (![0,1]) - envelope₀ g (![0,-1])) / 2
   translate (![-dx, -dy]) * g
 
 
@@ -325,8 +335,10 @@ def bounding_box_prim (p : Prim) : BoundingBox :=
 Bounding box calculations for graphical primitives.
 -/
 
-/-- **Primitive Bounding Box Union**: Union of bounding boxes from an array of primitives. -/
-def bounding_box_prims (ps : Array Prim) : BoundingBox :=
+/-- **Primitive Bounding Box Union**: Union of bounding boxes from an array of primitives
+(primitives without extent, i.e. gradients, are skipped). -/
+def bounding_box_prims (ps' : Array Prim) : BoundingBox :=
+  let ps := ps'.filter (·.geom.has_extent)
   if h : ps.size > 0 then
     let firstBB := bounding_box_prim ps[0]
     ps.foldl (fun acc p => acc.union (bounding_box_prim p)) firstBB
@@ -352,8 +364,10 @@ def envelope_position_prim (p₁ : Prim) (v : Vec2) (p₂ : Prim) (gap : Float :
   { geom := g , style := p₂.style : Prim}
 
 /-- **Envelope of Prim Array**: Maximum envelope of an array of primitives in direction `v`,
-or `0.0` for the empty array (an empty diagram is treated as sitting at the origin). -/
-def envelope_array (A : Array Prim) (v : Vec2) : Float :=
+or `0.0` for the empty array (an empty diagram is treated as sitting at the origin).
+Primitives without extent (gradients) are skipped. -/
+def envelope_array (A' : Array Prim) (v : Vec2) : Float :=
+  let A := A'.filter (·.geom.has_extent)
   match A[0]? with
   | some first => A.foldl (fun acc p => max acc (envelope p.geom v)) (envelope first.geom v)
   | none => 0.0
@@ -362,7 +376,7 @@ def envelope_array (A : Array Prim) (v : Vec2) : Float :=
 with optional `gap`. -/
 def envelope_position_prims (A : Array Prim) (v : Vec2) (p₂ : Prim) (gap : Float := 0) : Prim :=
   let v₁ := normalize v
-  let offset := (envelope_array A v₁) + (envelope p₂.geom (-v₁)) + gap
+  let offset := (envelope_array A v₁) + (envelope₀ p₂.geom (-v₁)) + gap
   let position := offset • v₁
   let g := translate position * p₂.geom
   { geom := g , style := p₂.style : Prim }

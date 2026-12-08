@@ -30,6 +30,12 @@ infoview widget.
 - `to_svg t` returns the SVG document as a string; `save_svg path t` writes it to a file.
 - `draw_svg ps` does the same as `draw` for a plain `Array Prim`.
 
+## Gradients
+
+A `Geom.linear_gradient id …` primitive draws nothing; the shapes of the same diagram with
+`Style.fill_gradient := some id` are filled with it (in diagram units, so the gradient moves
+with the transformations applied to its primitive). Text is always filled with a plain color.
+
 ## Units
 
 Coordinates are diagram units with the y-axis pointing up. Stroke widths given with
@@ -175,9 +181,34 @@ def parse_path (d : String) : Illuminate.PathData := Id.run do
     | _ => i := i + 1
   return ⟨cmds⟩
 
-/-- The geometry of a primitive as an Illuminate diagram, with the given fill and stroke. -/
+/-- The Illuminate gradient of a `Geom.linear_gradient` (in diagram units); offsets and colors
+are paired in order, extra ones are dropped. -/
+def gradient_of : Geom → Option Illuminate.Gradient
+  | .linear_gradient _ p1 p2 os cs =>
+    some (.linear p1.x p1.y p2.x p2.y
+      ((os.zip cs).map fun (o, c) => { offset := o, color := to_icolor c }))
+  | _ => none
+
+/-- The rotation of `v` by `θ`, for Illuminate vectors. -/
+private def irotate (v : Illuminate.Vec2) (θ : Float) : Illuminate.Vec2 :=
+  ⟨v.x * Float.cos θ - v.y * Float.sin θ, v.x * Float.sin θ + v.y * Float.cos θ⟩
+
+/-- The geometry of a primitive as an Illuminate diagram, with the given fill and stroke.
+With `gradient` (in diagram units), the shape is filled with it instead of `fill`. -/
 def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Stroke)
-    (textColor : Illuminate.Color) : Illuminate.Diagram Illuminate.SVG :=
+    (textColor : Illuminate.Color) (gradient : Option Illuminate.Gradient := none) :
+    Illuminate.Diagram Illuminate.SVG :=
+  -- Illuminate reads gradient coordinates in the frame of the enclosing transform, so shapes
+  -- drawn inside one (circle, ellipse, arc) get the gradient mapped by `toLocal`.
+  let fillIn (toLocal : Illuminate.Vec2 → Illuminate.Vec2) : Illuminate.Fill :=
+    match gradient with
+    | some (.linear x1 y1 x2 y2 stops spread) =>
+      let a := toLocal ⟨x1, y1⟩
+      let b := toLocal ⟨x2, y2⟩
+      .resolved (.gradient (.linear a.x a.y b.x b.y stops spread))
+    | some gr => .resolved (.gradient gr)
+    | none => fill
+  let fill := fillIn id
   let path (cmds : Array Illuminate.PathCmd) : Illuminate.Diagram Illuminate.SVG :=
     .prim (.path ⟨cmds⟩ fill stroke)
   let poly (pts : Array Vec2) (closed : Bool) : Array Illuminate.PathCmd :=
@@ -200,10 +231,11 @@ def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Str
   | .line a b => .prim (.path (Illuminate.PathData.line (to_ivec a) (to_ivec b)) .none stroke)
   | .circle r c =>
     .transform (Illuminate.Matrix.translate c.x c.y)
-      (.prim (.path (Illuminate.PathData.circle r) fill stroke))
+      (.prim (.path (Illuminate.PathData.circle r) (fillIn (· - to_ivec c)) stroke))
   | .ellipse rx ry c θ =>
     .transform (Illuminate.Matrix.translate c.x c.y * Illuminate.Matrix.rotate θ)
-      (.prim (.path (Illuminate.PathData.ellipse rx ry) fill stroke))
+      (.prim (.path (Illuminate.PathData.ellipse rx ry)
+        (fillIn fun p => irotate (p - to_ivec c) (-θ)) stroke))
   | .rect h w c θ => path (poly (rect_corners h w c θ) true)
   | .polyline pts => .prim (.path ⟨poly pts false⟩ .none stroke)
   | .polygon pts => path (poly pts true)
@@ -221,7 +253,8 @@ def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Str
     let p0 : Illuminate.Vec2 := ⟨rx * Float.cos i, ry * Float.sin i⟩
     let p1 : Illuminate.Vec2 := ⟨rx * Float.cos f, ry * Float.sin f⟩
     .transform (Illuminate.Matrix.translate c.x c.y * Illuminate.Matrix.rotate rot)
-      (.prim (.path ⟨#[.moveTo p0, .arcTo rx ry 0 (d > π) true p1]⟩ fill stroke))
+      (.prim (.path ⟨#[.moveTo p0, .arcTo rx ry 0 (d > π) true p1]⟩
+        (fillIn fun p => irotate (p - to_ivec c) (-rot)) stroke))
   | .qbezier bpts cpts => path (qcurve bpts (qbezier_segments bpts cpts))
   | .cbezier bpts cpts => path (ccurve bpts (cbezier_segments bpts cpts))
   | .qbezier_polygon bpts cpts => path (qcurve bpts (qbezier_segments bpts cpts true) |>.push .closePath)
@@ -237,6 +270,7 @@ def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Str
       else #[.lineTo (to_ivec c)]
     path (#[.moveTo (pt rM θ), .arcTo rM rM 0 large true (pt rM (θ + ang))] ++ back ++
       #[.closePath])
+  | .linear_gradient .. => .empty
 
 /-- Balanced composition: keeps painting order (left before right) and bounds the
 recursion depth for large diagrams. -/
@@ -249,8 +283,10 @@ partial def compose_all (ds : Array (Illuminate.Diagram Illuminate.SVG)) (lo hi 
     .compose (compose_all ds lo mid) (compose_all ds mid hi)
 
 /-- A primitive as an Illuminate diagram, with Vizagrams' envelope; `unitsPerPx` converts
-pixel stroke widths. -/
-def prim_to_diagram (unitsPerPx : Float) (p : Prim) : Illuminate.Diagram Illuminate.SVG :=
+pixel stroke widths and `gradients` gives the gradients of the diagram by id. -/
+def prim_to_diagram (unitsPerPx : Float) (p : Prim)
+    (gradients : Std.HashMap String Illuminate.Gradient := {}) :
+    Illuminate.Diagram Illuminate.SVG :=
   let fill : Illuminate.Fill := match p.style.fill_color with
     | some c => .solid { color := to_icolor c }
     | none => .none
@@ -266,9 +302,10 @@ def prim_to_diagram (unitsPerPx : Float) (p : Prim) : Illuminate.Diagram Illumin
   -- paths are only exact in the axis directions and always contain the origin.
   -- (Vizagrams has no envelope for raw SVG `path` strings, so Illuminate's is kept there.)
   let halfStroke := if p.style.stroke_color.isSome then w / 2 else 0
-  let d := geom_to_diagram p.geom fill stroke textColor
+  let gradient := p.style.fill_gradient.bind gradients.get?
+  let d := geom_to_diagram p.geom fill stroke textColor gradient
   match p.geom with
-  | .path _ => d
+  | .path _ | .linear_gradient .. => d
   | g => .withEnv (.nonempty fun v => Envelope.envelope g ![v.x, v.y] + halfStroke) d
 
 /-- The width in diagram units that corresponds to the nominal display width. -/
@@ -287,7 +324,12 @@ With a frame, the diagram is clipped to it and its extent is the frame.
 def to_diagram (ps : Array Prim) (fr : Option Frame := none) :
     Illuminate.Diagram Illuminate.SVG :=
   let unitsPerPx := display_width ps fr / nominal_width_px
-  let ds := ps.map (prim_to_diagram unitsPerPx)
+  -- the gradients by id; with repeated ids the first one is used, as `url(#id)` in SVG
+  let gradients := ps.foldl (init := ({} : Std.HashMap String Illuminate.Gradient)) fun m p =>
+    match p.geom, gradient_of p.geom with
+    | .linear_gradient id .., some gr => if m.contains id then m else m.insert id gr
+    | _, _ => m
+  let ds := ps.map (prim_to_diagram unitsPerPx · gradients)
   let d := compose_all ds 0 ds.size
   match fr with
   | none => d

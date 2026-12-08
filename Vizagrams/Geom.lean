@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Davi Barreira, Henrique Borges
 -/
 import Vizagrams.LinearAlgebra
+import Vizagrams.Style
 /-!
 # Geometric Primitives for Vizagrams
 
@@ -66,6 +67,12 @@ inductive Geom where
   /-- Square of side `l` centered at `c`, rotated by `θ` (`Square(l, c, θ)` in
   Vizagrams.jl). -/
   | square   (l : Float) (c : Vec2) (θ : Float := 0)
+  /-- Linear color gradient named `id`, from `p1` to `p2` in diagram units, with color
+  `colors[i]` at the fraction `offsets[i]` of the way (`LinearGradient(id, pts, offsets,
+  colors)` in Vizagrams.jl). It draws nothing and has no envelope: shapes use it as their
+  fill with `Style.fill_gradient := some id`. Extra offsets or colors are ignored. -/
+  | linear_gradient (id : String) (p1 p2 : Vec2) (offsets : Array Float)
+      (colors : Array Sty.Color)
 deriving Repr, Inhabited
 
 /--
@@ -99,6 +106,9 @@ inductive CovGeom where
   | regular_polygon (pts : Array Vec2)
   /-- `CovSquare`: the middles of the left and right sides. -/
   | square   (p1 p2 : Vec2)
+  /-- `LinearGradient`: its two points transform, offsets and colors do not. -/
+  | linear_gradient (id : String) (p1 p2 : Vec2) (offsets : Array Float)
+      (colors : Array Sty.Color)
 deriving Repr
 
 /--
@@ -152,6 +162,22 @@ def cbezier_segments (bpts cpts : Array Vec2) (closed : Bool := false) :
     | some a, some c₁, some c₂, some b => some (a, c₁, c₂, b)
     | _, _, _, _ => none
 
+/-- Whether a primitive occupies space. Gradients do not: they are ignored by envelopes and
+bounding boxes (Vizagrams.jl returns `nothing` as their envelope). -/
+def Geom.has_extent : Geom → Bool
+  | .linear_gradient .. => false
+  | _ => true
+
+/-- The default gradient of Vizagrams.jl (`LinearGradient()`): dark blue, light grey, dark
+red from `(0, 0)` to `(1, 0)`. Given a single point (`pts = #[p]`), the gradient goes from
+`p` to `p`, as in Vizagrams.jl. -/
+def new_linear_gradient (id : String := "lgrad_bluesreds") (pts : Array Vec2 := #[![0, 0], ![1, 0]])
+    (offsets : Array Float := #[0, 0.5, 1])
+    (colors : Array Sty.Color := #[⟨0, 0, 139 / 255⟩, ⟨204 / 255, 217 / 255, 204 / 255⟩,
+      ⟨139 / 255, 0, 0⟩]) : Geom :=
+  let p1 := pts.getD 0 ![0, 0]
+  .linear_gradient id p1 (pts.getD 1 p1) offsets colors
+
 /-- Converts a semantic `Geom` to its covariant representation `CovGeom`. -/
 def ϕ : Geom → CovGeom
   | .line src trg          => .line src trg
@@ -183,6 +209,7 @@ def ϕ : Geom → CovGeom
         (slice_point c rM (θ + ang / 2))
   | .regular_polygon n c r θ => .regular_polygon (regular_polygon_vertices n c r θ)
   | .square l c θ          => .square (c - rotate_vec2 ![l / 2, 0] θ) (c + rotate_vec2 ![l / 2, 0] θ)
+  | .linear_gradient id p1 p2 os cs => .linear_gradient id p1 p2 os cs
 
 /-- Converts a covariant `CovGeom` back to its semantic representation `Geom`. -/
 def ψ : CovGeom → Geom
@@ -236,6 +263,7 @@ def ψ : CovGeom → Geom
       let start := if n % 2 == 0 then π / Float.ofNat n else π / 2
       .regular_polygon n c ‖v‖ (atan2_pi v - start)
   | .square p1 p2          => .square ‖(p2 - p1)‖ ((0.5 : Float) • (p1 + p2)) (atan2_pi (p2 - p1))
+  | .linear_gradient id p1 p2 os cs => .linear_gradient id p1 p2 os cs
 
 /-- Defines the action of a `Mat2Vec2` transformation on a `CovGeom`. -/
 instance : HMul Mat2Vec2 CovGeom CovGeom where
@@ -257,6 +285,7 @@ instance : HMul Mat2Vec2 CovGeom CovGeom where
     | .slice c pS pE pI pM => .slice (g ▷ c) (g ▷ pS) (g ▷ pE) (g ▷ pI) (g ▷ pM)
     | .regular_polygon pts => .regular_polygon (pts.map (g ▷ ·))
     | .square p1 p2      => .square (g ▷ p1) (g ▷ p2)
+    | .linear_gradient id p1 p2 os cs => .linear_gradient id (g ▷ p1) (g ▷ p2) os cs
 
 /--
 Defines the action of a `Mat2Vec2` transformation on a `Geom`.

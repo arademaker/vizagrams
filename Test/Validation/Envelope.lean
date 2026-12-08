@@ -79,3 +79,14 @@ def l : 𝕋 Mark := (farLeft : Mark)
 #guard approx (envelope (.qbezier #[![0, 0], ![2, 0]] #[![1, -2], ![1, 4]]) ![0, 1]) 0
 -- missing control points end the curve early instead of failing
 #guard approx (envelope (.cbezier #[![0, 0], ![1, 0], ![5, 5]] #[![0, 1], ![1, 1]]) ![1, 0]) 1
+
+-- gradients have no extent: they are skipped by envelopes and bounding boxes
+def gradPrim : Prim := { geom := new_linear_gradient (pts := #[![-50, -50], ![50, 50]]), style := {} }
+def circlePrim : Prim := Prim.circle 1 ![10, 0]
+#guard approx (envelope_array #[gradPrim, circlePrim] ![-1, 0]) (-9)
+#guard approx (envelope_array #[gradPrim] ![1, 0]) 0
+#guard vapprox (bounding_box_prims #[gradPrim, circlePrim]).lower ![9, -1]
+#guard vapprox (bounding_box_prims #[gradPrim]).upper ![0, 0]
+-- a gradient placed next to something counts as an empty diagram at the origin
+#guard gapprox (envelope_position (.circle 1 ![0, 0]) ![1, 0] gradPrim.geom)
+  (translate ![1, 0] * gradPrim.geom)
