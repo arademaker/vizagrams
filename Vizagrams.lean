@@ -12,3 +12,4 @@ import Vizagrams.GraphicExpression
 import Vizagrams.Data
 import Vizagrams.Ticks
 import Vizagrams.Scales
+import Vizagrams.Encoding

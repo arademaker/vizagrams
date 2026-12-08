@@ -201,6 +201,45 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 - **Where:** `Vizagrams/Scales.lean`. The generated references use the closed-form inverse
   (`Test/Reference/reference.jl`).
 
+## Encodings (thesis §4.7.1)
+
+### Colors in the scaled data are `#RRGGBB` strings (deliberate)
+- **Julia:** a color scale gives `RGB` values, stored as such in the scaled `StructArray`.
+- **Lean:** the scaled data is a `DataTable`, like any other dataset (thesis §4.7.3,
+  `Graphic Expression ∘ Scale(Data, Encodings)`), so graphic expressions can split and group
+  it. A color is stored as its `#RRGGBB` string, as in the thesis's Fig. 4.12, and read back
+  with `DataTable.getColor?`. Interpolated colors are thus rounded to 8 bits (at most 1/510
+  per channel), as in an SVG file.
+- **Where:** `Vizagrams/Encoding.lean` (`Scale.apply`, `scaleData`).
+
+### Missing values are left out of the inference (deliberate)
+- **Julia:** `minimum` and `maximum` fail on a column with `missing`, so `infer_scale` fails.
+- **Lean:** the level of measurement, domain and codomain are inferred from the non-missing
+  values; a missing value stays missing in the scaled data.
+- **Where:** `Vizagrams/Encoding.lean`. Tests: `Test/Validation/Encoding.lean`.
+
+### `size` with a single category (deliberate)
+- **Julia:** the codomain `range(3, 10, length = 1)` fails.
+- **Lean:** the category gets size 3.
+- **Where:** `Vizagrams/Encoding.lean` (`linspace`).
+
+### Encodings keep their order (deliberate)
+- **Julia:** the encodings come out of a `Dict`, so the columns of the scaled data are in no
+  particular order.
+- **Lean:** `inferEncodings` and `scaleData` keep the order in which the channels are given,
+  as in Fig. 4.12.
+- **Where:** `Vizagrams/Encoding.lean`.
+
+### What is not inferred yet (limitation)
+- A field must be a column name. Julia also accepts a function, a vector or a range as the
+  field (`x = row -> …`, `x = [1, 2, 3]`), and adds it as a column; in Lean, add the column
+  to the table first (`DataTable.addColumn`).
+- Only cartesian coordinates: the polar rows of `infer_domain` and `infer_codomain` (`r`,
+  `angle`) wait for #24.
+- No date columns (see "Data"), so no `Date`/`DateTime` rows in `infer_datatype`.
+- Julia's `scale_range` is the same as `scale_codomain`; Lean has only `codomain`.
+- **Where:** `Vizagrams/Encoding.lean`.
+
 ## Data (thesis §4.7, §6.2)
 
 ### Own typed table behind a `Dataset` class (deliberate)

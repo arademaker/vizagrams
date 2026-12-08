@@ -155,6 +155,28 @@ def gather (c : Column) (idx : Array Nat) : Column :=
   | .string a => .string (idx.map fun i => a[i]?.join)
   | .bool a => .bool (idx.map fun i => a[i]?.join)
 
+end Column
+
+/-- The column of the given values, whose data type is that of its non-missing values. Fails
+if they have different types. With no value at all, the column is a `String` column. -/
+def Column.ofValues (vs : Array (Option Value)) : Except String Column :=
+  match vs.findSome? id with
+  | none => .ok (.string (vs.map fun _ => none))
+  | some first =>
+    let pick {α : Type} (f : Value → Option α) : Except String (Array (Option α)) :=
+      vs.mapM fun
+        | none => .ok none
+        | some v => match f v with
+          | some a => .ok (some a)
+          | none => .error s!"values of types {first.dataType} and {v.dataType} in one column"
+    match first.dataType with
+    | .int => .int <$> pick Value.toInt?
+    | .float => .float <$> pick fun | .float x => some x | _ => none
+    | .string => .string <$> pick Value.toString?
+    | .bool => .bool <$> pick Value.toBool?
+
+namespace Column
+
 /-- The row indices grouped by value, groups in order of the first appearance of their value
 and indices in increasing order. Missing values form a group of their own. -/
 def groupIndices (c : Column) : Array (Array Nat) := Id.run do

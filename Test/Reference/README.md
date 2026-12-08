@@ -7,6 +7,10 @@ compare the Lean functions with its results:
 - `Scales.lean`: the scales of `Vizagrams/Scales.lean` (`Linear`, `LinearColor`,
   `Categorical*`, `histrange`, `BinScale`). Colors are compared as `#RRGGBB` strings.
 
+- `Encodings.lean` (from `encodings.jl`): the inference of `Vizagrams/Encoding.lean`
+  (`infer_datatype`, `infer_xy_axis_domain_q`, `infer_scale` on each channel, and
+  `infer_encodings_data` with given domains, codomains, data types and scale types). The
+  environment also needs StructArrays.jl (and Colors.jl, as for `reference.jl`).
 - `CSV.lean` (from `csv.jl`, with CSV.jl): `DataTable.ofCSV` on CSV texts covering type
   inference, quoting, missing values, line ends and column names. Like the rest of the
   `DataTable` tests, it imports only `DataTable` (`CSVHelpers.lean`).
