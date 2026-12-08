@@ -157,6 +157,9 @@ inductive Nil : Type
 instance : MarkInterface Nil where
   θ _ := η #[]
 
+/-- The empty diagram (`NilD()` in Vizagrams.jl). -/
+def NilD : 𝕋 Mark := 𝕋.pure { val := Nil.mk }
+
 /-- **Unit Instance**: Alternative empty mark using built-in Unit type. -/
 instance : MarkInterface Unit where
   θ _ := η #[]

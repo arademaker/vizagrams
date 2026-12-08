@@ -1,117 +1,149 @@
+/-
+Copyright (c) 2026 Vizagrams contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
 import Vizagrams.Mark
-import Vizagrams.VizBackend
-
-open GeometricPrimitive
-open VizBackend
-open GraphicalPrimitive
-open GraphicalMark
-open FreeMonad
-
+import Vizagrams.Envelope
+import Vizagrams.Data
+import Lean.Parser.Term
 
 /-!
-# Graphic Expressions — Hylomorphism Pattern
+# Graphic expressions
 
-This module defines `GraphicExpression`, a data-driven visualization abstraction based on
-the categorical **hylomorphism** pattern.
+Port of `encoding/graphicalexpression.jl` of Vizagrams.jl (thesis §4.7.2).
 
-## Categorical Background
-
-Let 𝓒 be a category and 𝓕 : 𝓒 → 𝓒 an endofunctor.
-
-- An **F-algebra** is a pair `(A, g)` where `A ∈ 𝓒` (carrier) and `g : 𝓕 A → A` (structure map).
-- An **F-coalgebra** is a pair `(U, h)` where `h : U → 𝓕 U`.
-- A **hylomorphism** fuses a coalgebra (anamorphism, "unfold") with an algebra (catamorphism, "fold"):
-  ```
-  hylo(alg, coalg) = alg ∘ F(hylo) ∘ coalg
-  ```
-
-## Graphic Expression
-
-A `GraphicExpression` specialises the hylomorphism pattern to visualization.
-It is a triple `(expr, alg, coalg)` over a data type `D` where the functor is `List`:
+A graphic expression (Def. 4.7.1) is a triple `(expr, alg, coalg)` over a dataset `D`:
 
 ```
-expr   : D → 𝕋 Mark          -- render a single datum
-alg    : List (𝕋 Mark) → 𝕋 Mark  -- combine rendered children
-coalg  : D → List D           -- decompose a datum into sub-data
+expr  : D → 𝕋 Mark              -- draws one piece of the data
+alg   : [𝕋 Mark] → 𝕋 Mark       -- combines the drawings (an algebra of the list functor)
+coalg : D → [D]                 -- splits the data into pieces (a coalgebra)
 ```
 
-Evaluation is then:
-```
-eval = alg ∘ map expr ∘ coalg
-```
+and stands for the graphic `alg ∘ map expr ∘ coalg`, written `∑_{coalg}^{alg} expr` in the
+thesis: split the data, draw each piece, combine the drawings (split-apply-combine).
+
+| Vizagrams.jl | Lean |
+|---|---|
+| `GraphicExpression(expr, coalg, alg)` | `{ expr, alg, coalg }` (the thesis's order) |
+| `graphic(data)` | `graphic data` (`CoeFun`), or `graphic.eval data` |
+| `GraphicExpression(f)` | `GraphicExpression.ofFn f` |
+| `table_coalg(; i, orderby, descend, group_all)` | `tableCoalg i orderby descend groupAll` |
+| `op_alg(op; init)` | `opAlg op init` |
+| `∑(expr; op, i, orderby, descend, init, group_all)` | `∑ (op := …) (i := …) … expr` |
+| `Σ₂ ∘ Σ₁` | `Σ₂ ∘ Σ₁` |
+| `Σ₂ + Σ₁` | `Σ₂ + Σ₁` |
+| `t * Σ` (`t` in `G`, `S` or `H`) | `t * Σ` (`Mat2Vec2`, `Style` or `ℍ`) |
+
+The data is reached only through the `Dataset` class (`Vizagrams/Data.lean`), so `expr`
+always receives a dataset: a row is a one-row dataset.
+
+Differences from Vizagrams.jl (see `DEVIATIONS.md`): `opAlg` combines the drawings in the
+order of the data, `a op (b op (c op init))`, as the thesis writes `∑`, where Julia's
+`op_alg` gives `c op (b op (a op init))`; and a mark cannot yet be added to a graphic
+expression (`mark + Σ`), since in Julia that turns the mark into a scatter plot, which
+needs encodings.
 -/
 
-/--
-A data-driven graphic: packages a single-datum renderer (`expr`), a combining algebra
-(`alg`), and a decomposition coalgebra (`coalg`) into a reusable visualization pattern.
--/
-structure GraphicExpression (α : Type) where
-  expr  : α → 𝕋 Mark
-  alg   : List (𝕋 Mark) → 𝕋 Mark
-  coalg : α → List α
+open GraphicalMark FreeMonad LinearAlgebra
 
-/--
-Evaluate a `GraphicExpression` on input `a`: decompose with `coalg`, render each piece
-with `expr`, then combine with `alg`.
--/
-def GraphicExpression.eval {α : Type} (ge : GraphicExpression α) : α → 𝕋 Mark :=
-  ge.alg ∘ (List.map ge.expr) ∘ ge.coalg
+/-- A graphic expression over datasets of type `D` (thesis Def. 4.7.1). -/
+structure GraphicExpression (D : Type) where
+  /-- Draws one piece of the data. -/
+  expr : D → 𝕋 Mark
+  /-- Combines the drawings of the pieces. -/
+  alg : List (𝕋 Mark) → 𝕋 Mark
+  /-- Splits the data into pieces. -/
+  coalg : D → List D
 
-/-
-def table : Matrix (Fin 4) (Fin 3) Float := !![ 0, 1.2, 2.1
-                                              ; 0, 1 , 3
-                                              ; 1, 1, 1
-                                              ; 1 , 1 ,1]
+namespace GraphicExpression
 
-#eval (table 0 2) - (table 0 1)
+variable {D : Type}
 
-def Expr₁ (τ : Matrix (Fin 1) (Fin 3) Float) : 𝕋 Mark :=
-  let color :=
-    if ( τ 0 0 ) <= 0.5 then ( Color.mk 1 0 0 ) else ( Color.mk 1 0.5 0.9)
-  let center : Vec2 := ![ τ 0 1 , τ 0 2 ]
-  let Circle : 𝕋 Mark := 𝕋Circle 0.5 center {fill_color := color}
-  Circle
+/-- The graphic of `ge` on `d`: `alg ∘ map expr ∘ coalg`. -/
+def eval (ge : GraphicExpression D) : D → 𝕋 Mark :=
+  ge.alg ∘ List.map ge.expr ∘ ge.coalg
 
-def coalg₁ (τ : Matrix (Fin 4) (Fin 3) Float) : List (Matrix (Fin 1) (Fin 3) Float) :=
-  List.ofFn (λ i : Fin 4 => Matrix.of ![τ i])
+/-- A graphic expression is applied to data as a function. -/
+instance : CoeFun (GraphicExpression D) (fun _ => D → 𝕋 Mark) := ⟨eval⟩
 
-#check (List.foldr (fun acc x => acc + x) (List.map Expr₁ (coalg₁ table) ))
+/-- A function as a graphic expression: the data is not split (`coalg d = [d]`) and the
+drawing is kept as it is (`GraphicExpression(f)` in Julia). -/
+def ofFn (f : D → 𝕋 Mark) : GraphicExpression D where
+  expr := f
+  alg := fun l => l.headD NilD
+  coalg := fun d => [d]
 
-def alg₁ : List (𝕋 Mark) → 𝕋 Mark
-  | []      => 𝕋.pure (NewCircle 0 ![0,0])  -- ou algum outro marcador vazio
-  | (x::xs) => List.foldl (· + ·) x xs
+/-- The algebra that combines a list with `op`, in order and starting from `init`:
+`[a, b, c] ↦ a op (b op (c op init))` (`op_alg` in Julia, which reverses the list). -/
+def opAlg {M : Type _} (op : M → M → M) (init : M) : List M → M :=
+  fun xs => xs.foldr op init
 
-def evaluate := alg₁ ∘ (List.map Expr₁) ∘ coalg₁
-#check evaluate table
-#diagram draw (evaluate table)
+/-- The coalgebra that splits a dataset (`table_coalg` in Julia):
 
+- first, if `orderby` is a column, the rows are sorted by it (`descend` for descending);
+- then, if `i` is a column, the rows are grouped by its values, in order of first
+  appearance;
+- otherwise, the dataset is split into its rows, or kept whole if `i` is given but is not a
+  column and `groupAll` is set. -/
+def tableCoalg [Dataset D] (i : Option String := none) (orderby : Option String := none)
+    (descend : Bool := false) (groupAll : Bool := false) : D → List D := fun d =>
+  let d := match orderby with
+    | some c => Dataset.orderBy d c descend
+    | none => d
+  match i with
+  | none => Dataset.rows d
+  | some c =>
+    match Dataset.groupBy d c with
+    | some groups => groups
+    | none => if groupAll then [d] else Dataset.rows d
 
-def data : List Float :=  [1.0, 2.3, 0.7, 3.1, 0.3]
+/-- `∑ expr`: the graphic expression that splits the data with `tableCoalg` (by rows, or by
+the groups of column `i`) and combines the drawings with `op` (composition `+` by default),
+starting from `init` (the empty diagram by default). Written `∑ (i := "color") (op := …) expr`
+(`∑(expr; op, i, orderby, descend, init, group_all)` in Julia). Since a graphic expression is
+a function, `expr` may be another graphic expression: this nests them (thesis §4.7.2). -/
+def sum [Dataset D] (expr : D → 𝕋 Mark) (op : 𝕋 Mark → 𝕋 Mark → 𝕋 Mark := (· + ·))
+    (i : Option String := none) (orderby : Option String := none) (descend : Bool := false)
+    (init : 𝕋 Mark := NilD) (groupAll : Bool := false) : GraphicExpression D where
+  expr := expr
+  alg := opAlg op init
+  coalg := tableCoalg i orderby descend groupAll
 
-def coalgbar (τ : List Float) : List ( List Float ) :=
-  τ.map (fun x => [x])
+/-- `∑ (op := …) (i := …) … expr` is `GraphicExpression.sum (op := …) (i := …) … expr`. The
+named arguments come first, then `expr` as one argument (a name, a parenthesized term or a
+`fun`), so `∑ f + ∑ g` is `(∑ f) + (∑ g)`. -/
+syntax (name := graphicSum) "∑" (ppSpace colGt Lean.Parser.Term.namedArgument)* ppSpace colGt term:max : term
 
-def barPolygon (h : Float) (w : Float := 0.8) : Prim :=
-  let pts : Array Vec2 :=
-    #[![0, 0], ![w, 0], ![w, h], ![0, h]]
-  NewPolygon pts {fill_color := Color.mk (3*h/2) (2*h/3) (h/5) }
+macro_rules
+  | `(∑ $args:namedArgument* $e) =>
+    -- the named arguments are spliced into the application as they are
+    let args : Lean.TSyntaxArray `term := args.map (⟨·.raw⟩)
+    `(GraphicExpression.sum $args* $e)
 
-def barExpr : List Float → 𝕋 Mark
-  | [h] => 𝕋.pure (barPolygon h)
-  | _   => 𝕋.pure (NewCircle 0 ![0,0])
+/-- Nesting: the graphic expression that splits and combines as `outer`, and draws each piece
+with `inner` (`Σ₂ ∘ Σ₁` in Julia and in the thesis). -/
+def comp (outer inner : GraphicExpression D) : GraphicExpression D where
+  expr := inner.eval
+  alg := outer.alg
+  coalg := outer.coalg
 
-def algBar (τ : List (𝕋 Mark)) : 𝕋 Mark :=
-  match τ with
-  | x :: xs => List.foldl (· →[0.5] ·) x xs
-  | [] => 𝕋.pure (NewCircle 0 ![0,0])
+@[inherit_doc] infixr:90 " ∘ " => GraphicExpression.comp
 
-def bars : GraphicExpression (List Float):= {
-  expr := barExpr
-  coalg := coalgbar
-  alg := algBar
-}
-#check bars.eval data
+/-- `Σ₂ + Σ₁` draws both graphics on the same data and composes them. -/
+instance : HAdd (GraphicExpression D) (GraphicExpression D) (GraphicExpression D) where
+  hAdd a b := ofFn fun d => a d + b d
 
-#diagram draw ( bars.eval data)
--/
+/-- `h * Σ` applies `h` to the drawing of each piece, before they are combined. -/
+instance : HMul ℍ (GraphicExpression D) (GraphicExpression D) where
+  hMul h ge := { ge with expr := fun d => h * ge.expr d }
+
+/-- `g * Σ` applies the geometric transformation `g` to the drawing of each piece. -/
+instance : HMul Mat2Vec2 (GraphicExpression D) (GraphicExpression D) where
+  hMul g ge := { ge with expr := fun d => g * ge.expr d }
+
+/-- `s * Σ` applies the style `s` to the drawing of each piece. -/
+instance : HMul Sty.Style (GraphicExpression D) (GraphicExpression D) where
+  hMul s ge := { ge with expr := fun d => s * ge.expr d }
+
+end GraphicExpression

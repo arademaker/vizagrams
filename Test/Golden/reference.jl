@@ -1,6 +1,7 @@
 # Reference SVGs for the golden tests, produced by Vizagrams.jl.
 #
-# Generated with Julia 1.13.4 and Vizagrams.jl 0.2.16 (commit 1d9923a). Run it once after
+# Generated with Julia 1.13.4 and Vizagrams.jl 0.2.16 (commit 1d9923a), with StructArrays.jl
+# for the data of the `gexpr_*` cases. Run it once after
 # changing the cases; CI only reads the committed files in `ref/`:
 #
 #     julia --project=<env with Vizagrams.jl> Test/Golden/reference.jl
@@ -12,6 +13,7 @@
 # `<name> xmin ymin xmax ymax` (Julia's `boundingbox`) in `ref/bboxes.tsv`.
 
 using Vizagrams
+using StructArrays
 
 d1 = Circle() + T(2, 0) * Square()
 
@@ -24,6 +26,12 @@ function sierpinski(n)
     end
 end
 
+# the data of the graphic expression cases, rows in reverse: Julia's `op_alg` combines them in
+# reverse, the Lean port in order (DEVIATIONS.md, "Graphic expressions")
+gexpr_data = reverse(StructArray(r=[0.5, 1.0, 0.75, 0.25], c=["a", "a", "b", "b"]))
+side_by_side = ∑(op=(x, y) -> x → (T(0.5, 0), y)) do row
+    Circle(r=row.r)
+end
 d8 = T(3, 0)Circle() + T(0, 2)RegularPolygon(n=3) + R(π / 10)U(2)Square()
 
 cases = [
@@ -46,6 +54,13 @@ cases = [
     "basics_17" => sierpinski(5),
     # default style of an open curve: black stroke, no fill
     "default_line" => Line([[0, 0], [2, 0], [2, 1]]) + T(0, -1) * Square(),
+    # stacking next to the empty diagram moves nothing (`beside`)
+    "beside_empty_left" => NilD() → (T(0.5, 0), Circle()),
+    "beside_empty_middle" => Circle() → (T(0.5, 0), NilD() → (T(0.5, 0), Square())),
+    # graphic expressions: group by `c`, the groups one above the other, the circles of each
+    # group side by side
+    "gexpr_nested" => ∑(side_by_side; i=:c, op=(x, y) -> x ↑ (T(0, 0.5), y))(gexpr_data),
+    "gexpr_style" => (S(:fill => :red) * side_by_side)(gexpr_data),
 ]
 
 dir = joinpath(@__DIR__, "ref")

@@ -4,7 +4,9 @@ These tests check that Vizagrams in Lean draws the same pictures as
 [Vizagrams.jl](https://github.com/davibarreira/Vizagrams.jl), the reference implementation.
 
 - `reference.jl` holds the diagrams in Julia, taken from the Vizagrams.jl README and from the
-  tutorial "Basics of Diagram Drawing", plus checks of the default style (`default_*`).
+  tutorial "Basics of Diagram Drawing", plus checks of the default style (`default_*`), of
+  stacking next to the empty diagram (`beside_empty_*`) and of graphic expressions
+  (`gexpr_*`).
 - `Cases.lean` holds the same diagrams in Lean, written as literally as possible.
 - `ref/` holds the reference output of `reference.jl`: one `<case>.svg` per case and
   `bboxes.tsv` (Julia's `boundingbox` of each case). These files are committed, so the tests
@@ -42,8 +44,10 @@ CI runs the same commands after `lake build`.
    an environment with the new Vizagrams.jl:
 
    ```
-   julia --project=/tmp/vizagrams-env -e 'using Pkg; Pkg.add("Vizagrams")'
+   julia --project=/tmp/vizagrams-env -e 'using Pkg; Pkg.add(["Vizagrams", "StructArrays"])'
    ```
+
+   (StructArrays holds the data of the graphic expression cases.)
 
    Use `Pkg.develop(path="<clone of Vizagrams.jl>")` instead to test a specific commit.
 2. Regenerate the references:

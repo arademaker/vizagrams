@@ -14,3 +14,7 @@ basics_12 -1.0 -1.0 6.0 1.0
 basics_13 -1.0 -1.0 11.0 1.0
 basics_17 -0.484375 -0.0 0.515625 1.0
 default_line -0.5 -1.5 2.0 1.0
+beside_empty_left -1.0 -1.0 1.0 1.0
+beside_empty_middle -1.0 -1.0 2.5 1.0
+gexpr_nested -0.75 -1.0 3.0 3.0
+gexpr_style -0.5 -1.0 6.0 1.0

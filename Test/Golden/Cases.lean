@@ -58,6 +58,18 @@ def redLine : 𝕋 Mark :=
   ({ stroke_color := some red, stroke_width := some (.px 5) } : Style) *
     (Prim.mk (.polyline #[![0, 0], ![3, 0], ![3, 3]]) {} : Mark)
 
+/-- The data of the graphic expression cases. `reference.jl` gives Julia the rows in reverse
+order, since its `op_alg` combines them in reverse (DEVIATIONS.md, "Graphic expressions"). -/
+def gexprData : DataTable := .ofColumns! #[
+  ("r", .of #[0.5, 1.0, 0.75, 0.25]),
+  ("c", .of #["a", "a", "b", "b"])]
+
+/-- `row -> Circle(r = row.r)`. -/
+def bubble (row : DataTable) : 𝕋 Mark := (Prim.circle (row.getFloatD 0 "r") : Mark)
+
+/-- `∑(op = (x, y) -> x → (T(0.5, 0), y))`: the circles of a group side by side. -/
+def sideBySide : GraphicExpression DataTable := ∑ (op := (· →[0.5] ·)) bubble
+
 /-- The cases, named as in `Test/Golden/reference.jl`. -/
 def cases : List (String × 𝕋 Mark) := [
   ("readme_diag1", d1),
@@ -78,7 +90,14 @@ def cases : List (String × 𝕋 Mark) := [
   ("basics_13", circle →[0.5] circle →[0.5] circle →[0.5] circle →[0.5] circle),
   ("basics_17", sierpinski 5),
   ("default_line", (Prim.mk (.polyline #[![0, 0], ![2, 0], ![2, 1]]) {} : Mark) +
-    translate ![0, -1] * square)
+    translate ![0, -1] * square),
+  -- stacking next to the empty diagram moves nothing (Julia's `beside`)
+  ("beside_empty_left", NilD →[0.5] circle),
+  ("beside_empty_middle", circle →[0.5] NilD →[0.5] square),
+  -- graphic expressions: group by `c`, the groups one above the other, the circles of each
+  -- group side by side
+  ("gexpr_nested", (∑ (i := "c") (op := (· ↑[0.5] ·)) sideBySide) gexprData),
+  ("gexpr_style", (fill red * sideBySide) gexprData)
 ]
 
 end Test.Golden
