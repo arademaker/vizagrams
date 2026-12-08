@@ -129,3 +129,11 @@ Carlos,,1e3,TRUE,1\r
   | .ok _ => false
 #guard (DataTable.ofCSV "a,b\n").toOption.map (·.columnNames) == some #["a", "b"]
 #guard (DataTable.ofCSV "").toOption.map (·.ncols) == some 0
+
+/-! ## `Column.ofValues` -/
+
+#guard (Column.ofValues #[some (.float 1), none]).toOption == some (.float #[some 1, none])
+#guard (Column.ofValues #[none, some (.string "a")]).toOption == some (.string #[none, some "a"])
+#guard (Column.ofValues #[some (.float 1), some (.string "a")]).toOption.isNone
+-- no values: a `String` column (#51)
+#guard (Column.ofValues #[none, none]).toOption == some (.string #[none, none])
