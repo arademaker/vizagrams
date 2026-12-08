@@ -30,6 +30,11 @@ infoview widget.
 - `to_svg t` returns the SVG document as a string; `save_svg path t` writes it to a file.
 - `draw_svg ps` does the same as `draw` for a plain `Array Prim`.
 
+## Default style
+
+Attributes left unset by a primitive's style are taken from `default_style`, as in
+Vizagrams.jl: closed shapes are filled black, open curves get a black stroke.
+
 ## Gradients
 
 A `Geom.linear_gradient id …` primitive draws nothing; the shapes of the same diagram with
@@ -282,11 +287,29 @@ partial def compose_all (ds : Array (Illuminate.Diagram Illuminate.SVG)) (lo hi 
     let mid := (lo + hi) / 2
     .compose (compose_all ds lo mid) (compose_all ds mid hi)
 
+/--
+The style a primitive is drawn with when its own style leaves an attribute unset, as in the
+SVG backend of Vizagrams.jl (`primtosvg`):
+
+- open curves (`line`, `polyline`, `qbezier`, `cbezier`, `arc`): a black stroke and no fill;
+- everything else: a black fill and no stroke (the SVG default, which Vizagrams.jl relies on
+  for closed shapes).
+
+Vizagrams.jl fills `Slice` blue and leaves `CBezierPolygon` unfilled; here both are filled
+black like the other closed shapes (see `DEVIATIONS.md`).
+-/
+def default_style : Geom → Style
+  | .line .. | .polyline _ | .qbezier .. | .cbezier .. | .arc .. =>
+    { stroke_color := some ⟨0, 0, 0⟩ }
+  | _ => { fill_color := some ⟨0, 0, 0⟩ }
+
 /-- A primitive as an Illuminate diagram, with Vizagrams' envelope; `unitsPerPx` converts
-pixel stroke widths and `gradients` gives the gradients of the diagram by id. -/
-def prim_to_diagram (unitsPerPx : Float) (p : Prim)
+pixel stroke widths and `gradients` gives the gradients of the diagram by id. The
+primitive's style is completed with `default_style`. -/
+def prim_to_diagram (unitsPerPx : Float) (p₀ : Prim)
     (gradients : Std.HashMap String Illuminate.Gradient := {}) :
     Illuminate.Diagram Illuminate.SVG :=
+  let p : Prim := { p₀ with style := default_style p₀.geom ++ p₀.style }
   let fill : Illuminate.Fill := match p.style.fill_color with
     | some c => .solid { color := to_icolor c }
     | none => .none

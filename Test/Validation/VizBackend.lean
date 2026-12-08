@@ -132,3 +132,17 @@ def gradTree : 𝕋 Mark :=
     ((grad : Mark) + (gradFilled (.rect 2 10 ![10, 0]) : Mark)))
 #guard (to_svg gradTree).contains "x1=\"10\" y1=\"0\" x2=\"30\" y2=\"0\""
 #guard (to_svg gradTree).contains "url(#grad"
+
+-- default style, as in Vizagrams.jl: closed shapes are filled black, open curves get a black
+-- stroke; the primitive's own style wins
+def svgOf (g : Geom) (st : Style := {}) : String := (draw_svg #[{ geom := g, style := st }]).renderDiagram 0
+#guard (svgOf (.circle 1 ![0, 0])).contains "fill=\"rgb(0,0,0)\""
+#guard (svgOf (.polyline #[![0, 0], ![1, 1]])).contains "stroke=\"rgb(0,0,0)\""
+#guard (svgOf (.polyline #[![0, 0], ![1, 1]])).contains "fill=\"none\""
+#guard (svgOf (.arc 1 1 ![0, 0] 0 0 1)).contains "fill=\"none\""
+-- Slice and CBezierPolygon are closed shapes: filled black (Vizagrams.jl: blue / unfilled)
+#guard (svgOf (.slice 1 0 ![0, 0] 1)).contains "fill=\"rgb(0,0,0)\""
+#guard (svgOf (.cbezier_polygon #[![0, 0], ![1, 0]] #[![0, 1], ![1, 1], ![1, -1], ![0, -1]])).contains
+  "fill=\"rgb(0,0,0)\""
+#guard (svgOf (.circle 1 ![0, 0]) { fill_color := Color.mk 1 0 0 }).contains "fill=\"rgb(255,0,0)\""
+#guard !(svgOf (.circle 1 ![0, 0])).contains "stroke=\"rgb"
