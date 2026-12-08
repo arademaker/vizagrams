@@ -3,8 +3,8 @@ import Test.Helpers
 /-! # Tests for `Vizagrams.Encoding`
 
 The comparison with Vizagrams.jl is in `Test/Reference/Encodings.lean`. These tests cover
-what Julia does not: missing values, a single category for `size`, errors, and colors in the
-scaled data. -/
+what Julia does not or does differently: missing values, booleans, a single category for
+`size`, errors, and colors in the scaled data. -/
 
 open DataTable Encodings Test
 
@@ -23,11 +23,36 @@ def withMissing : Column := .of #[some 1.0, none, some 3.0]
   | .ok s => (s (.float 2)) == some (.float 0.5)
   | .error _ => false
 
-/-! ## A single category for `size` gets size 3 (Julia fails) -/
+/-! ## Booleans are nominal (Julia: quantitative) -/
+
+def flags : Column := .of #[true, false, true]
+
+#guard inferDatatype flags == .nominal
+#guard inferDatatype (.of #[some true, none]) == .nominal
+#guard inferDomain flags .nominal "x" == .values #[.bool false, .bool true]
+-- on a 300-pixel axis: `false` at 75 and `true` at 225 (Julia: 17.6 and 282.4)
+#guard match inferScale flags "x" { field := "" } with
+  | .ok s => s (.bool false) == some (.float 75) && s (.bool true) == some (.float 225)
+  | .error _ => false
+-- the first two colors of the categorical palette, as for two strings, not the ends of a
+-- gradient
+#guard match inferScale flags "color" { field := "" },
+    inferScale (.of #["a", "b"]) "color" { field := "" } with
+  | .ok s, .ok t =>
+    s (.bool false) == t (.string "a") && s (.bool true) == t (.string "b") &&
+      s (.bool false) != s (.bool true)
+  | _, _ => false
+-- declared quantitative, they get Julia's linear scale (`false` = 0, `true` = 1)
+#guard match inferScale flags "foo" { field := "", datatype := some .quantitative } with
+  | .ok s => s (.bool false) == some (.float 0) && s (.bool true) == some (.float 1)
+  | .error _ => false
+
+/-! ## A single category for `size` gets size 6.5, the middle of 3 to 10 (Julia fails) -/
 
 #guard match inferCodomain (.values #[.string "only"]) .nominal "size" (300, 300) with
-  | .values vs => vs == #[.float 3]
+  | .values vs => vs == #[.float 6.5]
   | _ => false
+#guard linspace 3 10 1 == #[6.5]
 #guard linspace 3 10 3 == #[3, 6.5, 10]
 #guard linspace 3 10 0 == #[]
 

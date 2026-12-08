@@ -31,8 +31,6 @@ open DataTable Encodings Test.Reference
 #guard pairClose (inferXYAxisDomainQ (numbers (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9] : Array Int)))) (0.0, 10.0)
 #guard inferDatatype (Column.of (#[-2, 4, 0] : Array Int)) == .ordinal
 #guard pairClose (inferXYAxisDomainQ (numbers (Column.of (#[-2, 4, 0] : Array Int)))) ((-2.4), 4.4)
-#guard inferDatatype (Column.of #[true, false, true]) == .quantitative
-#guard pairClose (inferXYAxisDomainQ (numbers (Column.of #[true, false, true]))) ((-0.06666666666666667), 1.0666666666666667)
 #guard inferDatatype (Column.of #["b", "a", "é", "Z", "a"]) == .nominal
 #guard inferDatatype (Column.of #["only"]) == .nominal
 #guard inferDatatype (Column.of #["Japan", "USA", "Europe", "USA"]) == .nominal
@@ -148,16 +146,6 @@ open DataTable Encodings Test.Reference
   #[some (.float 3.0), some (.float 10.0), some (.float 5.333333333333333)]
 #guard scaleMatches (Column.of (#[-2, 4, 0] : Array Int)) "foo"
   #[some (.float 0.0), some (.float 1.0), some (.float 0.3333333333333333)]
-#guard scaleMatches (Column.of #[true, false, true]) "x"
-  #[some (.float 282.3529411764706), some (.float 17.647058823529413), some (.float 282.3529411764706)]
-#guard scaleMatches (Column.of #[true, false, true]) "y"
-  #[some (.float 188.23529411764704), some (.float 11.76470588235294), some (.float 188.23529411764704)]
-#guard scaleMatches (Column.of #[true, false, true]) "color"
-  #[some (.string "#B3F2FD"), some (.string "#8C0273"), some (.string "#B3F2FD")]
-#guard scaleMatches (Column.of #[true, false, true]) "size"
-  #[some (.float 10.0), some (.float 3.0), some (.float 10.0)]
-#guard scaleMatches (Column.of #[true, false, true]) "foo"
-  #[some (.float 1.0), some (.float 0.0), some (.float 1.0)]
 #guard scaleMatches (Column.of #["b", "a", "é", "Z", "a"]) "x"
   #[some (.float 183.33333333333334), some (.float 116.66666666666667), some (.float 250.0), some (.float 50.0), some (.float 116.66666666666667)]
 #guard scaleMatches (Column.of #["b", "a", "é", "Z", "a"]) "y"
