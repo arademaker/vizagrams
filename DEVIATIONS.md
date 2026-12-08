@@ -262,6 +262,8 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 - **Julia:** `∑(expr; op, i, orderby, descend, init, group_all)` or `∑(; i = :c) do row … end`.
 - **Lean:** `∑ (op := …) (i := "c") … expr`: the named arguments first, then `expr` as one
   argument (a name, a parenthesized term or a `fun`). Columns are strings, not symbols.
+  Nesting, `Σ₂ ∘ Σ₁`, needs `open GraphicExpression`: the notation is scoped so that `∘` on
+  functions keeps its own error messages in every other file.
 - **Where:** `Vizagrams/GraphicExpression.lean` (the `∑` macro).
 
 ### No `mark + Σ` and no `▷` on graphic expressions (limitation)
