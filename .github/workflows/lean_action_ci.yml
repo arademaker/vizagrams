@@ -20,6 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # The DataTable library must stay independent of Vizagrams.
+      - name: DataTable does not import Vizagrams
+        run: "! grep -rn '^import Vizagrams' DataTable DataTable.lean Test/Validation/DataTable.lean"
       - uses: leanprover/lean-action@v1
       # Golden tests: compare the rendering with the Vizagrams.jl references in
       # Test/Golden/ref (see Test/Golden/README.md). Julia is not needed.

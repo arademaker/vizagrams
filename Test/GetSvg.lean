@@ -8,29 +8,25 @@ open GraphicalMark
 open FreeMonad
 open LinearAlgebra
 
---   
-def data₁ : List Float :=  [1.0, 2.3, 0.7, 3.1, 0.3]
+def data₁ : DataTable := .ofColumns! #[("h", .of #[1.0, 2.3, 0.7, 3.1, 0.3])]
 
 def barPolygon (h : Float) (w : Float := 0.8) : Prim :=
   let pts : Array Vec2 :=
     #[![0, 0], ![w, 0], ![w, h], ![0, h]]
   new_polygon pts {fill_color := Color.mk (3*h/2) (2*h/3) (h/5) }
 
-def coalgbar (τ : List Float) : List ( List Float ) :=
-  τ.map (fun x => [x])
-
-def barExpr : List Float → 𝕋 Mark
-  | [h] => 𝕋.pure (barPolygon h)
-  | _   => 𝕋.pure (Nil.mk)
+-- one bar per row: the coalgebra splits the table into its rows
+def barExpr (row : DataTable) : 𝕋 Mark :=
+  𝕋.pure (barPolygon (row.getFloatD 0 "h"))
 
 def algBar (τ : List (𝕋 Mark)) : 𝕋 Mark :=
   match τ with
   | x :: xs => List.foldl (· →[0.5] ·) x xs
   | [] => 𝕋.pure Nil.mk
 
-def bars : GraphicExpression (List Float):= {
+def bars : GraphicExpression DataTable := {
   expr := barExpr
-  coalg := coalgbar
+  coalg := Dataset.rows
   alg := algBar
 }
 
@@ -39,7 +35,8 @@ def floatToRgb (x : Float) : Nat :=
   let v := min (max x 0.0) 1.0 * 255.0
   v.toUInt8.toNat
 
-def createSvgFromData (data : List Float) : String :=
+def createSvgFromData (t : DataTable) : String :=
+  let data := (List.range t.nrows).map (t.getFloatD · "h")
   let header := "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"400\" height=\"300\">"
   let footer := "</svg>"
   let maxHeight := data.foldl max 0.0
@@ -74,7 +71,7 @@ def createSvgFromData (data : List Float) : String :=
   header ++ "\n" ++ bars ++ footer
 
 
-def createRealSvg (data : List Float) (filename : String) : IO Unit := do
+def createRealSvg (data : DataTable) (filename : String) : IO Unit := do
   let svgContent := createSvgFromData data
   IO.FS.writeFile filename svgContent
   --IO.println s!"SVG salvo em: {filename}"

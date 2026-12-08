@@ -9,6 +9,6 @@ import Vizagrams.Mark
 import Vizagrams.Envelope
 import Vizagrams.VizBackend
 import Vizagrams.GraphicExpression
-import Vizagrams.DataFrame
+import Vizagrams.Data
 import Vizagrams.Ticks
 import Vizagrams.Scales

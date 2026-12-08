@@ -188,3 +188,40 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 - **Reported:** Vizagrams.jl#108.
 - **Where:** `Vizagrams/Scales.lean`. The generated references use the closed-form inverse
   (`Test/Reference/reference.jl`).
+
+## Data (thesis §4.7, §6.2)
+
+### Own typed table behind a `Dataset` class (deliberate)
+- **Julia:** data is anything implementing Tables.jl; Vizagrams.jl converts it to a
+  `StructArray` and splits and sorts it with Query.jl (`@groupby`, `@orderby`).
+- **Lean:** graphic expressions reach data only through the `Dataset` class (`rows`,
+  `groupBy`, `orderBy`, `column?`). Its first instance is `DataTable`, a separate library with
+  typed columns (`Int`, `Float`, `String`, `Bool`) and missing values as `none`. It imports
+  nothing from Vizagrams.
+- **Why:** the thesis keeps the dataset `D` abstract (Def. 4.7.1) and suggests going beyond
+  dataframes (§6.2). Lean has no Tables.jl, and a class keeps other data sources possible.
+- **Where:** `Vizagrams/Data.lean`, `DataTable/`. Tests: `Test/Validation/Data.lean`,
+  `Test/Validation/DataTable.lean`.
+
+### Rows are one-row tables (deliberate)
+- **Julia:** `table_coalg` without a grouping column gives the rows as `NamedTuple`s, but
+  with one gives the groups as `StructArray`s. So `expr` receives a different type depending
+  on the coalgebra.
+- **Lean:** `Dataset.rows` gives each row as a one-row dataset, so the coalgebra has the
+  type `D → [D]` of Def. 4.7.1 in every case. A cell is read with `getD`/`getFloatD` at row
+  `0`, as in the thesis's `rows[1, :color]`.
+- **Where:** `Vizagrams/Data.lean`, `DataTable.rows`.
+
+### No date columns (limitation)
+- **Julia:** `infer_datatype` treats `Date` columns as ordinal and `DateTime` as nominal.
+- **Lean:** columns are `Int`, `Float`, `String` or `Bool` only. Dates have to be stored as
+  numbers or strings.
+- **Where:** `DataTable/Column.lean`.
+
+### CSV reading is basic (limitation)
+- **Julia:** CSV.jl. The type inference follows the defaults described in its documentation:
+  `Int`, then `Bool` (with its `truestrings`/`falsestrings`, so a 0/1 column is `Int`), then
+  `Float`, then `String`. This has not yet been checked against CSV.jl itself.
+- **Lean:** `DataTable.ofCSV` supports quoted fields, but not quoted line breaks, other
+  delimiters, or dates. Strings keep their surrounding spaces, as in CSV.jl.
+- **Where:** `DataTable/CSV.lean`.
