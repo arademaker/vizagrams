@@ -1,0 +1,58 @@
+# Golden tests against Vizagrams.jl
+
+These tests check that Vizagrams in Lean draws the same pictures as
+[Vizagrams.jl](https://github.com/davibarreira/Vizagrams.jl), the reference implementation.
+
+- `reference.jl` holds the diagrams in Julia, taken from the Vizagrams.jl README and from the
+  tutorial "Basics of Diagram Drawing", plus checks of the default style (`default_*`).
+- `Cases.lean` holds the same diagrams in Lean, written as literally as possible.
+- `ref/` holds the reference output of `reference.jl`: one `<case>.svg` per case and
+  `bboxes.tsv` (Julia's `boundingbox` of each case). These files are committed, so the tests
+  do not need Julia.
+
+Current references: **Julia 1.13.4, Vizagrams.jl 0.2.16 (commit `1d9923a`)**.
+
+## Running
+
+```
+lake exe golden .lake/golden
+python3 scripts/golden.py .lake/golden
+```
+
+This needs `rsvg-convert` (librsvg) and ImageMagick (version 7, or 6 as on Ubuntu). For each case,
+`scripts/golden.py` does three things:
+
+- It checks that the Lean bounding box equals Julia's.
+- It draws both SVGs in Julia's viewBox at the same pixel size and compares the pixels. At
+  most 1% of the pixels may differ.
+- It checks that a copy shifted by 2% fails the comparison, so the threshold is known to
+  catch small misplacements.
+
+CI runs the same commands after `lake build`.
+
+## Adding a case
+
+1. Add the diagram to `cases` in `reference.jl` and, with the same name, to `cases` in
+   `Cases.lean`.
+2. Regenerate the references (see below) and commit the new files in `ref/`.
+
+## Updating the references after a new Vizagrams.jl release
+
+1. Install Julia (for example with [juliaup](https://github.com/JuliaLang/juliaup)) and make
+   an environment with the new Vizagrams.jl:
+
+   ```
+   julia --project=/tmp/vizagrams-env -e 'using Pkg; Pkg.add("Vizagrams")'
+   ```
+
+   Use `Pkg.develop(path="<clone of Vizagrams.jl>")` instead to test a specific commit.
+2. Regenerate the references:
+
+   ```
+   julia --project=/tmp/vizagrams-env Test/Golden/reference.jl
+   ```
+
+3. Update the versions in the header of `reference.jl` and in this file.
+4. Run the golden tests. Review every changed file in `ref/` with `git diff`. Each case that
+   now fails is either a change that the port should follow, or a new difference that should
+   be listed in `DEVIATIONS.md`.
