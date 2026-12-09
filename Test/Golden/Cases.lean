@@ -112,7 +112,8 @@ def cars : DataTable := .ofColumns! #[
   ("Miles_per_Gallon", .of #[18.0, 15.0, 24.0, 27.0, 27.0, 26.0, 24.0, 26.0, 16.0, 35.0, 31.0, 10.0]),
   ("Origin", .of #["USA", "USA", "Japan", "Japan", "Japan", "Europe", "Europe", "Europe", "USA",
     "Japan", "Japan", "USA"]),
-  ("Acceleration", .of #[12.0, 11.5, 15.0, 14.5, 14.5, 14.5, 13.5, 20.5, 12.5, 19.0, 16.5, 15.0])]
+  ("Acceleration", .of #[12.0, 11.5, 15.0, 14.5, 14.5, 14.5, 13.5, 20.5, 12.5, 19.0, 16.5, 15.0]),
+  ("Cylinders", .of #[(8 : Int), 8, 4, 4, 4, 4, 4, 4, 8, 4, 4, 6])]
 
 /-- A dataset of two series, for line plots. -/
 def series : DataTable := .ofColumns! #[
@@ -295,6 +296,13 @@ def cases : List (String × 𝕋 Mark) := [
   ("plot_line", plotD <| Marks.Plot.of series
     #[("x", { field := "t" }), ("y", { field := "v" }), ("color", { field := "s" })]
     (graphic := (Prim.mk (.polyline #[![0, 0], ![1, 1]]) {} : Mark))),
+  -- color legends of the other kinds of scales: a color bar, and ordinal colors
+  ("plot_color_quantitative", plotD <| Marks.Plot.of cars
+    #[("x", { field := "Horsepower" }), ("y", { field := "Miles_per_Gallon" }),
+      ("color", { field := "Acceleration" })]),
+  ("plot_color_ordinal", plotD <| Marks.Plot.of cars
+    #[("x", { field := "Horsepower" }), ("y", { field := "Miles_per_Gallon" }),
+      ("color", { field := "Cylinders" })]),
   ("plot_title", plotD <| Marks.Plot.of cars
     #[("x", { field := "Horsepower" }), ("y", { field := "Miles_per_Gallon" })]
     (config := { title := "Cars", figsize := (200, 150) }))

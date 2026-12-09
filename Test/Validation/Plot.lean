@@ -91,12 +91,12 @@ def p₀ : Plot := plot! (Plot.of data channels)
   !(leafNames p.spec.ζ).contains ``Marks.Legend
 -- a legend is turned off with its flag, or given a title
 #guard
-  let p := plot! (Plot.of data channels
-    (config := { legend := #[("color", { flag := false })] }))
+  let p := plot! (Plot.of data
+    #[("x", { field := "a" }), ("color", { field := "k", legend := some { flag := false } })])
   !(leafNames p.spec.ζ).contains ``Marks.Legend
 #guard
-  let p := plot! (Plot.of data channels
-    (config := { legend := #[("color", { title := some "Kind" })] }))
+  let p := plot! (Plot.of data
+    #[("x", { field := "a" }), ("color", { field := "k", legend := some { title := some "Kind" } })])
   ((leaves p.spec.ζ).filterMap (·.get? Legend)).map (·.title) == ["Kind"]
 -- the scales are inferred on the figure size
 #guard
@@ -115,7 +115,7 @@ def p₀ : Plot := plot! (Plot.of data channels)
   ((leaves (generatelegends p.spec)).filterMap (·.get? Legend)).map (·.title) == ["k", "s"]
 #guard
   let p := plot! (Plot.of legendData #[("color", { field := "k" }), ("size", { field := "s" }),
-    ("opacity", { field := "s" })] (config := { legend := #[("opacity", { title := some "o" })] }))
+    ("opacity", { field := "s", legend := some { title := some "o" } })])
   let ls := (leaves (generatelegends p.spec)).filterMap (·.get? Legend)
   let boxes := (leavesPlaced (generatelegends p.spec)).map bounding_box_𝕋
   ls.map (·.title) == ["k", "s", "o"] && boxes.size == 3 &&
@@ -147,15 +147,21 @@ def scaled (rows : Array (String × DataTable.Column)) : DataTable := .ofColumns
 #guard
   let d := scaled #[("x", .of #[some 1.0, none, some 3.0]), ("y", .of #[1.0, 2.0, 3.0])]
   (flat ((GraphicExpression.scatter (Prim.circle 1 : Mark)).eval d)).size == 2
--- a diagram wrapped in a mark is scattered whole; unwrapped, it is taken apart, and the
--- outer style of each part is overridden by the scatter's (`▷`)
+-- a diagram wrapped in a mark is scattered whole, under the scatter's style, so the white
+-- circle stays white and the square takes the color. Unwrapped, it is taken apart (`ofTree`):
+-- each part is scattered, and the outer style of the white circle overrides the scatter's
+-- (`▷`); the square, with no style of its own, takes the color.
 #guard
   let d : 𝕋 Mark := ({ fill_color := some (.rgb 1 1 1) } : Style) * (Prim.circle 1 : Mark) +
     (Prim.square 1 : Mark)
   let rows := scaled #[("x", .of #[1.0, 2.0]), ("color", .of #["#FF0000", "#00FF00"])]
   let whole := flat ((GraphicExpression.ofMark (Mark.mk d)) rows)
   let apart := flat ((GraphicExpression.ofTree d) rows)
-  whole.size == 4 && apart.size == 4 && whole[0]!.style.fill_color == some (.rgb 1 1 1)
+  let white := some (Color.rgb 1 1 1)
+  whole.size == 4 && apart.size == 4 &&
+    whole[0]!.style.fill_color == white && whole[1]!.style.fill_color == some (.rgb 1 0 0) &&
+    apart[0]!.style.fill_color == white && apart[1]!.style.fill_color == white &&
+    apart[2]!.style.fill_color == some (.rgb 1 0 0) && apart[3]!.style.fill_color == some (.rgb 0 1 0)
 
 /-! ## Line plots -/
 

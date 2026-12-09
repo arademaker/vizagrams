@@ -40,7 +40,8 @@ TEXT_BBOX_REL_TOL = 1e-3
 # Cases whose widest text is bold (a legend title): Julia measures bold text with the regular
 # font, Lean with the bold one (DEVIATIONS.md, "Text is measured with Adobe's font metrics").
 # The right edge of Lean's box may be larger than Julia's; the other edges must match.
-BOLD_RIGHT_EDGE_CASES = ("legend_colorbar", "legend_categorical_size", "plot_diagram_mark")
+BOLD_RIGHT_EDGE_CASES = ("legend_colorbar", "legend_categorical_size", "plot_diagram_mark",
+                         "plot_color_quantitative", "plot_color_ordinal")
 # Cases with their own pixel threshold. `legend_categorical` is mostly small text, drawn at
 # about 7.5 px per unit: its labels are placed by their ink boxes, which Lean measures with
 # Adobe's metrics and Julia with a font file, about 0.04 units apart. This moves the labels by

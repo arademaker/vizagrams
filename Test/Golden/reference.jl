@@ -44,7 +44,8 @@ cars = reverse(StructArray(Horsepower=[130, 165, 95, 97, 88, 90, 113, 46, 150, 6
     Miles_per_Gallon=[18.0, 15.0, 24.0, 27.0, 27.0, 26.0, 24.0, 26.0, 16.0, 35.0, 31.0, 10.0],
     Origin=["USA", "USA", "Japan", "Japan", "Japan", "Europe", "Europe", "Europe", "USA",
         "Japan", "Japan", "USA"],
-    Acceleration=[12.0, 11.5, 15.0, 14.5, 14.5, 14.5, 13.5, 20.5, 12.5, 19.0, 16.5, 15.0]))
+    Acceleration=[12.0, 11.5, 15.0, 14.5, 14.5, 14.5, 13.5, 20.5, 12.5, 19.0, 16.5, 15.0],
+    Cylinders=[8, 8, 4, 4, 4, 4, 4, 4, 8, 4, 4, 6]))
 series = StructArray(t=1:12, v=[1.0, 3.0, 2.0, 5.0, 4.0, 6.0, 2.0, 2.5, 3.5, 3.0, 4.5, 5.5],
     s=[fill("a", 6); fill("b", 6)])
 plt = Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
@@ -174,6 +175,10 @@ cases = [
     "plot_composition" => new_plt + T(470, 0)plt + viz_frame + T(400, 250) * viz_title,
     "plot_line" => Plot(data=series, x=(field=:t,), y=(field=:v,), color=(field=:s,),
         graphic=Line([[0, 0], [1, 1]])),
+    "plot_color_quantitative" => Plot(data=cars, x=(field=:Horsepower,),
+        y=(field=:Miles_per_Gallon,), color=(field=:Acceleration,)),
+    "plot_color_ordinal" => Plot(data=cars, x=(field=:Horsepower,),
+        y=(field=:Miles_per_Gallon,), color=(field=:Cylinders,)),
     "plot_title" => Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
         config=(title="Cars", figsize=(200, 150))),
 ]

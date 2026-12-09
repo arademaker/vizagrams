@@ -43,7 +43,7 @@ nodes of the tree (`XAxis`, `YAxis`, `Grid`, `Legend`, `Title`), found by type.
 | `Spec(; data, encodings, config, …)` | `Spec.of data channels config` |
 | `config = (title, figsize, xaxis = (…), yaxis = (…), xgrid = (…), …)` | `Config` |
 | `config = (xaxis = mark,)`, `(xgrid = mark,)`, `(legends = mark,)`, … | `{ xaxis := { mark := some m } }`, `{ legends := some m }`, … |
-| `color = (field = :a, legend = (title, fmark, flag, n, pad))` | `config := { legend := #[("color", { title, fmark, flag, n, pad })] }` |
+| `color = (field = :a, legend = (title, fmark, flag, n, pad))` | `("color", { field := "a", legend := some { title, fmark, flag, n, pad } })` |
 | `generatelegends(spec)` | `generatelegends spec` |
 | `scaledata(plt)`, `graphic(plt)` | `plt.scaledData`, `plt.graphicTree` |
 
@@ -88,20 +88,6 @@ structure GridConfig where
   mark : Option (𝕋 Mark) := none
 deriving Inhabited
 
-/-- The options of the legend of a channel (`legend = (…)` in a Julia encoding). The `color`
-and `size` channels have a legend unless `flag` is false; any other channel has one only if it
-has options. -/
-structure LegendConfig where
-  flag : Bool := true
-  /-- The title (the field by default). -/
-  title : Option String := none
-  /-- The mark of an entry (`Legend.color_circle` for colors, `Legend.size_circle` for sizes
-  and a unit circle otherwise by default). -/
-  fmark : Option (Value → 𝕋 Mark) := none
-  n : Nat := 5
-  pad : Float := 5
-deriving Inhabited
-
 /-- The configuration of a plot (Julia's `config`, a free nested named tuple there). -/
 structure Config where
   /-- The title, in Helvetica 13 above the plot. -/
@@ -123,8 +109,6 @@ structure Config where
   frame_style : Style := {}
   /-- A mark that replaces the background (the frame, drawn below everything else). -/
   background : Option (𝕋 Mark) := none
-  /-- The legend options of each channel. -/
-  legend : Array (String × LegendConfig) := #[]
   /-- A mark that replaces the legends, placed as they are. -/
   legends : Option (𝕋 Mark) := none
   /-- Where the generated legends go (by default at the right of the plot, 20 apart, with
@@ -133,10 +117,6 @@ structure Config where
   /-- A mark that replaces all the guides (`config.guide`). -/
   guide : Option (𝕋 Mark) := none
 deriving Inhabited
-
-/-- The legend options of `channel`, if any. -/
-def Config.legendOf? (c : Config) (channel : String) : Option LegendConfig :=
-  (c.legend.find? (·.1 == channel)).map (·.2)
 
 end Plots
 
@@ -205,7 +185,7 @@ false, and one for any other channel with legend options. They are stacked in co
 25 apart, left-aligned, and the columns are placed side by side, 25 apart. -/
 def generatelegends (spec : Spec) : 𝕋 Mark :=
   let legends : Array Legend := spec.encodings.filterMap fun (k, e) =>
-    let lc := spec.config.legendOf? k
+    let lc := e.legend
     let title := (lc.bind (·.title)).getD e.field
     let fmark (d : Value → 𝕋 Mark) := (lc.bind (·.fmark)).getD d
     if !(lc.map (·.flag)).getD true then none
