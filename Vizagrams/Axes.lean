@@ -66,11 +66,11 @@ def julia_string : Value → String
     if x.isFinite ∧ x == x.round ∧ x.abs < 1e15 then
       let sign := if x < 0 ∨ (x == 0 ∧ 1 / x < 0) then "-" else ""
       let ds := (toString x.abs.toUInt64).toList
-      if x.abs < 1e6 then s!"{sign}{String.mk ds}.0"
+      if x.abs < 1e6 then s!"{sign}{String.ofList ds}.0"
       else
         let rest := (ds.drop 1).reverse.dropWhile (· == '0') |>.reverse
-        let frac := if rest.isEmpty then "0" else String.mk rest
-        s!"{sign}{String.mk (ds.take 1)}.{frac}e{ds.length - 1}"
+        let frac := if rest.isEmpty then "0" else String.ofList rest
+        s!"{sign}{String.ofList (ds.take 1)}.{frac}e{ds.length - 1}"
     else (Showoff.showoff #[x])[0]!
 
 /-- The interval of positions of a scale (`codomain`), if it has one. -/
