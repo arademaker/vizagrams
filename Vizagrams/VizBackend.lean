@@ -208,10 +208,15 @@ def gradient_of : Geom → Option Illuminate.Gradient
 private def irotate (v : Illuminate.Vec2) (θ : Float) : Illuminate.Vec2 :=
   ⟨v.x * Float.cos θ - v.y * Float.sin θ, v.x * Float.sin θ + v.y * Float.cos θ⟩
 
+/-- How far above the baseline Illuminate's text position is, in ems: Illuminate draws
+text with `dominant-baseline: central`. -/
+def text_baseline_shift : Float := 0.27
+
 /-- The geometry of a primitive as an Illuminate diagram, with the given fill and stroke.
 With `gradient` (in diagram units), the shape is filled with it instead of `fill`. -/
 def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Stroke)
-    (textColor : Illuminate.Color) (gradient : Option Illuminate.Gradient := none) :
+    (textColor : Illuminate.Color) (gradient : Option Illuminate.Gradient := none)
+    (textAnchor : Sty.TextAnchor := .start) (bold : Bool := false) :
     Illuminate.Diagram Illuminate.SVG :=
   -- Illuminate reads gradient coordinates in the frame of the enclosing transform, so shapes
   -- drawn inside one (circle, ellipse, arc) get the gradient mapped by `toLocal`.
@@ -256,11 +261,18 @@ def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Str
   | .polygon pts => path (poly pts true)
   | .path d => .prim (.path (parse_path d) fill stroke)
   | .text p s size θ ff =>
-    -- Illuminate centers text vertically on its anchor; shift up ≈0.3em (in the text's own
-    -- frame) so that `p` is (approximately) the baseline start.
+    -- The font size is in points, as Vizagrams.jl writes it (`font-size: 10pt`): 4/3 of
+    -- `size` in diagram units. Illuminate centers text vertically on its position
+    -- (`dominant-baseline: central`), so the text is shifted up by `text_baseline_shift` ems
+    -- (in its own frame) to put `p` on the baseline.
+    let px := 4 / 3 * size
+    let anchor : Illuminate.TextAnchor := match textAnchor with
+      | .start => .start
+      | .middle => .middle
+      | .end => .end
     .transform (Illuminate.Matrix.translate p.x p.y * Illuminate.Matrix.rotate θ *
-        Illuminate.Matrix.translate 0 (0.3 * size))
-      (.prim (.text s { fontFamily := ff, fontSize := size, anchor := .start, color := textColor }))
+        Illuminate.Matrix.translate 0 (text_baseline_shift * px))
+      (.prim (.text s { fontFamily := ff, fontSize := px, bold, anchor, color := textColor }))
   | .arc rx ry c rot i f =>
     -- Built unrotated around the origin, then rotated and translated: Illuminate's
     -- `arcTo` rotation parameter is not used (its units are inconsistent upstream).
@@ -347,12 +359,13 @@ def prim_to_diagram (unitsPerPx : Float) (p₀ : Prim)
   let gradient := (p.style.fill_gradient.bind gradients.get?).map
     fun gr => if fillOpacity < 1 then fade_gradient fillOpacity gr else gr
   let d := geom_to_diagram p.geom fill stroke textColor gradient
+    (p.style.text_anchor.getD .start) (p.style.font_weight == some .bold)
   let d := match p.style.opacity with
     | some α => .cellophane α d
     | none => d
   match p.geom with
   | .path _ | .linear_gradient .. => d
-  | g => .withEnv (.nonempty fun v => Envelope.envelope g ![v.x, v.y] + halfStroke) d
+  | _ => .withEnv (.nonempty fun v => Envelope.envelope_prim p ![v.x, v.y] + halfStroke) d
 
 /-- The width in diagram units that corresponds to the nominal display width. -/
 private def display_width (ps : Array Prim) (fr : Option Frame) : Float :=

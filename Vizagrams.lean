@@ -7,6 +7,8 @@ import Vizagrams.Prim
 import Vizagrams.FreeMonad
 import Vizagrams.Mark
 import Vizagrams.Envelope
+import Vizagrams.Text
+import Vizagrams.Marks.TextMark
 import Vizagrams.VizBackend
 import Vizagrams.GraphicExpression
 import Vizagrams.Data

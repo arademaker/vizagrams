@@ -32,6 +32,11 @@ THRESHOLD = 0.01  # fraction of differing pixels
 SHIFT = 0.02  # negative control: shift by this fraction of the bounding box
 NOMINAL_PX = 400  # `VizBackend.nominal_width_px`
 BBOX_TOL = 1e-5
+# Cases with text: Lean measures text with Adobe's AFM metrics of Helvetica, Julia with the
+# glyphs of a Helvetica font file, which differ by up to about 0.01 em. Their bounding boxes
+# are compared with a tolerance relative to the size of the box.
+TEXT_CASES = ("text_", "textmark_")
+TEXT_BBOX_REL_TOL = 1e-3
 
 # ImageMagick 7 has one `magick` command; version 6 (Ubuntu) has `compare` and `convert`.
 IM7 = shutil.which("magick") is not None
@@ -93,7 +98,10 @@ def main():
     print(f"{'case':14} {'bbox':5} {'diff':>8} {'control':>8}")
     for name, rb in ref_bb.items():
         lb = lean_bb.get(name)
-        bbox_ok = lb is not None and all(abs(x - y) < BBOX_TOL for x, y in zip(rb, lb))
+        tol = BBOX_TOL
+        if name.startswith(TEXT_CASES):
+            tol = max(tol, TEXT_BBOX_REL_TOL * max(rb[2] - rb[0], rb[3] - rb[1]))
+        bbox_ok = lb is not None and all(abs(x - y) < tol for x, y in zip(rb, lb))
         ref_svg = (REF / f"{name}.svg").read_text()
         lean_svg = (out / f"{name}.svg").read_text()
         vb = viewbox(ref_svg)

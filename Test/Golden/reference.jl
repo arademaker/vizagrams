@@ -8,7 +8,7 @@
 #
 # Each case is a diagram of the Vizagrams.jl README, of the tutorial "Basics of Diagram
 # Drawing" (docs/src/tutorials/1_basics.md, block number in the name), or a check of the
-# default style (`default_*`), or a check of opacity. `Test/Golden/Cases.lean`
+# default style (`default_*`), or a check of opacity or text. `Test/Golden/Cases.lean`
 # has the same diagrams in Lean. For every case this writes `ref/<name>.svg` and a line
 # `<name> xmin ymin xmax ymax` (Julia's `boundingbox`) in `ref/bboxes.tsv`.
 
@@ -81,6 +81,22 @@ cases = [
     # the inner opacity overrides the outer one, they do not multiply
     "opacity_nested" => S(:opacity => 0.2) * (S(:fill => :blue, :opacity => 0.8)Circle() +
                                               T(2.5, 0)S(:fill => :blue)Circle()),
+    # text, measured with the font metrics, next to a square
+    "text_plain" => Prim(TextGeom(text="Horsepower 0.25", fontsize=20)) + T(0, -10)U(10)Square(),
+    "text_anchor_middle" => S(:textAnchor => :middle)Prim(TextGeom(text="Miles_per_Gallon", fontsize=20)) +
+                            T(0, -10)U(10)Square(),
+    "text_anchor_end" => S(:textAnchor => :end)Prim(TextGeom(text="Origin", fontsize=20)) +
+                         T(0, -10)U(10)Square(),
+    "text_rotated" => Prim(TextGeom(text="Acceleration", fontsize=20, θ=π / 2)) + U(10)Square(),
+    # the nine anchors of a text mark, each with a dot at its position
+    "textmark_anchors" => foldl(
+        (acc, (a, i, j)) -> acc + T(60i, -40j) * (TextMark(text="anchor $a", anchor=a, fontsize=10) +
+                                                 U(1.5)Circle()),
+        [(:nw, 0, 0), (:n, 1, 0), (:ne, 2, 0), (:w, 0, 1), (:c, 1, 1), (:e, 2, 1),
+         (:sw, 0, 2), (:s, 1, 2), (:se, 2, 2)]; init=NilD()),
+    "textmark_rotated" => TextMark(text="Miles_per_Gallon", fontsize=12, angle=π / 2, anchor=:s) +
+                          U(4)Circle(),
+    "textmark_title" => Title(text="My title", fontsize=13) + T(0, -20)U(10)Square(),
 ]
 
 dir = joinpath(@__DIR__, "ref")

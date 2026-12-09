@@ -46,6 +46,17 @@ def d1 : 𝕋 Mark := circle + translate ![2, 0] * square
 /-- `Rectangle(h=h, w=w)`. -/
 def rectangle (h w : Float) : 𝕋 Mark := (Prim.rect h w : Mark)
 
+/-- The nine anchors of a text mark on a 3 × 3 grid, each with a dot at its position. -/
+def textmarkAnchors : 𝕋 Mark :=
+  let anchors : List (Marks.Anchor × String × Float × Float) :=
+    [(.nw, "nw", 0, 0), (.n, "n", 1, 0), (.ne, "ne", 2, 0),
+     (.w, "w", 0, 1), (.c, "c", 1, 1), (.e, "e", 2, 1),
+     (.sw, "sw", 0, 2), (.s, "s", 1, 2), (.se, "se", 2, 2)]
+  anchors.foldl (fun acc (a, name, i, j) =>
+    acc + translate ![60 * i, -40 * j] *
+      ((({ text := s!"anchor {name}", anchor := a, fontsize := 10 } : Marks.TextMark) : Mark) +
+        scale 1.5 * circle)) NilD
+
 /-- Code 5.5 of the thesis, without its text mark:
 `d3 + T(-1,0)∗d1` with `d1 = S(:fill=>:red,:strokeWidth=>10,:stroke=>:black)Circle(r=1.5) +
 T(1.5,0)R(π/4)∗Square(l=2)` and `d3 = U(4)S(:opacity=>0.1)Rectangle(h=1,w=2)`. -/
@@ -131,7 +142,21 @@ def cases : List (String × 𝕋 Mark) := [
   ("opacity_nested",
     ({ opacity := some 0.2 } : Style) *
       (({ fill_color := some blue, opacity := some 0.8 } : Style) * circle +
-        translate ![2.5, 0] * (fill blue * circle)))
+        translate ![2.5, 0] * (fill blue * circle))),
+  -- text, measured with the font metrics, next to a square
+  ("text_plain", (Prim.text ![0, 0] "Horsepower 0.25" 20 : Mark) + translate ![0, -10] * scale 10 * square),
+  ("text_anchor_middle", (Prim.text ![0, 0] "Miles_per_Gallon" 20 { text_anchor := some .middle } : Mark) +
+    translate ![0, -10] * scale 10 * square),
+  ("text_anchor_end", (Prim.text ![0, 0] "Origin" 20 { text_anchor := some .end } : Mark) +
+    translate ![0, -10] * scale 10 * square),
+  ("text_rotated", (Prim.text ![0, 0] "Acceleration" 20 {} (π / 2) : Mark) + scale 10 * square),
+  -- the nine anchors of a text mark, each with a dot at its position
+  ("textmark_anchors", textmarkAnchors),
+  ("textmark_rotated",
+    (({ text := "Miles_per_Gallon", fontsize := 12, angle := π / 2, anchor := .s } :
+      Marks.TextMark) : Mark) + scale 4 * circle),
+  ("textmark_title", ((Marks.Title.of "My title" 13 : Marks.Title) : Mark) +
+    translate ![0, -20] * scale 10 * square)
 ]
 
 end Test.Golden

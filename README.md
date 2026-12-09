@@ -34,7 +34,7 @@ The Vizagrams library is organized into the following core modules:
   - `Geom`: Semantic representation (intuitive for users, e.g., circle defined by center and radius)
   - `CovGeom`: Covariant representation (points-based, ideal for applying transformations)
 
-- **[Style](Vizagrams/Style.lean)** - Styling primitives for geometric objects. Defines `Color` (RGB with alpha) and `Style` (stroke/fill colors, stroke width in pixels or diagram units, gradient fill, and the opacities `opacity`, `fill_opacity`, `stroke_opacity`), with composable styling via the `++` operator.
+- **[Style](Vizagrams/Style.lean)** - Styling primitives for geometric objects. Defines `Color` (RGB with alpha) and `Style` (stroke/fill colors, stroke width in pixels or diagram units, gradient fill, the opacities `opacity`, `fill_opacity`, `stroke_opacity`, and the text attributes `text_anchor`, `font_weight`), with composable styling via the `++` operator.
 
 - **[Prim](Vizagrams/Prim.lean)** - Graphical primitives that combine geometry with style, forming the basic building blocks of diagrams.
 
@@ -42,6 +42,8 @@ The Vizagrams library is organized into the following core modules:
 
 - **[Mark](Vizagrams/Mark.lean)** - Graphical marks: `MarkInterface` (`θ : A → 𝕋 (Array Prim)`), marks built from other marks with `MarkInterface.ofζ`, mark trees `𝕋 Mark` with `+` (composition) and `*` (transformation), and their evaluation `flat`.
 
+- **[Text](Vizagrams/Text.lean)** - Text measurement: the ink box of a text from Adobe's font metrics of Helvetica, Times and Courier ([FontMetrics](Vizagrams/FontMetrics.lean), generated from `assets/fonts/adobe-core14-afm/`).
+- **[TextMark](Vizagrams/Marks/TextMark.lean)** - The `TextMark` mark (a text placed by one of nine anchors, rotated around its position) and `Title`.
 - **[Envelope](Vizagrams/Envelope.lean)** - Envelope functions and bounding box operations for layout. Provides precise positioning, alignment, and spatial composition using directional operators (`→`, `←`, `↑`, `↓`).
 
 - **[VizBackend](Vizagrams/VizBackend.lean)** - Rendering through [Illuminate](https://github.com/leanprover/illuminate): `#diagram draw t` shows a diagram in the infoview, `to_svg`/`save_svg` produce SVG files.
