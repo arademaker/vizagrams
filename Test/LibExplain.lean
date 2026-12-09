@@ -537,9 +537,9 @@ structure Mark where
 
 To create a custom mark:
 1. Define a structure for your mark's parameters
-2. Implement `MarkInterface`, either with the rendering function `θ` (wrap a plain
-   `Array Prim` with `η`), or — to build it from other marks — with
-   `MarkInterface.ofζ (ζ : A → 𝕋 Mark)`
+2. Implement `MarkInterface` with the rendering function `θ` (wrap a plain
+   `Array Prim` with `η`), or — to build it from other marks — implement
+   `MarkZeta` with `ζ : A → 𝕋 Mark` (θ is derived from it)
 3. Optionally add `Coe` instance for automatic conversion to `Mark`
 -/
 
@@ -631,7 +631,7 @@ def ArrowLine (α : Arrow) : Prim := new_line α.p₁ α.p₂ α.style
 -- The arrow is built from other marks (a line and a tip): give ζ, get θ.
 deriving instance TypeName for Arrow
 
-instance : MarkInterface Arrow := .ofζ fun α =>
+instance : MarkZeta Arrow := .mk fun α =>
     let c₁ : Mark := ArrowLine α
     let c₂ : Mark := α.tip
     (c₁ : FreeMonad.𝕋 Mark) + envelope_position_marks c₁ (α.p₂ - α.p₁) c₂

@@ -40,7 +40,7 @@ The Vizagrams library is organized into the following core modules:
 
 - **[FreeMonad](Vizagrams/FreeMonad.lean)** - Free monad `𝕋` over the expression functor `F` (composition and graphical transformation `ℍ = G × S`), with `μ`, catamorphisms, and the evaluation `alg_θ : 𝕋 (Array Prim) → Array Prim`.
 
-- **[Mark](Vizagrams/Mark.lean)** - Graphical marks: `MarkInterface` (`θ : A → 𝕋 (Array Prim)`), marks built from other marks with `MarkInterface.ofζ`, mark trees `𝕋 Mark` with `+` (composition) and `*` (transformation), and their evaluation `flat`.
+- **[Mark](Vizagrams/Mark.lean)** - Graphical marks: `MarkInterface` (`θ : A → 𝕋 (Array Prim)`), marks built from other marks with `MarkZeta` (`ζ : A → 𝕋 Mark`), mark trees `𝕋 Mark` with `+` (composition) and `*` (transformation), and their evaluation `flat`.
 
 - **[Text](Vizagrams/Text.lean)** - Text measurement: the ink box of a text from Adobe's font metrics of Helvetica, Times and Courier ([FontMetrics](Vizagrams/FontMetrics.lean), generated from `assets/fonts/adobe-core14-afm/`).
 - **[TextMark](Vizagrams/Marks/TextMark.lean)** - The `TextMark` mark (a text placed by one of nine anchors, rotated around its position) and `Title`.
