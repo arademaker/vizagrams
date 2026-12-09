@@ -437,6 +437,7 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   (`binscale_left` in `Test/Reference/reference.jl`, `bindata_left` in
   `Test/Reference/hist.jl` and `Test/Golden/reference.jl`, for the golden case `plot_hist`).
   The other values are Julia's. `Test/Validation/Hist.lean` checks the rule on edges.
+- Reported upstream in Vizagrams.jl#110.
 - **Where:** `Vizagrams/Scales.lean` (`binIndex`), `Vizagrams/Marks/Hist.lean`.
 
 ### The inverse of a linear scale (deliberate, fixes a Julia bug)
