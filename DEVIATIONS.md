@@ -155,21 +155,20 @@ the first copy's gradient, so the second copy's points are ignored. Give each co
 ## Graphical marks (thesis §4.2–4.3)
 
 ### Universe levels of marks (deliberate, Lean-specific)
-`Mark` packs a type with its `MarkInterface` instance, so it lives one universe up. `𝕋 Mark`
-values of different universes are combined with `ulift` (`Vizagrams/Mark.lean`). Nothing in
-the thesis corresponds to this.
+`Mark` packs a type with its `MarkInterface` instance, so it lives one universe up: a mark
+whose structure holds a `Mark` (or a `𝕋 Mark`) is in `Type 1`, not `Type`. Nothing in the
+thesis corresponds to this.
 
-The functions that build diagrams around marks given by the user (`inferxaxis`,
-`inferyaxis`, `Legends.inferlegendmark`) work in any universe. When their result is not used
-where its universe is known (in `#eval` or `#guard`), give it: `(Axes.inferxaxis s : 𝕋
-Mark.{0})`.
-
-`Mark.ulift` wraps the type of a mark in `ULift`, even in universe 0. The default pieces of
-arrows, axes and legends (the triangle head, the tick rectangles, the axis line, the label
-and title text marks) are lifted this way, so their nodes have types such as `ULift
-TextMark`. The marks themselves (`ArrowOf H`, `XAxisOf K L T`, `LegendOf H`) and the pieces a
-user gives them are not wrapped. A search of the tree by type (plan 5d) must look through
-`ULift`. Test: `Test/Validation/Legend.lean`.
+- Trees of the same universe are composed with `+` as they are, and each leaf keeps the type
+  of its mark, so that marks can be found by type in the tree.
+- Trees of different universes are composed after lifting the smaller one with `ulift`
+  (`Vizagrams/Mark.lean`), which wraps the types of its marks in `ULift`.
+- Marks built from other marks take the types of those marks as parameters instead of
+  holding a `Mark` (`ArrowOf H`, `XAxisOf K L T`, `LegendOf H`). They are in `Type`, like
+  the primitives and the other marks, and so are the marks given to them. All the marks of
+  the library are in `Type`, so no tree of the library is lifted.
+- Until 2026-12, `+` lifted both sides even in the same universe, so every leaf of a
+  composed tree had a type `ULift T`. Test: `Test/Validation/Mark.lean`.
 
 ### Arrow: no assertions, the type of the head is a parameter (deliberate, Lean-specific)
 - **Julia:** `Arrow` asserts at least two points and a non-negative head size. Its head mark
@@ -181,8 +180,9 @@ user gives them are not wrapped. A search of the tree by type (plan 5d) must loo
   - The head style is a `Style`.
   - The type of the head mark is a parameter: `ArrowOf H` has a head of mark type `H`, and
     `Arrow` is `ArrowOf Prim`. A structure holding any `Mark` would live one universe up
-    (see above), and its arrows could not be added to the other marks of a plot. The head
-    stays a mark of its own type, so that it can be found by type in the diagram tree.
+    (see above), and adding its arrows to the other marks of a plot would lift them all.
+    The head stays a mark of its own type, so that it can be found by type in the diagram
+    tree. `H` is in `Type`: a mark that holds a `Mark` cannot be a head.
   - The head mark is an `Option`: `none` (the default) is Julia's default head, a triangle
     of radius `headsize`, which depends on another field.
 - **Where:** `Vizagrams/Marks/Arrow.lean`. Tests: `Test/Validation/Arrow.lean`.
@@ -228,8 +228,7 @@ user gives them are not wrapped. A search of the tree by type (plan 5d) must loo
   the scale instead. Asked upstream in Vizagrams.jl#109.
 - **Lean:** both. `inferxaxis` and `inferyaxis` are ported as they are. The marks
   `XAxisOf K L T` and `YAxisOf K L T` hold the same arguments and draw with them, so a plot
-  can have axis nodes, found by type, and its drawing is the one of Julia (the default
-  pieces inside them are `ULift`-wrapped; see "Universe levels of marks"). Julia's general
+  can have axis nodes, found by type, and its drawing is the one of Julia. Julia's general
   `Axis` and `Tick` marks, which `Plot` does not use, are not ported.
 - **Where:** `Vizagrams/Axes.lean`. Tests: `Test/Validation/Legend.lean`, golden cases
   `yaxis_linear` and `axes_plot` (drawn with the marks).
@@ -241,7 +240,7 @@ user gives them are not wrapped. A search of the tree by type (plan 5d) must loo
 - **Lean:** as for the head of `ArrowOf H` (see "Arrow" above), their types are parameters:
   `XAxisOf K L T` (tick, line, title) with `XAxis := XAxisOf Prim Arrow TextMark`, and
   `LegendOf H` with `fmark : Value → H` and `Legend := LegendOf Prim`. A structure holding
-  any `Mark` would live one universe up. `none` gives Julia's default tick, line and title.
+  any `Mark` would live one universe up; the marks given are in `Type`. `none` gives Julia's default tick, line and title.
   `fmark` has no default; `Legend.size_circle` and `Legend.color_circle` are Julia's marks
   for sizes and colors. Julia's `x -> U(x)Circle()` scales a unit circle; `size_circle` is
   a circle of radius `x`, which draws the same.

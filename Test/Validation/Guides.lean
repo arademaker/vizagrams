@@ -89,13 +89,13 @@ def sy : Encodings.Scale := .linear { domain := (10, 46), codomain := (0, 200) }
 
 -- the x axis: the line, the ticks and their labels below it, the title below them
 #guard
-  let b := bounding_box_𝕋 (Axes.inferxaxis sx (title := "Horsepower") : 𝕋 Mark.{0})
+  let b := bounding_box_𝕋 (Axes.inferxaxis sx (title := "Horsepower"))
   approx b.upper.y 0.5 1e-9 && b.lower.y < -25 && approx b.lower.x (-2.25) 0.1
 -- the y axis: everything is on the left of the line
 #guard
-  let b := bounding_box_𝕋 (Axes.inferyaxis sy (titleangle := π / 2) (nticks := 5) : 𝕋 Mark.{0})
+  let b := bounding_box_𝕋 (Axes.inferyaxis sy (titleangle := π / 2) (nticks := 5))
   b.upper.x < 0.1 && b.lower.x < -25 && approx b.upper.y 200.15 1e-9
 -- a scale without positions and no axis length: no line, no ticks, only the title
 #guard
-  let d : 𝕋 Mark.{0} := Axes.inferxaxis .identity (title := "t")
+  let d : 𝕋 Mark := Axes.inferxaxis .identity (title := "t")
   (flat d).size == 1

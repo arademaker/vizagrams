@@ -64,3 +64,31 @@ def tree₀ : 𝕋 Mark := markCircle
 #guard ((flat (({fill_color := Sty.Color.rgb 0 1 0} : Sty.Style) * markCircle))[0]!).style.fill_color.map (·.g)
   == some 1
 #guard gapprox ((flat ((translate ![0, 5] : ℍ) * markCircle))[0]!).geom (.circle 1 ![0, 5])
+
+/-! ## Leaves keep the types of their marks
+
+`+` on trees of the same universe composes them as they are, so each leaf keeps the type of
+its mark and can be found by type. Only trees of different universes are lifted, which wraps
+the types of the lifted marks in `ULift` (`DEVIATIONS.md`, "Universe levels of marks"). -/
+
+/-- The types of the marks at the leaves of a tree, from left to right. -/
+def leafTypes : 𝕋 Mark.{0} → List Type
+  | .pure m => [m.T]
+  | .comp s t => leafTypes s ++ leafTypes t
+  | .act _ t => leafTypes t
+
+/-- The type of the mark at the rightmost leaf of a tree of universe 1. -/
+def lastType₁ : 𝕋 Mark.{1} → Option (Type 1)
+  | .pure m => some m.T
+  | .comp _ t => lastType₁ t
+  | .act _ t => lastType₁ t
+
+def textmark : Marks.TextMark := { text := "a" }
+
+example : leafTypes ((Prim.circle 1 : Mark) + (Prim.square 1 : Mark)) = [Prim, Prim] := rfl
+example : leafTypes (tree₀ + (textmark : Mark) + translate ![1, 0] * tree₀) =
+    [Prim, Marks.TextMark, Prim] := rfl
+example : leafTypes ((Marks.Arrow.ofXY #[0, 1] #[0, 1] : Mark) + (textmark : Mark)) =
+    [Marks.Arrow, Marks.TextMark] := rfl
+-- a tree used as a mark is in universe 1: adding a circle to it lifts the circle
+example : lastType₁ ((Mark.mk twoCircles) + (Prim.circle 1 : Mark)) = some (ULift Prim) := rfl

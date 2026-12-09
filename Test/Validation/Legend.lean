@@ -68,20 +68,20 @@ def letters : Marks.LegendOf Marks.TextMark :=
 
 -- the `XAxis` mark draws what `inferxaxis` draws
 #guard
-  let m : 𝕋 Mark.{0} := (({ scale := sx, title := "Horsepower" } : Marks.XAxis) : Mark)
-  let d : 𝕋 Mark.{0} := Axes.inferxaxis sx (title := "Horsepower")
+  let m : 𝕋 Mark := (({ scale := sx, title := "Horsepower" } : Marks.XAxis) : Mark)
+  let d : 𝕋 Mark := Axes.inferxaxis sx (title := "Horsepower")
   let (a, b) := (bounding_box_𝕋 m, bounding_box_𝕋 d)
   (flat m).size == (flat d).size && vapprox a.lower b.lower && vapprox a.upper b.upper
 -- the `YAxis` mark: title `y` and a 4 × 1 tick mark by default
 #guard
-  let m : 𝕋 Mark.{0} := (({ scale := sx } : Marks.YAxis) : Mark)
-  let d : 𝕋 Mark.{0} := Axes.inferyaxis sx
+  let m : 𝕋 Mark := (({ scale := sx } : Marks.YAxis) : Mark)
+  let d : 𝕋 Mark := Axes.inferyaxis sx
   let (a, b) := (bounding_box_𝕋 m, bounding_box_𝕋 d)
   (flat m).size == (flat d).size && vapprox a.lower b.lower && vapprox a.upper b.upper
 #guard ({ scale := sx } : Marks.YAxis).title == "y"
 -- another tick mark: a circle at each of the 5 ticks (0, 2.5, 5, 7.5, 10)
 #guard
-  let m : 𝕋 Mark.{0} := (({ scale := sx, nticks := 5, tickmark := some (Prim.circle 2) } :
+  let m : 𝕋 Mark := (({ scale := sx, nticks := 5, tickmark := some (Prim.circle 2) } :
     Marks.XAxis) : Mark)
   ((flat m).filter fun p => match p.geom with | .circle .. => true | _ => false).size == 5
 -- a title of another type: a text mark replaced by an arrow
@@ -91,10 +91,3 @@ def arrowTitled : Marks.XAxisOf Prim Marks.Arrow Marks.Arrow :=
   | .text _ c .. => c != "x"
   | _ => true
 
-/-! ## Lifted pieces
-
-The default pieces of arrows, axes and legends are lifted with `Mark.ulift`, which wraps
-their type in `ULift` even in universe 0: a search by type must look through `ULift` (plan
-5d). -/
-
-example : ((Mark.mk (Prim.circle 1)).ulift : Mark.{0}).T = ULift Prim := rfl

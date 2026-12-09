@@ -41,7 +41,7 @@ def arrowPrims (a : Marks.Arrow) : Array Prim := flat ((a : Mark) : 𝕋 Mark)
   | .regular_polygon 3 _ r _ => approx r 2 1e-9
   | _ => false
 -- a head of another mark type, here a text mark: the arrow is still a mark that adds to the
--- others (same universe), and draws the text as its head
+-- others, and draws the text as its head
 def textHead : Marks.ArrowOf Marks.TextMark :=
   { pts := #[![0, 0], ![10, 0]], headsize := 2, headmark := some { text := "x" } }
 #guard
