@@ -127,6 +127,12 @@ def sales : DataTable := .ofColumns! #[
   ("s", .of #["p", "q", "p", "q", "r", "q", "p", "r"]),
   ("v", .of #[3.0, 5.0, 2.0, 4.0, 6.0, 7.0, 1.0, 8.0])]
 
+/-- Measures for a histogram. -/
+def measures : Array Float := #[12.65, 12.98, 10.8, 8.23, 7.75, 9.91, 12.85, 13.97, 12.36, 9.62, 8.38, 9.89, 12.89, 14.72, 13.83, 11.14, 9.24, 10.0, 12.82, 15.24, 15.13, 12.72, 10.34, 10.28, 12.73, 15.54, 16.24, 14.31, 11.63, 10.79, 12.66, 15.65, 17.12, 15.84, 13.09, 11.52, 12.69, 15.64, 17.77, 17.24]
+
+/-- A histogram as a tree of marks. -/
+def hist (h : Marks.Hist) : 𝕋 Mark := ((h : Mark) : 𝕋 Mark)
+
 /-- A bar as a tree of marks. -/
 def bar (b : Marks.Bar) : 𝕋 Mark := ((b : Mark) : 𝕋 Mark)
 
@@ -325,6 +331,11 @@ def cases : List (String × 𝕋 Mark) := [
   ("plot_bar", plotD <| Marks.Plot.of sales
     #[("x", { field := "k" }), ("y", { field := "v", domain := some (.interval 0 10) })]
     (graphic := ({ fill_color := some steelblue } : Style) * bar { w := 30 })),
+  -- histograms: the mark, and the plot of binned data (as `test_histogram.jl`)
+  ("hist_default", scale 20 * hist {} + translate ![150, 0] * (scale 10 * hist
+    { xs := #[1, 2, 3], ys := #[5, 2, 8], style := { fill_color := some (.rgb 1 0 0) } })),
+  ("plot_hist", plotD <| Marks.plot #[("x", .of (Marks.bindata measures)),
+    ("y", .of (Marks.countbin measures))] (graphic := hist {})),
   ("plot_bar_stacked", plotD <| Marks.Plot.of sales
     #[("x", { field := "k" }), ("y", { field := "v", domain := some (.interval 0 20) }),
       ("color", { field := "s" })]

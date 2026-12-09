@@ -48,6 +48,7 @@ cars = reverse(StructArray(Horsepower=[130, 165, 95, 97, 88, 90, 113, 46, 150, 6
     Cylinders=[8, 8, 4, 4, 4, 4, 4, 4, 8, 4, 4, 6]))
 series = StructArray(t=1:12, v=[1.0, 3.0, 2.0, 5.0, 4.0, 6.0, 2.0, 2.5, 3.5, 3.0, 4.5, 5.5],
     s=[fill("a", 6); fill("b", 6)])
+measures = [12.65, 12.98, 10.8, 8.23, 7.75, 9.91, 12.85, 13.97, 12.36, 9.62, 8.38, 9.89, 12.89, 14.72, 13.83, 11.14, 9.24, 10.0, 12.82, 15.24, 15.13, 12.72, 10.34, 10.28, 12.73, 15.54, 16.24, 14.31, 11.63, 10.79, 12.66, 15.65, 17.12, 15.84, 13.09, 11.52, 12.69, 15.64, 17.77, 17.24]
 sales = StructArray(k=["a", "a", "b", "b", "b", "c", "d", "d"],
     s=["p", "q", "p", "q", "r", "q", "p", "r"], v=[3.0, 5.0, 2.0, 4.0, 6.0, 7.0, 1.0, 8.0])
 plt = Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
@@ -189,6 +190,10 @@ cases = [
                         T(100, 0) * U(20) * Bar(h=2, w=1, angle=π / 6),
     "plot_bar" => Plot(data=sales, x=(field=:k,), y=(field=:v, scale_domain=(0, 10)),
         graphic=S(:fill => :steelblue) * Bar(w=30)),
+    # histograms: the mark, and the plot of binned data (as `test_histogram.jl`)
+    "hist_default" => U(20) * Hist() + T(150, 0) * U(10) * Hist(xs=[1, 2, 3], ys=[5, 2, 8],
+        style=S(:fill => :red)),
+    "plot_hist" => Plot(x=bindata(measures), y=countbin(measures), graphic=Hist()),
     "plot_bar_stacked" => Plot(data=sales, x=(field=:k,), y=(field=:v, scale_domain=(0, 20)),
         color=(field=:s,), graphic=S(:stroke => :black) * Bar(w=30)),
 ]
