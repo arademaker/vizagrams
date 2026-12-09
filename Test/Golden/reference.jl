@@ -227,6 +227,9 @@ cases = [
                          BoxPlot(data=[10.0, -2.0, 3.5, 3.5, 7.25, 0.0, 1.0, 20.0], box_width=3),
     "plot_boxplot" => Plot(data=scores, x=(field=:g,), y=(field=:v,), color=(field=:g,),
         graphic=BoxPlot()),
+    # faces, as in tutorial 2 (with a red smile in place of the dashed one)
+    "face_default" => U(20) * (Face() → Face(eyestyle=S(:fill => :red)) → Face(smile=1) →
+        Face(smilestyle=S(:stroke => :red), smile=-1) → Face(headstyle=S(:fill => :grey))),
 ]
 
 dir = joinpath(@__DIR__, "ref")

@@ -148,6 +148,9 @@ def trail (t : Marks.Trail) : 𝕋 Mark := ((t : Mark) : 𝕋 Mark)
 /-- A box plot as a tree of marks. -/
 def boxplot (b : Marks.BoxPlot) : 𝕋 Mark := ((b : Mark) : 𝕋 Mark)
 
+/-- A face as a tree of marks. -/
+def face (f : Marks.Face) : 𝕋 Mark := ((f : Mark) : 𝕋 Mark)
+
 /-- A bar as a tree of marks. -/
 def bar (b : Marks.Bar) : 𝕋 Mark := ((b : Mark) : 𝕋 Mark)
 
@@ -372,7 +375,11 @@ def cases : List (String × 𝕋 Mark) := [
       { data := #[10.0, -2.0, 3.5, 3.5, 7.25, 0.0, 1.0, 20.0], box_width := 3 }))),
   ("plot_boxplot", plotD <| Marks.Plot.of scores
     #[("x", { field := "g" }), ("y", { field := "v" }), ("color", { field := "g" })]
-    (graphic := boxplot {}))
+    (graphic := boxplot {})),
+  -- faces, as in tutorial 2 (with a red smile in place of the dashed one)
+  ("face_default", scale 20 * (face {} → face { eyestyle := { fill_color := some (.rgb 1 0 0) } } →
+    face { smile := 1 } → face { smilestyle := { stroke_color := some (.rgb 1 0 0) }, smile := -1 } →
+    face { headstyle := { fill_color := some (.rgb (128 / 255) (128 / 255) (128 / 255)) } }))
 ]
 
 end Test.Golden
