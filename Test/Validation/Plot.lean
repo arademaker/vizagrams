@@ -188,3 +188,13 @@ def scaled (rows : Array (String × DataTable.Column)) : DataTable := .ofColumns
   (flat (h ▷ d))[0]!.style.fill_color == some (.rgb 1 0 0) &&
     (flat (h * d))[0]!.style.fill_color == some (.rgb 0 0 1) &&
     gapprox (flat (h ▷ d))[0]!.geom (.circle 1 ![1, 0])
+
+/-! ## `plot` of columns given by their values (`plot(x = [...], y = [...])`) -/
+
+-- each channel gets a column of its name, which is its field
+#guard match plot #[("x", .of #[1.0, 2.0, 3.0]), ("y", .of #[3.0, 1.0, 2.0])] with
+  | .ok p => p.data.columnNames == #["x", "y"] &&
+      (p.encodings.map fun (c, e) => (c, e.field)) == #[("x", "x"), ("y", "y")]
+  | .error _ => false
+-- columns of different lengths
+#guard (plot #[("x", .of #[1.0, 2.0]), ("y", .of #[1.0])]).toOption.isNone

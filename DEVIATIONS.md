@@ -472,7 +472,9 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 ### What is not inferred yet (limitation)
 - A field must be a column name. Julia also accepts a function, a vector or a range as the
   field (`x = row -> …`, `x = [1, 2, 3]`), and adds it as a column; in Lean, add the column
-  to the table first (`DataTable.addColumn`).
+  to the table first (`DataTable.addColumn`). With no data, a plot of columns given by their
+  values (`plot(x = [...], y = [...])`) is `plot #[("x", .of xs), ("y", .of ys)]`
+  (`Vizagrams/Plot.lean`), which names each column after its channel, as Julia does.
 - Only cartesian coordinates: the polar rows of `infer_domain` and `infer_codomain` (`r`,
   `angle`) wait for #24.
 - No date columns (see "Data" and #54), so no `Date`/`DateTime` rows in `infer_datatype`.

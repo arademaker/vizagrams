@@ -39,6 +39,7 @@ nodes of the tree (`XAxis`, `YAxis`, `Grid`, `Legend`, `Title`), found by type.
 | Vizagrams.jl | Lean |
 |---|---|
 | `Plot(; data, encodings, config, graphic, x = (field = :a,), …)` | `Plot.of data #[("x", { field := "a" }), …] graphic config` |
+| `plot(x = [...], y = [...])` | `plot #[("x", .of xs), ("y", .of ys)] graphic config` |
 | `Plot(data, spec, graphic)` | `{ data, spec, graphic : Plot }` |
 | `Spec(; data, encodings, config, …)` | `Spec.of data channels config` |
 | `config = (title, figsize, xaxis = (…), yaxis = (…), xgrid = (…), …)` | `Config` |
@@ -46,6 +47,7 @@ nodes of the tree (`XAxis`, `YAxis`, `Grid`, `Legend`, `Title`), found by type.
 | `color = (field = :a, legend = (title, fmark, flag, n, pad))` | `("color", { field := "a", legend := some { title, fmark, flag, n, pad } })` |
 | `generatelegends(spec)` | `generatelegends spec` |
 | `scaledata(plt)`, `graphic(plt)` | `plt.scaledData`, `plt.graphicTree` |
+| `getmark(XAxis, plt)`, `replacemark(Frame, m, plt)`, … | `getmark XAxis plt`, `replacemark Frame m plt`, … (`Vizagrams/TreeManipulation.lean`) |
 
 Only cartesian coordinates for now; polar plots belong to #24. See `DEVIATIONS.md`, "Plot
 configuration".
@@ -309,5 +311,15 @@ def Plot.ζ (p : Plot) : 𝕋 Mark := ((p.spec : Mark) : 𝕋 Mark) + p.graphicT
 instance : MarkZeta Plot := ⟨Plot.ζ⟩
 
 instance : Coe Plot Mark := ⟨Mark.mk⟩
+
+/-- The plot of columns given by their values (`plot(x = [...], y = [...])`, or `Plot(x =
+[...], …)`, of Julia, with no data): each channel gets a column of the same name, which is its
+field. The other arguments are those of `Plot.of`. Fails if the columns have different
+lengths. -/
+def plot (columns : Array (String × DataTable.Column))
+    (graphic : GraphicExpression DataTable := GraphicExpression.scatter)
+    (config : Config := {}) : Except String Plot := do
+  let data ← DataTable.ofColumns columns
+  Plot.of data (columns.map fun (c, _) => (c, { field := c })) graphic config
 
 end Marks
