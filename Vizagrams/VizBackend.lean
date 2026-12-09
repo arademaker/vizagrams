@@ -112,6 +112,12 @@ def to_idash : Option Sty.StrokeDash → Illuminate.StrokeDash
   | some .dotted => .dotted
   | some .dashDot => .dashDot
 
+/-- The line join of Illuminate for a stroke's `stroke_linejoin` (`miter` when unset). -/
+def to_ijoin : Option Sty.LineJoin → Illuminate.LineJoin
+  | none | some .miter => .miter
+  | some .round => .round
+  | some .bevel => .bevel
+
 /-- The gradient with the alpha of its stops multiplied by `opacity` (`fill-opacity` on a
 gradient fill in SVG). -/
 def fade_gradient (opacity : Float) : Illuminate.Gradient → Illuminate.Gradient
@@ -357,7 +363,8 @@ def prim_to_diagram (unitsPerPx : Float) (p₀ : Prim)
     | some (.px n) => n * unitsPerPx
     | none => unitsPerPx
   let stroke : Illuminate.Stroke := match p.style.stroke_color with
-    | some c => { color := to_icolor c strokeOpacity, width := w, dash := to_idash p.style.stroke_dash }
+    | some c => { color := to_icolor c strokeOpacity, width := w, dash := to_idash p.style.stroke_dash,
+                  lineJoin := to_ijoin p.style.stroke_linejoin }
     | none => { width := 0 }
   let textColor :=
     (p.style.fill_color.map (to_icolor · fillOpacity)).getD

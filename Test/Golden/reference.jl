@@ -65,6 +65,8 @@ measures = [12.65, 12.98, 10.8, 8.23, 7.75, 9.91, 12.85, 13.97, 12.36, 9.62, 8.3
 scores = StructArray(g=repeat(["a", "b", "c"], inner=8),
     v=[3.0, 5.0, 4.0, 6.0, 5.5, 4.5, 9.0, 5.0, 7.0, 8.0, 6.5, 7.5, 9.5, 8.5, 7.0, 2.0,
        4.0, 4.5, 3.0, 5.0, 4.0, 3.5, 4.5, 6.0])
+slices = StructArray(x=[1, 2, 3, 5, 1, 2], y=[10, 10, 20, 10, 20, 30],
+    k=["key1", "key2", "key3", "key4", "key5", "key6"])
 sales = StructArray(k=["a", "a", "b", "b", "b", "c", "d", "d"],
     s=["p", "q", "p", "q", "r", "q", "p", "r"], v=[3.0, 5.0, 2.0, 4.0, 6.0, 7.0, 1.0, 8.0])
 plt = Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
@@ -230,6 +232,15 @@ cases = [
     # faces, as in tutorial 2 (with a red smile in place of the dashed one)
     "face_default" => U(20) * (Face() → Face(eyestyle=S(:fill => :red)) → Face(smile=1) →
         Face(smilestyle=S(:stroke => :red), smile=-1) → Face(headstyle=S(:fill => :grey))),
+    # pizzas: the mark (a pie and a donut), and the pie chart of tutorial 6
+    "pizza_default" => U(40) * Pizza() + T(100, 0) * U(40) * Pizza(angles=[1, 2, 0, 3],
+        colors=[:red, :green, :blue, :orange], rmajor=[1, 0.8, 1, 0.9], rminor=0.4,
+        angleinit=π / 4, style=S(:strokeWidth => 1)),
+    "plot_pizza" => Plot(figsize=(300, 250), data=slices,
+        encodings=(color=(field=:k, datatype=:n),
+            angle=(field=:x, datatype=:q, scale_domain=(0, sum(slices.x)), scale_range=(0, 2π)),
+            r=(field=:y, scale_range=(80, 120))),
+        graphic=Pizza()),
 ]
 
 dir = joinpath(@__DIR__, "ref")

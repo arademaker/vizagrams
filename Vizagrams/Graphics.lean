@@ -8,6 +8,7 @@ import Vizagrams.Envelope
 import Vizagrams.Marks.Hist
 import Vizagrams.Marks.Area
 import Vizagrams.Marks.BoxPlot
+import Vizagrams.Marks.Pizza
 
 /-!
 # Graphics of a scaled dataset
@@ -26,12 +27,13 @@ expressions here read those columns by name:
   `x` stacked by color;
 - `hist` draws the histogram of the columns `x` and `y`;
 - `areas` draws an area through the points `(x, y)` of each color;
-- `boxplots` draws a box plot of `y` for each value of `x`.
+- `boxplots` draws a box plot of `y` for each value of `x`;
+- `pizzas` draws a pie chart of `angle`.
 
 A mark given as the graphic of a plot is turned into a graphic expression by `ofTree`, as
 Julia's `GraphicExpression(mark)` does: a line becomes a line plot, a `Bar` a bar chart, a
-`Hist` a histogram, an `Area` an area chart, a `BoxPlot` box plots, any other mark a
-scatter plot, and a tree is taken apart (`a + b` gives the sum of the graphics of `a` and `b`; `h * t`
+`Hist` a histogram, an `Area` an area chart, a `BoxPlot` box plots, a `Pizza` a pie chart,
+any other mark a scatter plot, and a tree is taken apart (`a + b` gives the sum of the graphics of `a` and `b`; `h * t`
 gives `h ▷` the graphic of `t`). A diagram used whole as the mark of a scatter is wrapped in
 `Mark.mk` first (Code 5.11, `graphic = Mark(d)`).
 
@@ -43,6 +45,7 @@ gives `h ▷` the graphic of `t`). A diagram used whole as the mark of a scatter
 | `GraphicExpression(hist::Hist)` | `hist` |
 | `GraphicExpression(area::Area)` | `areas area` |
 | `GraphicExpression(box::BoxPlot)` | `boxplots` |
+| `GraphicExpression(p::Pizza)` | `pizzas p` |
 | `GraphicExpression(mark)` | `GraphicExpression.ofTree t`, `ofMark m` |
 | `h ▷ d`, `h ▷ Σ` | `h ▷ d`, `h ▷ Σ` |
 | `mark + Σ`, `Σ + mark` | `mark + Σ`, `Σ + mark` |
@@ -220,14 +223,33 @@ def boxplots : GraphicExpression DataTable :=
       | some c => ({ fill_color := some c } : Style) * box
       | none => box
 
+/-- The pie chart of the column `angle` (`GraphicExpression(::Pizza)` of Julia): a single
+`Pizza` of all the rows, a slice per row, with the angles of `angle`, the outer radii of `r`,
+the inner radii of `rminor` and the colors of `color`. A column the data does not have gives
+the radii of `p`, and steelblue slices; `p.angleinit` is kept. Rows where `angle` is
+missing are left out. -/
+def pizzas (p : Marks.Pizza := {}) : GraphicExpression DataTable := ofFn fun d =>
+  let rows := (List.range d.nrows).toArray.filter fun i =>
+    ((d.get? i "angle").bind Encodings.number?).isSome
+  let col (c : String) (default : Array Float) : Array Float :=
+    if d.hasColumn c then rows.map fun i => ((d.get? i c).bind Encodings.number?).getD 0
+    else default
+  let colors := if d.hasColumn "color" then
+      rows.map fun i => ((d.get? i "color").bind Value.toString? |>.bind Color.of_hex?).getD
+        Marks.steelblue
+    else rows.map fun _ => Marks.steelblue
+  (({ angles := col "angle" #[], colors, rmajor := col "r" p.rmajor,
+      rminor := col "rminor" p.rminor, angleinit := p.angleinit } : Marks.Pizza) : Mark)
+
 /-- The graphic of a mark (`GraphicExpression(mark)` of Julia): a line (a polyline primitive)
 gives a line plot, a line per color if the data has colors, per `detail` if it has that
 column, or one line; a `Bar` gives a bar chart (`bars`); a `Hist` a histogram (`hist`); an
-`Area` an area chart (`areas`); a `BoxPlot` box plots (`boxplots`); any other mark gives the
-scatter plot of the mark. -/
+`Area` an area chart (`areas`); a `BoxPlot` box plots (`boxplots`); a `Pizza` a pie chart
+(`pizzas`); any other mark gives the scatter plot of the mark. -/
 def ofMark (m : Mark) : GraphicExpression DataTable :=
   if let some a := m.get? Marks.Area then areas a else
   if (m.get? Marks.BoxPlot).isSome then boxplots else
+  if let some p := m.get? Marks.Pizza then pizzas p else
   match m.get? Prim, m.get? Marks.Bar, m.get? Marks.Hist with
   | some { geom := .polyline _, .. }, _, _ => ofFn fun d =>
     if d.hasColumn "color" then (lineplot).eval d

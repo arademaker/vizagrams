@@ -133,6 +133,12 @@ def scores : DataTable := .ofColumns! #[
   ("v", .of #[3.0, 5.0, 4.0, 6.0, 5.5, 4.5, 9.0, 5.0, 7.0, 8.0, 6.5, 7.5, 9.5, 8.5, 7.0, 2.0,
     4.0, 4.5, 3.0, 5.0, 4.0, 3.5, 4.5, 6.0])]
 
+/-- The data of the pie chart of tutorial 6. -/
+def slices : DataTable := .ofColumns! #[
+  ("x", .of #[(1 : Int), 2, 3, 5, 1, 2]),
+  ("y", .of #[(10 : Int), 10, 20, 10, 20, 30]),
+  ("k", .of #["key1", "key2", "key3", "key4", "key5", "key6"])]
+
 /-- Measures for a histogram. -/
 def measures : Array Float := #[12.65, 12.98, 10.8, 8.23, 7.75, 9.91, 12.85, 13.97, 12.36, 9.62, 8.38, 9.89, 12.89, 14.72, 13.83, 11.14, 9.24, 10.0, 12.82, 15.24, 15.13, 12.72, 10.34, 10.28, 12.73, 15.54, 16.24, 14.31, 11.63, 10.79, 12.66, 15.65, 17.12, 15.84, 13.09, 11.52, 12.69, 15.64, 17.77, 17.24]
 
@@ -150,6 +156,9 @@ def boxplot (b : Marks.BoxPlot) : 𝕋 Mark := ((b : Mark) : 𝕋 Mark)
 
 /-- A face as a tree of marks. -/
 def face (f : Marks.Face) : 𝕋 Mark := ((f : Mark) : 𝕋 Mark)
+
+/-- A pizza as a tree of marks. -/
+def pizza (p : Marks.Pizza) : 𝕋 Mark := ((p : Mark) : 𝕋 Mark)
 
 /-- A bar as a tree of marks. -/
 def bar (b : Marks.Bar) : 𝕋 Mark := ((b : Mark) : 𝕋 Mark)
@@ -379,7 +388,20 @@ def cases : List (String × 𝕋 Mark) := [
   -- faces, as in tutorial 2 (with a red smile in place of the dashed one)
   ("face_default", scale 20 * (face {} → face { eyestyle := { fill_color := some (.rgb 1 0 0) } } →
     face { smile := 1 } → face { smilestyle := { stroke_color := some (.rgb 1 0 0) }, smile := -1 } →
-    face { headstyle := { fill_color := some (.rgb (128 / 255) (128 / 255) (128 / 255)) } }))
+    face { headstyle := { fill_color := some (.rgb (128 / 255) (128 / 255) (128 / 255)) } })),
+  -- pizzas: the mark (a pie and a donut), and the pie chart of tutorial 6
+  ("pizza_default", scale 40 * pizza {} + translate ![100, 0] * (scale 40 * pizza
+    { angles := #[1, 2, 0, 3], colors := #[.rgb 1 0 0, .rgb 0 (128 / 255) 0, .rgb 0 0 1,
+        .rgb 1 (165 / 255) 0], rmajor := #[1, 0.8, 1, 0.9], rminor := #[0.4],
+      angleinit := π / 4, style := { stroke_width := some (.px 1) } })),
+  ("plot_pizza", plotD <| Marks.Plot.of slices
+    #[("color", { field := "k", datatype := some .nominal }),
+      ("angle", { field := "x"
+                  datatype := some .quantitative
+                  domain := some (.interval 0 14)
+                  codomain := some (.interval 0 (2 * π)) }),
+      ("r", { field := "y", codomain := some (.interval 80 120) })]
+    (graphic := pizza {}) (config := { figsize := (300, 250) }))
 ]
 
 end Test.Golden

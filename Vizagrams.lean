@@ -19,6 +19,7 @@ import Vizagrams.Marks.Area
 import Vizagrams.Marks.Trail
 import Vizagrams.Marks.BoxPlot
 import Vizagrams.Marks.Face
+import Vizagrams.Marks.Pizza
 import Vizagrams.Align
 import Vizagrams.Showoff
 import Vizagrams.VizBackend
