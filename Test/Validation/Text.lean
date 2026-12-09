@@ -39,6 +39,14 @@ def hp (s : Style := {}) (θ : Float := 0) : Prim := Prim.text ![0, 0] "Horsepow
 #guard approx' (envelope_prim (hp {} (π / 2)) ![0, -1]) (-(4 / 3 * 10 * 0.077))
 -- the four corners are rotated (Julia rotates two): 30° gives xmin ≈ −3.90
 #guard approx' ((bounding_box_prims #[hp {} (π / 6)]).lower 0) (-3.8975) 1e-3
+-- the direction is normalized, as for the other primitives
+#guard approx' (envelope_prim (hp) ![-3, 0]) (envelope_prim (hp) ![-1, 0])
+#guard approx' (envelope_prim (hp) ![2, -1]) (envelope_prim (hp) (normalize ![2, -1]))
+-- all four corners count, also without rotation (Julia only looks at the lower left and the
+-- upper right one): towards (1, -1) the farthest point is the lower right corner
+#guard
+  let b := bounding_box_prims #[hp]
+  approx' (envelope_prim (hp) ![1, -1]) ((b.upper 0 - b.lower 1) / Float.sqrt 2)
 -- the empty text has no extent
 #guard !(Geom.text ![0, 0] "" 10 0 "Helvetica").has_extent
 #guard envelope_array? #[Prim.text ![0, 0] "" 10] ![1, 0] == none

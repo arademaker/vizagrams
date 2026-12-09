@@ -40,6 +40,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (Prim.circle 1 ![2, 3] : Mark) (Prim.circle 1 ![2, 3] : Mark)) 0.0 0.0 1e-9
 #guard transl_close (amiddle (Prim.circle 1 ![2, 3] : Mark) (Prim.circle 1 ![2, 3] : Mark)) 0.0 0.0 1e-9
 #guard transl_close (align_transform (Prim.circle 1 ![2, 3] : Mark) (Prim.circle 1 ![2, 3] : Mark) (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform (Prim.circle 1 ![2, 3] : Mark) (Prim.circle 1 ![2, 3] : Mark) ![2, -1]) 0.0 (-0.0) 1e-9
 -- Circle(r=1, c=[2, 3])  /  Rectangle(h=2, w=4, c=[1, -1])
 #guard transl_close (aleft (Prim.circle 1 ![2, 3] : Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 2.0 (-0.0) 1e-9
 #guard transl_close (aright (Prim.circle 1 ![2, 3] : Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 0.0 0.0 1e-9
@@ -48,6 +49,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (Prim.circle 1 ![2, 3] : Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 1.0 0.0 1e-9
 #guard transl_close (amiddle (Prim.circle 1 ![2, 3] : Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 0.0 4.0 1e-9
 #guard transl_close (align_transform (Prim.circle 1 ![2, 3] : Mark) (Prim.rect 2 4 ![1, -1] : Mark) (normalize ![1, 1])) 1.7071067811865472 1.7071067811865472 1e-9
+#guard transl_close (align_transform (Prim.circle 1 ![2, 3] : Mark) (Prim.rect 2 4 ![1, -1] : Mark) ![2, -1]) (-4.260990336999411) 2.1304951684997055 1e-9
 -- Circle(r=1, c=[2, 3])  /  R(π / 6) * Rectangle(h=1, w=3)
 #guard transl_close (aleft (Prim.circle 1 ![2, 3] : Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 2.5490381056766576 (-0.0) 1e-9
 #guard transl_close (aright (Prim.circle 1 ![2, 3] : Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 1.450961894323342 0.0 1e-9
@@ -56,6 +58,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (Prim.circle 1 ![2, 3] : Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 1.9999999999999998 0.0 1e-9
 #guard transl_close (amiddle (Prim.circle 1 ![2, 3] : Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 0.0 3.0 1e-9
 #guard transl_close (align_transform (Prim.circle 1 ![2, 3] : Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (normalize ![1, 1])) 2.091081377402108 2.091081377402108 1e-9
+#guard transl_close (align_transform (Prim.circle 1 ![2, 3] : Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ![2, -1]) 0.40694564640470254 (-0.20347282320235127) 1e-9
 -- Circle(r=1, c=[2, 3])  /  Arrow(pts=[[0, 0], [3, 4]], headsize=0.5)
 #guard transl_close (aleft (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 1.0 (-0.0) 1e-9
 #guard transl_close (aright (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-0.44999999999999973) (-0.0) 1e-9
@@ -64,6 +67,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.27500000000000013 0.0 1e-9
 #guard transl_close (amiddle (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.6999999999999997 1e-9
 #guard transl_close (align_transform (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) (-0.8178932188134526) (-0.8178932188134526) 1e-9
+#guard transl_close (align_transform (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) 0.25351647283445145 (-0.12675823641722572) 1e-9
 -- Circle(r=1, c=[2, 3])  /  Arrow(pts=[[0, 0], [2, 1], [-1, -2]], headsize=1)
 #guard transl_close (aleft (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 3.060660171779821 (-0.0) 1e-9
 #guard transl_close (aright (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 1.0 0.0 1e-9
@@ -72,6 +76,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 2.0303300858899105 0.0 1e-9
 #guard transl_close (amiddle (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 4.030330085889911 1e-9
 #guard transl_close (align_transform (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 1.7071067811865472 1.7071067811865472 1e-9
+#guard transl_close (align_transform (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) 0.21114561800016807 (-0.10557280900008403) 1e-9
 -- Circle(r=1, c=[2, 3])  /  Arrow(pts=[[-2, 0], [5, 0]], headsize=0)
 #guard transl_close (aleft (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 3.0 (-0.0) 1e-9
 #guard transl_close (aright (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-2.0) (-0.0) 1e-9
@@ -80,6 +85,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.5 0.0 1e-9
 #guard transl_close (amiddle (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 3.0 1e-9
 #guard transl_close (align_transform (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 0.7071067811865475 0.7071067811865475 1e-9
+#guard transl_close (align_transform (Prim.circle 1 ![2, 3] : Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) (-6.0498447189992435) 3.0249223594996217 1e-9
 -- Circle(r=1, c=[2, 3])  /  Arrow([0, 1, 2], [0, 2, 1])
 #guard transl_close (aleft (Prim.circle 1 ![2, 3] : Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 1.0 (-0.0) 1e-9
 #guard transl_close (aright (Prim.circle 1 ![2, 3] : Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) (-0.060660171779821415) (-0.0) 1e-9
@@ -88,6 +94,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (Prim.circle 1 ![2, 3] : Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 0.4696699141100893 0.0 1e-9
 #guard transl_close (amiddle (Prim.circle 1 ![2, 3] : Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 0.0 2.0303300858899105 1e-9
 #guard transl_close (align_transform (Prim.circle 1 ![2, 3] : Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 1.0947343454907523 1.0947343454907523 1e-9
+#guard transl_close (align_transform (Prim.circle 1 ![2, 3] : Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ![2, -1]) (-2.6349042761513735) 1.3174521380756867 1e-9
 -- Circle(r=1, c=[2, 3])  /  TextMark(text="Horsepower", pos=[10, 5], fontsize=12, anchor=:e)
 #guard transl_close (aleft (Prim.circle 1 ![2, 3] : Mark) ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark)) (-10.2578125) 0.0 0.3
 #guard transl_close (aright (Prim.circle 1 ![2, 3] : Mark) ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark)) (-93.0703125) (-0.0) 0.3
@@ -104,6 +111,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (Prim.circle 1 ![2, 3] : Mark) NilD) 0.0 0.0 1e-9
 #guard transl_close (amiddle (Prim.circle 1 ![2, 3] : Mark) NilD) 0.0 0.0 1e-9
 #guard transl_close (align_transform (Prim.circle 1 ![2, 3] : Mark) NilD (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform (Prim.circle 1 ![2, 3] : Mark) NilD ![2, -1]) 0.0 0.0 1e-9
 -- Rectangle(h=2, w=4, c=[1, -1])  /  Circle(r=1, c=[2, 3])
 #guard transl_close (aleft (Prim.rect 2 4 ![1, -1] : Mark) (Prim.circle 1 ![2, 3] : Mark)) (-2.0) 0.0 1e-9
 #guard transl_close (aright (Prim.rect 2 4 ![1, -1] : Mark) (Prim.circle 1 ![2, 3] : Mark)) 0.0 0.0 1e-9
@@ -112,6 +120,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (Prim.rect 2 4 ![1, -1] : Mark) (Prim.circle 1 ![2, 3] : Mark)) (-1.0) 0.0 1e-9
 #guard transl_close (amiddle (Prim.rect 2 4 ![1, -1] : Mark) (Prim.circle 1 ![2, 3] : Mark)) 0.0 (-4.0) 1e-9
 #guard transl_close (align_transform (Prim.rect 2 4 ![1, -1] : Mark) (Prim.circle 1 ![2, 3] : Mark) (normalize ![1, 1])) (-1.7071067811865472) (-1.7071067811865472) 1e-9
+#guard transl_close (align_transform (Prim.rect 2 4 ![1, -1] : Mark) (Prim.circle 1 ![2, 3] : Mark) ![2, -1]) 4.260990336999411 (-2.1304951684997055) 1e-9
 -- Rectangle(h=2, w=4, c=[1, -1])  /  Rectangle(h=2, w=4, c=[1, -1])
 #guard transl_close (aleft (Prim.rect 2 4 ![1, -1] : Mark) (Prim.rect 2 4 ![1, -1] : Mark)) (-0.0) 0.0 1e-9
 #guard transl_close (aright (Prim.rect 2 4 ![1, -1] : Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 0.0 0.0 1e-9
@@ -120,6 +129,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (Prim.rect 2 4 ![1, -1] : Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 0.0 0.0 1e-9
 #guard transl_close (amiddle (Prim.rect 2 4 ![1, -1] : Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 0.0 0.0 1e-9
 #guard transl_close (align_transform (Prim.rect 2 4 ![1, -1] : Mark) (Prim.rect 2 4 ![1, -1] : Mark) (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform (Prim.rect 2 4 ![1, -1] : Mark) (Prim.rect 2 4 ![1, -1] : Mark) ![2, -1]) 0.0 (-0.0) 1e-9
 -- Rectangle(h=2, w=4, c=[1, -1])  /  R(π / 6) * Rectangle(h=1, w=3)
 #guard transl_close (aleft (Prim.rect 2 4 ![1, -1] : Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 0.5490381056766576 (-0.0) 1e-9
 #guard transl_close (aright (Prim.rect 2 4 ![1, -1] : Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 1.450961894323342 0.0 1e-9
@@ -128,6 +138,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (Prim.rect 2 4 ![1, -1] : Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 0.9999999999999998 0.0 1e-9
 #guard transl_close (amiddle (Prim.rect 2 4 ![1, -1] : Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 0.0 (-1.0) 1e-9
 #guard transl_close (align_transform (Prim.rect 2 4 ![1, -1] : Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (normalize ![1, 1])) 0.3839745962155613 0.3839745962155613 1e-9
+#guard transl_close (align_transform (Prim.rect 2 4 ![1, -1] : Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ![2, -1]) 4.667935983404114 (-2.333967991702057) 1e-9
 -- Rectangle(h=2, w=4, c=[1, -1])  /  Arrow(pts=[[0, 0], [3, 4]], headsize=0.5)
 #guard transl_close (aleft (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-1.0) 0.0 1e-9
 #guard transl_close (aright (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-0.44999999999999973) (-0.0) 1e-9
@@ -136,6 +147,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-0.7249999999999999) 0.0 1e-9
 #guard transl_close (amiddle (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 (-3.3000000000000003) 1e-9
 #guard transl_close (align_transform (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) (-2.525) (-2.525) 1e-9
+#guard transl_close (align_transform (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) 4.514506809833863 (-2.2572534049169315) 1e-9
 -- Rectangle(h=2, w=4, c=[1, -1])  /  Arrow(pts=[[0, 0], [2, 1], [-1, -2]], headsize=1)
 #guard transl_close (aleft (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 1.060660171779821 (-0.0) 1e-9
 #guard transl_close (aright (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 1.0 0.0 1e-9
@@ -144,6 +156,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 1.0303300858899105 0.0 1e-9
 #guard transl_close (amiddle (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.03033008588991093 1e-9
 #guard transl_close (align_transform (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) 4.47213595499958 (-2.23606797749979) 1e-9
 -- Rectangle(h=2, w=4, c=[1, -1])  /  Arrow(pts=[[-2, 0], [5, 0]], headsize=0)
 #guard transl_close (aleft (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 1.0 (-0.0) 1e-9
 #guard transl_close (aright (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-2.0) (-0.0) 1e-9
@@ -152,6 +165,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-0.5) 0.0 1e-9
 #guard transl_close (amiddle (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 (-1.0) 1e-9
 #guard transl_close (align_transform (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) (-0.9999999999999998) (-0.9999999999999998) 1e-9
+#guard transl_close (align_transform (Prim.rect 2 4 ![1, -1] : Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) (-1.7888543819998324) 0.8944271909999162 1e-9
 -- Rectangle(h=2, w=4, c=[1, -1])  /  Arrow([0, 1, 2], [0, 2, 1])
 #guard transl_close (aleft (Prim.rect 2 4 ![1, -1] : Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) (-1.0) 0.0 1e-9
 #guard transl_close (aright (Prim.rect 2 4 ![1, -1] : Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) (-0.060660171779821415) (-0.0) 1e-9
@@ -160,6 +174,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (Prim.rect 2 4 ![1, -1] : Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) (-0.5303300858899107) 0.0 1e-9
 #guard transl_close (amiddle (Prim.rect 2 4 ![1, -1] : Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 0.0 (-1.9696699141100895) 1e-9
 #guard transl_close (align_transform (Prim.rect 2 4 ![1, -1] : Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (normalize ![1, 1])) (-0.6123724356957949) (-0.6123724356957949) 1e-9
+#guard transl_close (align_transform (Prim.rect 2 4 ![1, -1] : Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ![2, -1]) 1.6260860608480376 (-0.8130430304240188) 1e-9
 -- Rectangle(h=2, w=4, c=[1, -1])  /  TextMark(text="Horsepower", pos=[10, 5], fontsize=12, anchor=:e)
 #guard transl_close (aleft (Prim.rect 2 4 ![1, -1] : Mark) ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark)) (-12.2578125) 0.0 0.3
 #guard transl_close (aright (Prim.rect 2 4 ![1, -1] : Mark) ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark)) (-93.0703125) (-0.0) 0.3
@@ -176,6 +191,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (Prim.rect 2 4 ![1, -1] : Mark) NilD) 0.0 0.0 1e-9
 #guard transl_close (amiddle (Prim.rect 2 4 ![1, -1] : Mark) NilD) 0.0 0.0 1e-9
 #guard transl_close (align_transform (Prim.rect 2 4 ![1, -1] : Mark) NilD (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform (Prim.rect 2 4 ![1, -1] : Mark) NilD ![2, -1]) 0.0 0.0 1e-9
 -- R(π / 6) * Rectangle(h=1, w=3)  /  Circle(r=1, c=[2, 3])
 #guard transl_close (aleft (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (Prim.circle 1 ![2, 3] : Mark)) (-2.5490381056766576) 0.0 1e-9
 #guard transl_close (aright (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (Prim.circle 1 ![2, 3] : Mark)) (-1.450961894323342) (-0.0) 1e-9
@@ -184,6 +200,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (Prim.circle 1 ![2, 3] : Mark)) (-1.9999999999999998) 0.0 1e-9
 #guard transl_close (amiddle (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (Prim.circle 1 ![2, 3] : Mark)) 0.0 (-3.0) 1e-9
 #guard transl_close (align_transform (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (Prim.circle 1 ![2, 3] : Mark) (normalize ![1, 1])) (-2.091081377402108) (-2.091081377402108) 1e-9
+#guard transl_close (align_transform (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (Prim.circle 1 ![2, 3] : Mark) ![2, -1]) (-0.40694564640470254) 0.20347282320235127 1e-9
 -- R(π / 6) * Rectangle(h=1, w=3)  /  Rectangle(h=2, w=4, c=[1, -1])
 #guard transl_close (aleft (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (Prim.rect 2 4 ![1, -1] : Mark)) (-0.5490381056766576) 0.0 1e-9
 #guard transl_close (aright (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (Prim.rect 2 4 ![1, -1] : Mark)) (-1.450961894323342) (-0.0) 1e-9
@@ -192,6 +209,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (Prim.rect 2 4 ![1, -1] : Mark)) (-0.9999999999999998) 0.0 1e-9
 #guard transl_close (amiddle (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (Prim.rect 2 4 ![1, -1] : Mark)) 0.0 1.0 1e-9
 #guard transl_close (align_transform (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (Prim.rect 2 4 ![1, -1] : Mark) (normalize ![1, 1])) (-0.3839745962155613) (-0.3839745962155613) 1e-9
+#guard transl_close (align_transform (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (Prim.rect 2 4 ![1, -1] : Mark) ![2, -1]) (-4.667935983404114) 2.333967991702057 1e-9
 -- R(π / 6) * Rectangle(h=1, w=3)  /  R(π / 6) * Rectangle(h=1, w=3)
 #guard transl_close (aleft (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) (-0.0) 0.0 1e-9
 #guard transl_close (aright (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 0.0 0.0 1e-9
@@ -200,6 +218,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 0.0 0.0 1e-9
 #guard transl_close (amiddle (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 0.0 0.0 1e-9
 #guard transl_close (align_transform (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ![2, -1]) 0.0 (-0.0) 1e-9
 -- R(π / 6) * Rectangle(h=1, w=3)  /  Arrow(pts=[[0, 0], [3, 4]], headsize=0.5)
 #guard transl_close (aleft (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-1.5490381056766576) 0.0 1e-9
 #guard transl_close (aright (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-1.9009618943233417) (-0.0) 1e-9
@@ -208,6 +227,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-1.7249999999999996) 0.0 1e-9
 #guard transl_close (amiddle (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 (-2.3000000000000003) 1e-9
 #guard transl_close (align_transform (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) (-2.908974596215561) (-2.908974596215561) 1e-9
+#guard transl_close (align_transform (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) (-0.1534291735702511) 0.07671458678512555 1e-9
 -- R(π / 6) * Rectangle(h=1, w=3)  /  Arrow(pts=[[0, 0], [2, 1], [-1, -2]], headsize=1)
 #guard transl_close (aleft (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.5116220661031634 (-0.0) 1e-9
 #guard transl_close (aright (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-0.450961894323342) (-0.0) 1e-9
@@ -216,6 +236,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.030330085889910707 0.0 1e-9
 #guard transl_close (amiddle (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 1.030330085889911 1e-9
 #guard transl_close (align_transform (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) (-0.3839745962155613) (-0.3839745962155613) 1e-9
+#guard transl_close (align_transform (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) (-0.19580002840453448) 0.09790001420226724 1e-9
 -- R(π / 6) * Rectangle(h=1, w=3)  /  Arrow(pts=[[-2, 0], [5, 0]], headsize=0)
 #guard transl_close (aleft (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.45096189432334244 (-0.0) 1e-9
 #guard transl_close (aright (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-3.450961894323342) (-0.0) 1e-9
@@ -224,6 +245,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-1.4999999999999998) 0.0 1e-9
 #guard transl_close (amiddle (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (align_transform (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) (-1.3839745962155612) (-1.3839745962155612) 1e-9
+#guard transl_close (align_transform (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) (-6.456790365403946) 3.228395182701973 1e-9
 -- R(π / 6) * Rectangle(h=1, w=3)  /  Arrow([0, 1, 2], [0, 2, 1])
 #guard transl_close (aleft (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) (-1.5490381056766576) 0.0 1e-9
 #guard transl_close (aright (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) (-1.5116220661031634) (-0.0) 1e-9
@@ -232,6 +254,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) (-1.5303300858899105) 0.0 1e-9
 #guard transl_close (amiddle (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 0.0 (-0.9696699141100894) 1e-9
 #guard transl_close (align_transform (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (normalize ![1, 1])) (-0.9963470319113562) (-0.9963470319113562) 1e-9
+#guard transl_close (align_transform (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ![2, -1]) (-3.041849922556076) 1.520924961278038 1e-9
 -- R(π / 6) * Rectangle(h=1, w=3)  /  TextMark(text="Horsepower", pos=[10, 5], fontsize=12, anchor=:e)
 #guard transl_close (aleft (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark)) (-12.806850605676658) 0.0 0.3
 #guard transl_close (aright (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark)) (-94.52127439432334) (-0.0) 0.3
@@ -248,6 +271,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) NilD) 0.0 0.0 1e-9
 #guard transl_close (amiddle (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) NilD) 0.0 0.0 1e-9
 #guard transl_close (align_transform (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) NilD (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) NilD ![2, -1]) 0.0 0.0 1e-9
 -- Arrow(pts=[[0, 0], [3, 4]], headsize=0.5)  /  Circle(r=1, c=[2, 3])
 #guard transl_close (aleft ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) (-1.0) 0.0 1e-9
 #guard transl_close (aright ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) 0.44999999999999973 0.0 1e-9
@@ -256,6 +280,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) (-0.27500000000000013) 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) 0.0 (-0.6999999999999997) 1e-9
 #guard transl_close (align_transform ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark) (normalize ![1, 1])) 0.8178932188134526 0.8178932188134526 1e-9
+#guard transl_close (align_transform ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark) ![2, -1]) (-0.25351647283445145) 0.12675823641722572 1e-9
 -- Arrow(pts=[[0, 0], [3, 4]], headsize=0.5)  /  Rectangle(h=2, w=4, c=[1, -1])
 #guard transl_close (aleft ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 1.0 (-0.0) 1e-9
 #guard transl_close (aright ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 0.44999999999999973 0.0 1e-9
@@ -264,6 +289,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 0.7249999999999999 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 0.0 3.3000000000000003 1e-9
 #guard transl_close (align_transform ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark) (normalize ![1, 1])) 2.525 2.525 1e-9
+#guard transl_close (align_transform ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark) ![2, -1]) (-4.514506809833863) 2.2572534049169315 1e-9
 -- Arrow(pts=[[0, 0], [3, 4]], headsize=0.5)  /  R(π / 6) * Rectangle(h=1, w=3)
 #guard transl_close (aleft ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 1.5490381056766576 (-0.0) 1e-9
 #guard transl_close (aright ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 1.9009618943233417 0.0 1e-9
@@ -272,6 +298,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 1.7249999999999996 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 0.0 2.3000000000000003 1e-9
 #guard transl_close (align_transform ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (normalize ![1, 1])) 2.908974596215561 2.908974596215561 1e-9
+#guard transl_close (align_transform ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ![2, -1]) 0.1534291735702511 (-0.07671458678512555) 1e-9
 -- Arrow(pts=[[0, 0], [3, 4]], headsize=0.5)  /  Arrow(pts=[[0, 0], [3, 4]], headsize=0.5)
 #guard transl_close (aleft ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-0.0) 0.0 1e-9
 #guard transl_close (aright ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
@@ -280,6 +307,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (align_transform ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) 0.0 (-0.0) 1e-9
 -- Arrow(pts=[[0, 0], [3, 4]], headsize=0.5)  /  Arrow(pts=[[0, 0], [2, 1], [-1, -2]], headsize=1)
 #guard transl_close (aleft ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 2.060660171779821 (-0.0) 1e-9
 #guard transl_close (aright ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 1.4499999999999997 0.0 1e-9
@@ -288,6 +316,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 1.7553300858899104 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 3.330330085889911 1e-9
 #guard transl_close (align_transform ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 2.525 2.525 1e-9
+#guard transl_close (align_transform ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) (-0.04237085483428338) 0.02118542741714169 1e-9
 -- Arrow(pts=[[0, 0], [3, 4]], headsize=0.5)  /  Arrow(pts=[[-2, 0], [5, 0]], headsize=0)
 #guard transl_close (aleft ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 2.0 (-0.0) 1e-9
 #guard transl_close (aright ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-1.5500000000000003) (-0.0) 1e-9
@@ -296,6 +325,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.22499999999999987 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 2.3000000000000003 1e-9
 #guard transl_close (align_transform ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 1.525 1.525 1e-9
+#guard transl_close (align_transform ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) (-6.3033611918336945) 3.1516805959168472 1e-9
 -- Arrow(pts=[[0, 0], [3, 4]], headsize=0.5)  /  Arrow([0, 1, 2], [0, 2, 1])
 #guard transl_close (aleft ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) (-0.0) 0.0 1e-9
 #guard transl_close (aright ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 0.3893398282201783 0.0 1e-9
@@ -304,6 +334,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 0.19466991411008916 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 0.0 1.3303300858899108 1e-9
 #guard transl_close (align_transform ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 1.912627564304205 1.912627564304205 1e-9
+#guard transl_close (align_transform ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ![2, -1]) (-2.888420748985825) 1.4442103744929125 1e-9
 -- Arrow(pts=[[0, 0], [3, 4]], headsize=0.5)  /  TextMark(text="Horsepower", pos=[10, 5], fontsize=12, anchor=:e)
 #guard transl_close (aleft ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark)) (-11.2578125) 0.0 0.3
 #guard transl_close (aright ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark)) (-92.6203125) (-0.0) 0.3
@@ -320,6 +351,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) NilD) 0.0 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) NilD) 0.0 0.0 1e-9
 #guard transl_close (align_transform ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) NilD (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) NilD ![2, -1]) 0.0 0.0 1e-9
 -- Arrow(pts=[[0, 0], [2, 1], [-1, -2]], headsize=1)  /  Circle(r=1, c=[2, 3])
 #guard transl_close (aleft ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) (-3.060660171779821) 0.0 1e-9
 #guard transl_close (aright ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) (-1.0) (-0.0) 1e-9
@@ -328,6 +360,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) (-2.0303300858899105) 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) 0.0 (-4.030330085889911) 1e-9
 #guard transl_close (align_transform ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark) (normalize ![1, 1])) (-1.7071067811865472) (-1.7071067811865472) 1e-9
+#guard transl_close (align_transform ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark) ![2, -1]) (-0.21114561800016807) 0.10557280900008403 1e-9
 -- Arrow(pts=[[0, 0], [2, 1], [-1, -2]], headsize=1)  /  Rectangle(h=2, w=4, c=[1, -1])
 #guard transl_close (aleft ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark)) (-1.060660171779821) 0.0 1e-9
 #guard transl_close (aright ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark)) (-1.0) (-0.0) 1e-9
@@ -336,6 +369,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark)) (-1.0303300858899105) 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 0.0 (-0.03033008588991093) 1e-9
 #guard transl_close (align_transform ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark) (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark) ![2, -1]) (-4.47213595499958) 2.23606797749979 1e-9
 -- Arrow(pts=[[0, 0], [2, 1], [-1, -2]], headsize=1)  /  R(π / 6) * Rectangle(h=1, w=3)
 #guard transl_close (aleft ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) (-0.5116220661031634) 0.0 1e-9
 #guard transl_close (aright ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 0.450961894323342 0.0 1e-9
@@ -344,6 +378,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) (-0.030330085889910707) 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 0.0 (-1.030330085889911) 1e-9
 #guard transl_close (align_transform ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (normalize ![1, 1])) 0.3839745962155613 0.3839745962155613 1e-9
+#guard transl_close (align_transform ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ![2, -1]) 0.19580002840453448 (-0.09790001420226724) 1e-9
 -- Arrow(pts=[[0, 0], [2, 1], [-1, -2]], headsize=1)  /  Arrow(pts=[[0, 0], [3, 4]], headsize=0.5)
 #guard transl_close (aleft ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-2.060660171779821) 0.0 1e-9
 #guard transl_close (aright ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-1.4499999999999997) (-0.0) 1e-9
@@ -352,6 +387,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-1.7553300858899104) 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 (-3.330330085889911) 1e-9
 #guard transl_close (align_transform ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) (-2.525) (-2.525) 1e-9
+#guard transl_close (align_transform ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) 0.04237085483428338 (-0.02118542741714169) 1e-9
 -- Arrow(pts=[[0, 0], [2, 1], [-1, -2]], headsize=1)  /  Arrow(pts=[[0, 0], [2, 1], [-1, -2]], headsize=1)
 #guard transl_close (aleft ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-0.0) 0.0 1e-9
 #guard transl_close (aright ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
@@ -360,6 +396,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (align_transform ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) 0.0 (-0.0) 1e-9
 -- Arrow(pts=[[0, 0], [2, 1], [-1, -2]], headsize=1)  /  Arrow(pts=[[-2, 0], [5, 0]], headsize=0)
 #guard transl_close (aleft ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-0.06066017177982097) 0.0 1e-9
 #guard transl_close (aright ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-3.0) (-0.0) 1e-9
@@ -368,6 +405,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-1.5303300858899105) 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 (-1.030330085889911) 1e-9
 #guard transl_close (align_transform ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) (-0.9999999999999998) (-0.9999999999999998) 1e-9
+#guard transl_close (align_transform ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) (-6.260990336999411) 3.1304951684997055 1e-9
 -- Arrow(pts=[[0, 0], [2, 1], [-1, -2]], headsize=1)  /  Arrow([0, 1, 2], [0, 2, 1])
 #guard transl_close (aleft ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) (-2.060660171779821) 0.0 1e-9
 #guard transl_close (aright ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) (-1.0606601717798214) (-0.0) 1e-9
@@ -376,6 +414,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) (-1.5606601717798212) 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 0.0 (-2.0000000000000004) 1e-9
 #guard transl_close (align_transform ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (normalize ![1, 1])) (-0.6123724356957949) (-0.6123724356957949) 1e-9
+#guard transl_close (align_transform ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ![2, -1]) (-2.8460498941515415) 1.4230249470757708 1e-9
 -- Arrow(pts=[[0, 0], [2, 1], [-1, -2]], headsize=1)  /  TextMark(text="Horsepower", pos=[10, 5], fontsize=12, anchor=:e)
 #guard transl_close (aleft ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark)) (-13.318472671779821) 0.0 0.3
 #guard transl_close (aright ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark)) (-94.0703125) (-0.0) 0.3
@@ -392,6 +431,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) NilD) 0.0 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) NilD) 0.0 0.0 1e-9
 #guard transl_close (align_transform ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) NilD (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) NilD ![2, -1]) 0.0 0.0 1e-9
 -- Arrow(pts=[[-2, 0], [5, 0]], headsize=0)  /  Circle(r=1, c=[2, 3])
 #guard transl_close (aleft ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) (-3.0) 0.0 1e-9
 #guard transl_close (aright ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) 2.0 0.0 1e-9
@@ -400,6 +440,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) (-0.5) 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) 0.0 (-3.0) 1e-9
 #guard transl_close (align_transform ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark) (normalize ![1, 1])) (-0.7071067811865475) (-0.7071067811865475) 1e-9
+#guard transl_close (align_transform ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark) ![2, -1]) 6.0498447189992435 (-3.0249223594996217) 1e-9
 -- Arrow(pts=[[-2, 0], [5, 0]], headsize=0)  /  Rectangle(h=2, w=4, c=[1, -1])
 #guard transl_close (aleft ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark)) (-1.0) 0.0 1e-9
 #guard transl_close (aright ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 2.0 0.0 1e-9
@@ -408,6 +449,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 0.5 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 0.0 1.0 1e-9
 #guard transl_close (align_transform ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark) (normalize ![1, 1])) 0.9999999999999998 0.9999999999999998 1e-9
+#guard transl_close (align_transform ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark) ![2, -1]) 1.7888543819998324 (-0.8944271909999162) 1e-9
 -- Arrow(pts=[[-2, 0], [5, 0]], headsize=0)  /  R(π / 6) * Rectangle(h=1, w=3)
 #guard transl_close (aleft ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) (-0.45096189432334244) 0.0 1e-9
 #guard transl_close (aright ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 3.450961894323342 0.0 1e-9
@@ -416,6 +458,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 1.4999999999999998 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 0.0 0.0 1e-9
 #guard transl_close (align_transform ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (normalize ![1, 1])) 1.3839745962155612 1.3839745962155612 1e-9
+#guard transl_close (align_transform ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ![2, -1]) 6.456790365403946 (-3.228395182701973) 1e-9
 -- Arrow(pts=[[-2, 0], [5, 0]], headsize=0)  /  Arrow(pts=[[0, 0], [3, 4]], headsize=0.5)
 #guard transl_close (aleft ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-2.0) 0.0 1e-9
 #guard transl_close (aright ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 1.5500000000000003 0.0 1e-9
@@ -424,6 +467,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-0.22499999999999987) 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 (-2.3000000000000003) 1e-9
 #guard transl_close (align_transform ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) (-1.525) (-1.525) 1e-9
+#guard transl_close (align_transform ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) 6.3033611918336945 (-3.1516805959168472) 1e-9
 -- Arrow(pts=[[-2, 0], [5, 0]], headsize=0)  /  Arrow(pts=[[0, 0], [2, 1], [-1, -2]], headsize=1)
 #guard transl_close (aleft ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.06066017177982097 (-0.0) 1e-9
 #guard transl_close (aright ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 3.0 0.0 1e-9
@@ -432,6 +476,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 1.5303300858899105 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 1.030330085889911 1e-9
 #guard transl_close (align_transform ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 0.9999999999999998 0.9999999999999998 1e-9
+#guard transl_close (align_transform ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) 6.260990336999411 (-3.1304951684997055) 1e-9
 -- Arrow(pts=[[-2, 0], [5, 0]], headsize=0)  /  Arrow(pts=[[-2, 0], [5, 0]], headsize=0)
 #guard transl_close (aleft ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-0.0) 0.0 1e-9
 #guard transl_close (aright ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
@@ -440,6 +485,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (align_transform ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) 0.0 (-0.0) 1e-9
 -- Arrow(pts=[[-2, 0], [5, 0]], headsize=0)  /  Arrow([0, 1, 2], [0, 2, 1])
 #guard transl_close (aleft ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) (-2.0) 0.0 1e-9
 #guard transl_close (aright ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 1.9393398282201786 0.0 1e-9
@@ -448,6 +494,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) (-0.030330085889910707) 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 0.0 (-0.9696699141100894) 1e-9
 #guard transl_close (align_transform ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 0.3876275643042049 0.3876275643042049 1e-9
+#guard transl_close (align_transform ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ![2, -1]) 3.41494044284787 (-1.707470221423935) 1e-9
 -- Arrow(pts=[[-2, 0], [5, 0]], headsize=0)  /  TextMark(text="Horsepower", pos=[10, 5], fontsize=12, anchor=:e)
 #guard transl_close (aleft ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark)) (-13.2578125) 0.0 0.3
 #guard transl_close (aright ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark)) (-91.0703125) (-0.0) 0.3
@@ -464,6 +511,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) NilD) 0.0 0.0 1e-9
 #guard transl_close (amiddle ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) NilD) 0.0 0.0 1e-9
 #guard transl_close (align_transform ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) NilD (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) NilD ![2, -1]) 0.0 0.0 1e-9
 -- Arrow([0, 1, 2], [0, 2, 1])  /  Circle(r=1, c=[2, 3])
 #guard transl_close (aleft (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) (-1.0) 0.0 1e-9
 #guard transl_close (aright (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) 0.060660171779821415 0.0 1e-9
@@ -472,6 +520,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) (-0.4696699141100893) 0.0 1e-9
 #guard transl_close (amiddle (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) 0.0 (-2.0303300858899105) 1e-9
 #guard transl_close (align_transform (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark) (normalize ![1, 1])) (-1.0947343454907523) (-1.0947343454907523) 1e-9
+#guard transl_close (align_transform (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark) ![2, -1]) 2.6349042761513735 (-1.3174521380756867) 1e-9
 -- Arrow([0, 1, 2], [0, 2, 1])  /  Rectangle(h=2, w=4, c=[1, -1])
 #guard transl_close (aleft (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 1.0 (-0.0) 1e-9
 #guard transl_close (aright (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 0.060660171779821415 0.0 1e-9
@@ -480,6 +529,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 0.5303300858899107 0.0 1e-9
 #guard transl_close (amiddle (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark)) 0.0 1.9696699141100895 1e-9
 #guard transl_close (align_transform (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark) (normalize ![1, 1])) 0.6123724356957949 0.6123724356957949 1e-9
+#guard transl_close (align_transform (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (Prim.rect 2 4 ![1, -1] : Mark) ![2, -1]) (-1.6260860608480376) 0.8130430304240188 1e-9
 -- Arrow([0, 1, 2], [0, 2, 1])  /  R(π / 6) * Rectangle(h=1, w=3)
 #guard transl_close (aleft (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 1.5490381056766576 (-0.0) 1e-9
 #guard transl_close (aright (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 1.5116220661031634 0.0 1e-9
@@ -488,6 +538,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 1.5303300858899105 0.0 1e-9
 #guard transl_close (amiddle (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 0.0 0.9696699141100894 1e-9
 #guard transl_close (align_transform (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (normalize ![1, 1])) 0.9963470319113562 0.9963470319113562 1e-9
+#guard transl_close (align_transform (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ![2, -1]) 3.041849922556076 (-1.520924961278038) 1e-9
 -- Arrow([0, 1, 2], [0, 2, 1])  /  Arrow(pts=[[0, 0], [3, 4]], headsize=0.5)
 #guard transl_close (aleft (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-0.0) 0.0 1e-9
 #guard transl_close (aright (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-0.3893398282201783) (-0.0) 1e-9
@@ -496,6 +547,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-0.19466991411008916) 0.0 1e-9
 #guard transl_close (amiddle (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 (-1.3303300858899108) 1e-9
 #guard transl_close (align_transform (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) (-1.912627564304205) (-1.912627564304205) 1e-9
+#guard transl_close (align_transform (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) 2.888420748985825 (-1.4442103744929125) 1e-9
 -- Arrow([0, 1, 2], [0, 2, 1])  /  Arrow(pts=[[0, 0], [2, 1], [-1, -2]], headsize=1)
 #guard transl_close (aleft (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 2.060660171779821 (-0.0) 1e-9
 #guard transl_close (aright (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 1.0606601717798214 0.0 1e-9
@@ -504,6 +556,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 1.5606601717798212 0.0 1e-9
 #guard transl_close (amiddle (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 2.0000000000000004 1e-9
 #guard transl_close (align_transform (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 0.6123724356957949 0.6123724356957949 1e-9
+#guard transl_close (align_transform (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) 2.8460498941515415 (-1.4230249470757708) 1e-9
 -- Arrow([0, 1, 2], [0, 2, 1])  /  Arrow(pts=[[-2, 0], [5, 0]], headsize=0)
 #guard transl_close (aleft (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 2.0 (-0.0) 1e-9
 #guard transl_close (aright (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) (-1.9393398282201786) (-0.0) 1e-9
@@ -512,6 +565,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.030330085889910707 0.0 1e-9
 #guard transl_close (amiddle (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.9696699141100894 1e-9
 #guard transl_close (align_transform (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) (-0.3876275643042049) (-0.3876275643042049) 1e-9
+#guard transl_close (align_transform (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) (-3.41494044284787) 1.707470221423935 1e-9
 -- Arrow([0, 1, 2], [0, 2, 1])  /  Arrow([0, 1, 2], [0, 2, 1])
 #guard transl_close (aleft (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) (-0.0) 0.0 1e-9
 #guard transl_close (aright (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
@@ -520,6 +574,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (amiddle (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (align_transform (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ![2, -1]) 0.0 (-0.0) 1e-9
 -- Arrow([0, 1, 2], [0, 2, 1])  /  TextMark(text="Horsepower", pos=[10, 5], fontsize=12, anchor=:e)
 #guard transl_close (aleft (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark)) (-11.2578125) 0.0 0.3
 #guard transl_close (aright (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark)) (-93.00965232822018) (-0.0) 0.3
@@ -536,6 +591,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) NilD) 0.0 0.0 1e-9
 #guard transl_close (amiddle (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) NilD) 0.0 0.0 1e-9
 #guard transl_close (align_transform (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) NilD (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) NilD ![2, -1]) 0.0 0.0 1e-9
 -- TextMark(text="Horsepower", pos=[10, 5], fontsize=12, anchor=:e)  /  Circle(r=1, c=[2, 3])
 #guard transl_close (aleft ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) 10.2578125 (-0.0) 0.3
 #guard transl_close (aright ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark) (Prim.circle 1 ![2, 3] : Mark)) 93.0703125 0.0 0.3
@@ -616,6 +672,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter NilD (Prim.circle 1 ![2, 3] : Mark)) 0.0 0.0 1e-9
 #guard transl_close (amiddle NilD (Prim.circle 1 ![2, 3] : Mark)) 0.0 0.0 1e-9
 #guard transl_close (align_transform NilD (Prim.circle 1 ![2, 3] : Mark) (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform NilD (Prim.circle 1 ![2, 3] : Mark) ![2, -1]) 0.0 0.0 1e-9
 -- NilD()  /  Rectangle(h=2, w=4, c=[1, -1])
 #guard transl_close (aleft NilD (Prim.rect 2 4 ![1, -1] : Mark)) 0.0 0.0 1e-9
 #guard transl_close (aright NilD (Prim.rect 2 4 ![1, -1] : Mark)) 0.0 0.0 1e-9
@@ -624,6 +681,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter NilD (Prim.rect 2 4 ![1, -1] : Mark)) 0.0 0.0 1e-9
 #guard transl_close (amiddle NilD (Prim.rect 2 4 ![1, -1] : Mark)) 0.0 0.0 1e-9
 #guard transl_close (align_transform NilD (Prim.rect 2 4 ![1, -1] : Mark) (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform NilD (Prim.rect 2 4 ![1, -1] : Mark) ![2, -1]) 0.0 0.0 1e-9
 -- NilD()  /  R(π / 6) * Rectangle(h=1, w=3)
 #guard transl_close (aleft NilD (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 0.0 0.0 1e-9
 #guard transl_close (aright NilD (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 0.0 0.0 1e-9
@@ -632,6 +690,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter NilD (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 0.0 0.0 1e-9
 #guard transl_close (amiddle NilD (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark))) 0.0 0.0 1e-9
 #guard transl_close (align_transform NilD (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform NilD (rotate (π / 6) * ((Prim.rect 1 3 : Mark) : 𝕋 Mark)) ![2, -1]) 0.0 0.0 1e-9
 -- NilD()  /  Arrow(pts=[[0, 0], [3, 4]], headsize=0.5)
 #guard transl_close (aleft NilD ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (aright NilD ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
@@ -640,6 +699,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter NilD ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (amiddle NilD ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (align_transform NilD ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform NilD ((({ pts := #[![0, 0], ![3, 4]], headsize := 0.5 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) 0.0 0.0 1e-9
 -- NilD()  /  Arrow(pts=[[0, 0], [2, 1], [-1, -2]], headsize=1)
 #guard transl_close (aleft NilD ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (aright NilD ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
@@ -648,6 +708,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter NilD ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (amiddle NilD ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (align_transform NilD ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform NilD ((({ pts := #[![0, 0], ![2, 1], ![-1, -2]], headsize := 1 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) 0.0 0.0 1e-9
 -- NilD()  /  Arrow(pts=[[-2, 0], [5, 0]], headsize=0)
 #guard transl_close (aleft NilD ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (aright NilD ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
@@ -656,6 +717,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter NilD ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (amiddle NilD ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (align_transform NilD ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform NilD ((({ pts := #[![-2, 0], ![5, 0]], headsize := 0 } : Marks.Arrow) : Mark) : 𝕋 Mark) ![2, -1]) 0.0 0.0 1e-9
 -- NilD()  /  Arrow([0, 1, 2], [0, 2, 1])
 #guard transl_close (aleft NilD (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (aright NilD (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
@@ -664,6 +726,7 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter NilD (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (amiddle NilD (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark)) 0.0 0.0 1e-9
 #guard transl_close (align_transform NilD (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform NilD (((Marks.Arrow.ofXY #[0, 1, 2] #[0, 2, 1]) : Mark) : 𝕋 Mark) ![2, -1]) 0.0 0.0 1e-9
 -- NilD()  /  TextMark(text="Horsepower", pos=[10, 5], fontsize=12, anchor=:e)
 #guard transl_close (aleft NilD ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark)) 0.0 0.0 0.3
 #guard transl_close (aright NilD ((({ text := "Horsepower", pos := ![10, 5], fontsize := 12, anchor := .e } : Marks.TextMark) : Mark) : 𝕋 Mark)) 0.0 0.0 0.3
@@ -680,3 +743,4 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) (ε : Float) : Bool
 #guard transl_close (acenter NilD NilD) 0.0 0.0 1e-9
 #guard transl_close (amiddle NilD NilD) 0.0 0.0 1e-9
 #guard transl_close (align_transform NilD NilD (normalize ![1, 1])) 0.0 0.0 1e-9
+#guard transl_close (align_transform NilD NilD ![2, -1]) 0.0 0.0 1e-9

@@ -355,7 +355,7 @@ def envelope_prim (p : Prim) (v : Vec2) : Float :=
   | .text pos content size θ ff =>
     let corners := text_corners pos content size θ ff (p.style.text_anchor.getD .start)
       (p.style.font_weight == some .bold)
-    if corners.isEmpty then -1 / 0 else envelope_pts corners v
+    if corners.isEmpty then -1 / 0 else envelope_pts corners (normalize v)
   | g => envelope g v
 
 /-- **Bounding Box of Prim**: Compute the axis-aligned bounding box of a graphical primitive. -/

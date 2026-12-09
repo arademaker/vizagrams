@@ -8,7 +8,7 @@
 #
 # Each case is a diagram of the Vizagrams.jl README, of the tutorial "Basics of Diagram
 # Drawing" (docs/src/tutorials/1_basics.md, block number in the name), or a check of the
-# default style (`default_*`), or a check of opacity or text. `Test/Golden/Cases.lean`
+# default style (`default_*`), or a check of opacity, text, arrows or alignment. `Test/Golden/Cases.lean`
 # has the same diagrams in Lean. For every case this writes `ref/<name>.svg` and a line
 # `<name> xmin ymin xmax ymax` (Julia's `boundingbox`) in `ref/bboxes.tsv`.
 

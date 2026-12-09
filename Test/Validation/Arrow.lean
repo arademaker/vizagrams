@@ -18,6 +18,12 @@ def arrowPrims (a : Marks.Arrow) : Array Prim := flat ((a : Mark) : 𝕋 Mark)
 #guard (arrowPrims { headsize := 0 }).size == 1
 #guard (arrowPrims { headsize := -1 }).size == 1
 #guard (arrowPrims { pts := #[![1, 1]] }).size == 1
+-- no points: the empty diagram, which does not move a bounding box or an alignment
+#guard (arrowPrims { pts := #[] }).isEmpty
+#guard
+  let e : 𝕋 Mark := (({ pts := #[] } : Marks.Arrow) : Mark)
+  let b := bounding_box_𝕋 (e + ((Prim.circle 1 ![5, 5] : Prim) : Mark))
+  b.lower == ![4, 4] && b.upper == ![6, 6]
 -- the head of a horizontal arrow is a triangle pointing right, half a head size past the end
 #guard
   let b := bounding_box_prims (arrowPrims { pts := #[![0, 0], ![10, 0]], headsize := 2 })
