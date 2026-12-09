@@ -664,6 +664,7 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   that is the whole column of the group, which is written to the SVG as a list
   (`fill: ["#FFAE34", …]`), which is not a valid SVG color.
 - **Lean:** the color of the first row of the group, as the other graphics use it.
+- Reported upstream in Vizagrams.jl#111.
 - **Where:** `Vizagrams/Graphics.lean` (`polygons`). Tests: `Test/Validation/Polar.lean`;
   golden case `plot_radar`.
 
@@ -683,6 +684,7 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
     axes (`1`, `2`, …). Julia's `get_tickvalues(::Linear)` computes them with `showoff` and
     then replaces them by the raw values, so its angle axis shows `1.0`, `2.0`, … next to a
     radius axis showing `0`, `10`, … (fixes a Julia bug).
+- The labels and the columns `x` and `y` are reported upstream in Vizagrams.jl#111.
 - `config.guide = (a_tick_flag = :in,)` of tutorial 6 is not read by Vizagrams.jl 0.2.16; it
   has no counterpart.
 - **Where:** `Vizagrams/Plot.lean` (`polarAxesGrid`, `Plot.scaledData`),
