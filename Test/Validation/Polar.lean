@@ -69,6 +69,15 @@ def noR : Plot := plot! <| Plot.of data #[("angle", { field := "k" })] (config :
 #guard (flat (polarAxesGrid noR.config noR.encodings).1).size == 0
 #guard (flat (polarAxesGrid noR.config noR.encodings).2).size == 0
 
+-- the labels of a quantitative angle axis are written by `showoff`, as on the other axes (Julia
+-- writes the raw values: `1.0`, `2.0`, …)
+def quant : Plot := plot! <| Plot.of (.ofColumns! #[("a", .of #[1.0, 2.0, 3.0, 4.0]),
+    ("v", .of #[10.0, 20.0, 30.0, 40.0])]) #[("r", { field := "v" }), ("angle", { field := "a" })]
+  (config := polar)
+#guard (flat (polarAxesGrid quant.config quant.encodings).1).filterMap (fun p => match p.geom with
+    | .text _ t .. => some t
+    | _ => none) == #["1", "2", "3", "4", "0", "10", "20", "30", "40"]
+
 /-! ## Polygons -/
 
 -- a polygon per color, filled and stroked with the color of its first row (Julia gives the
