@@ -53,8 +53,12 @@ BOLD_RIGHT_EDGE_CASES = ("legend_colorbar", "legend_categorical_size", "plot_dia
 # default and Lean does not (DEVIATIONS.md, "Default style of Slice and CBezierPolygon"), so
 # the thin outlines differ: 0.85% on macOS, 1.8% on Linux. Its shifted copy differs in about
 # 4% (macOS) and 11% (Linux).
+# `plot_replot` draws two plots, the axes and grids of the first with the line and points of
+# both: the text and the thin lines are drawn a little differently on Linux, as in every plot
+# (0.84% for `plot_line`), and here they add up to 1.1% (0.22% on macOS). Its shifted copy
+# differs in about 4% (macOS) and 9% (Linux).
 THRESHOLD_OVERRIDES = {"legend_categorical": 0.02, "plot_color_quantitative": 0.02,
-                       "plot_pizza_slices": 0.025}
+                       "plot_pizza_slices": 0.025, "plot_replot": 0.02}
 
 # ImageMagick 7 has one `magick` command; version 6 (Ubuntu) has `compare` and `convert`.
 IM7 = shutil.which("magick") is not None
