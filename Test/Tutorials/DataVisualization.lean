@@ -7,7 +7,6 @@ The tutorial "3 - Basics of Data Visualization" of Vizagrams.jl
 (`docs/src/tutorials/3_datavisualization.md`, commit 1d9923a), with the Julia code in comments
 above the Lean code.
 
-- The bar charts of the tutorial wait for the `Bar` mark (#24).
 - Julia reads the `cars` and `disasters` datasets with VegaDatasets.jl. Here `cars` is a
   subset of vega-datasets' copy (https://github.com/vega/vega-datasets), two cars for each
   year and origin; the data comes from the StatLib Datasets Archive
@@ -259,7 +258,53 @@ def linesSquares : 𝕋 Mark := yearly (({ stroke_width := some (.px 4) } : Styl
 
 #diagram draw₁ linesSquares
 
--- The two bar charts (`graphic = S(:fill=>:steelblue)Bar(w=20)`) wait for `Bar` (#24).
+/-
+gdf = combine(groupby(df,[:Year,:Origin]),:Horsepower=>mean,:Miles_per_Gallon=>mean)
+
+plt = Plot(
+    config=(xaxis=(ticktextangle=π/2,),),
+    data=gdf,
+    encodings=(
+        x=(field=:Year,),
+        y=(field=:Horsepower_mean,),
+    ),
+    graphic= S(:fill=>:steelblue)Bar(w=20)
+)
+draw(plt)
+-/
+/-- CSS `steelblue`, `rgb(70, 130, 180)`. -/
+def steelblue : Color := .rgb (70 / 255) (130 / 255) (180 / 255)
+
+def bar (b : Bar) : 𝕋 Mark := ((b : Mark) : 𝕋 Mark)
+
+def bars : 𝕋 Mark := plotD <| Plot.of gdf
+  #[("x", { field := "Year" }), ("y", { field := "Horsepower_mean" })]
+  (graphic := ({ fill_color := some steelblue } : Style) * bar { w := 20 })
+  (config := { xaxis := { ticktextangle := π / 2 } })
+
+#diagram draw₁ bars
+
+/-
+plt = Plot(
+    config=(xaxis=(ticktextangle=π/2,),),
+    data=gdf,
+    encodings=(
+        x=(field=:Year,),
+        y=(field=:Horsepower_mean,scale_domain=(0,400)),
+        color=(field=:Origin,),
+    ),
+    graphic= S(:stroke=>:black)Bar(w=20)
+)
+draw(plt)
+-/
+def stackedBars : 𝕋 Mark := plotD <| Plot.of gdf
+  #[("x", { field := "Year" }),
+    ("y", { field := "Horsepower_mean", domain := some (.interval 0 400) }),
+    ("color", { field := "Origin" })]
+  (graphic := ({ stroke_color := some (.rgb 0 0 0) } : Style) * bar { w := 20 })
+  (config := { xaxis := { ticktextangle := π / 2 } })
+
+#diagram draw₁ stackedBars
 
 /-
 disasters = DataFrame(dataset("disasters"))

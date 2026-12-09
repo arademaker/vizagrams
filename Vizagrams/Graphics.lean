@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Vizagrams.GraphicExpression
 import Vizagrams.Encoding
+import Vizagrams.Envelope
+import Vizagrams.Marks.Bar
 
 /-!
 # Graphics of a scaled dataset
@@ -17,11 +19,13 @@ expressions here read those columns by name:
 
 - `scatter mark` draws `mark` once per row, moved to `(x, y)`, turned by `θ`, scaled by `size`
   and filled with `color`, at opacity 0.6;
-- `lineplot` draws a line through the points `(x, y)`, one line per color.
+- `lineplot` draws a line through the points `(x, y)`, one line per color;
+- `bars b` draws a bar like `b` per row, from `0` up to `y` at `x`, with the bars of the same
+  `x` stacked by color.
 
 A mark given as the graphic of a plot is turned into a graphic expression by `ofTree`, as
-Julia's `GraphicExpression(mark)` does: a line becomes a line plot, any other mark a scatter
-plot, and a tree is taken apart (`a + b` gives the sum of the graphics of `a` and `b`; `h * t`
+Julia's `GraphicExpression(mark)` does: a line becomes a line plot, a `Bar` a bar chart, any
+other mark a scatter plot, and a tree is taken apart (`a + b` gives the sum of the graphics of `a` and `b`; `h * t`
 gives `h ▷` the graphic of `t`). A diagram used whole as the mark of a scatter is wrapped in
 `Mark.mk` first (Code 5.11, `graphic = Mark(d)`).
 
@@ -29,13 +33,14 @@ gives `h ▷` the graphic of `t`). A diagram used whole as the mark of a scatter
 |---|---|
 | `scatter(; x, y, θ, s, color, opacity, mark, style)` | `scatter mark x y θ s color opacity style` |
 | `lineplot(; x, y, detail, orderby, style, expr)` | `lineplot x y detail orderby style expr` |
+| `GraphicExpression(bar::Bar)` | `bars bar` |
 | `GraphicExpression(mark)` | `GraphicExpression.ofTree t`, `ofMark m` |
 | `h ▷ d`, `h ▷ Σ` | `h ▷ d`, `h ▷ Σ` |
 | `mark + Σ`, `Σ + mark` | `mark + Σ`, `Σ + mark` |
 
 Differences from Vizagrams.jl (see `DEVIATIONS.md`): a row in which a channel present in the
-data is missing is not drawn; a polygon, a bar and the other marks with their own graphics in
-Julia are drawn as scatter plots for now (#24).
+data is missing is not drawn; a polygon and the other marks with their own graphics in Julia
+are drawn as scatter plots for now (#24).
 -/
 
 open GraphicalMark FreeMonad LinearAlgebra GraphicalPrimitive
@@ -129,16 +134,48 @@ def lineplot (x : String := "x") (y : String := "y") (detail : Option String := 
   | some c => ∑ (i := some c) (orderby := orderby) (groupAll := true) fun rows =>
       ({ stroke_color := some blue, stroke_width := some (.px 2) } : Style) * (style * expr rows)
 
+/-- The bar chart of `b` (`GraphicExpression(::Bar)` of Julia): for each row, `b` with height
+`y` and the middle of its base at `(x, 0)`, filled with `color` if the data has colors. The
+bars of the same `x` are stacked (`↑`), one color on top of the other, and the stacks are
+composed (`+`):
+
+```
+∑ (i := "x") (∑ (i := "color") (op := ↑) (orderby := "color") (∑ bar))
+```
+
+Julia sorts the colors in ascending order and its `∑` combines them in reverse, so the first
+color is on top. Here `∑` combines them in order (DEVIATIONS.md, "`∑` combines the pieces in
+the order of the data"), so they are sorted in descending order to stack them as Julia does.
+A row where `x`, `y` or the color is missing is not drawn. -/
+def bars (b : Marks.Bar := {}) : GraphicExpression DataTable :=
+  let bar : DataTable → 𝕋 Mark := fun row =>
+    let fill := if row.hasColumn "color" then
+        ((row.get? 0 "color").bind Value.toString? |>.bind Color.of_hex?).map some
+      else some none
+    match (row.get? 0 "x").bind Encodings.number?, (row.get? 0 "y").bind Encodings.number?,
+        fill with
+    | some x, some y, some c =>
+      let m : 𝕋 Mark := (({ b with h := y, c := ![x, 0] } : Marks.Bar) : Mark)
+      match c with
+      | some c => ({ fill_color := some c } : Style) * m
+      | none => m
+    | _, _, _ => NilD
+  ∑ (i := some "x")
+    (∑ (i := some "color") (op := (· ↑ ·)) (orderby := some "color") (descend := true)
+      (groupAll := true) (∑ bar))
+
 /-- The graphic of a mark (`GraphicExpression(mark)` of Julia): a line (a polyline primitive)
 gives a line plot, a line per color if the data has colors, per `detail` if it has that
-column, or one line; any other mark gives the scatter plot of the mark. -/
+column, or one line; a `Bar` gives a bar chart (`bars`); any other mark gives the scatter plot
+of the mark. -/
 def ofMark (m : Mark) : GraphicExpression DataTable :=
-  match m.get? Prim with
-  | some { geom := .polyline _, .. } => ofFn fun d =>
+  match m.get? Prim, m.get? Marks.Bar with
+  | some { geom := .polyline _, .. }, _ => ofFn fun d =>
     if d.hasColumn "color" then (lineplot).eval d
     else if d.hasColumn "detail" then (lineplot (detail := some "detail")).eval d
     else (lineplot (detail := none)).eval d
-  | _ => scatter (.pure m)
+  | _, some b => bars b
+  | _, _ => scatter (.pure m)
 
 /-- The graphic of a tree of marks (`GraphicExpression(::𝕋{Mark})` of Julia), taken apart:
 `a + b` gives the sum of the graphics of `a` and `b`, `h * t` gives `h ▷` the graphic of `t`,

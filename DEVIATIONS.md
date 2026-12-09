@@ -233,8 +233,11 @@ the first copy's gradient, so the second copy's points are ignored. Give each co
 - **Lean:** `a →[g] b` (and `←`, `↑`, `↓`) adds the gap `g` along the direction. When either
   side is empty (no primitive with extent: `NilD`, or only gradients), nothing is moved and
   the gap is not added. This is Julia's `beside`, which returns `a + b` when an envelope is
-  `nothing`.
-- **Where:** `Vizagrams/Envelope.lean` (`envelope_array?`, `envelope_position*`). Tests:
+  `nothing`. Otherwise the tree is Julia's, `ℍ.id * a + translate t * b`: the identity
+  action on `a` matters to `▷`, which overrides the outer action of each part (it decides
+  which bars of a stacked bar chart a style outside the bar recolors).
+- **Where:** `Vizagrams/Envelope.lean` (`envelope_array?`, `envelope_position*`,
+  `beside_marks`). Tests:
   `Test/Validation/Envelope.lean`, golden cases `beside_empty_*`.
 
 ## Guides
@@ -604,8 +607,11 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 ### Graphics inferred from a mark (limitation)
 - **Julia:** a `Line` gives a line plot, a `Polygon` a polygon per color, a `Bar` a bar
   chart, a `Pizza` a pie chart, an `Area` an area chart, and any other mark a scatter plot.
-- **Lean:** a line (a polyline primitive) gives a line plot and any other mark a scatter
-  plot. Polygons, bars, pies and areas wait for #24, with their marks.
+- **Lean:** a line (a polyline primitive) gives a line plot, a `Bar` a bar chart, and any
+  other mark a scatter plot. Polygons, pies and areas wait for #24, with their marks.
+- A bar chart sorts the colors of a stack in descending order where Julia sorts them in
+  ascending order: with `∑` combining in the order of the data (see "`∑` combines the
+  pieces in the order of the data"), this gives Julia's tree, with the first color on top.
 - **Where:** `Vizagrams/Graphics.lean` (`ofMark`).
 
 ### The background of a plot (Lean-specific)

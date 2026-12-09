@@ -511,22 +511,34 @@ def envelope_position_marks
 High-level layout operations for the free monad mark system.
 -/
 
+/-- `𝕄₂` beside `𝕄₁` in direction `v`, `gap` apart (`beside(d1, d2, v)` of Vizagrams.jl):
+`ℍ.id * 𝕄₁ + translate t * 𝕄₂`, with `t` from the envelopes of the trees. As in Julia,
+`𝕄₁` is wrapped in an identity action, which does not change the drawing but does change the
+tree: `h ▷` overrides the style of that action, not the styles inside `𝕄₁`. If either tree
+is empty, the result is `𝕄₁ + 𝕄₂`, with no action and no gap. -/
+def beside_marks (𝕄₁ : 𝕋 Mark) (𝕄₂ : 𝕋 Mark) (v : Vec2) (gap : Float := 0) : 𝕋 Mark :=
+  let v₁ := normalize v
+  match envelope_array? (flat 𝕄₁) v₁, envelope_array? (flat 𝕄₂) (-v₁) with
+  | some e₁, some e₂ =>
+    ℍ.id * 𝕄₁ + ({ s := {}, g := translate ((e₁ + e₂ + gap) • v₁) } : ℍ) * 𝕄₂
+  | _, _ => 𝕄₁ + 𝕄₂
+
 /-- **Horizontal Stack Right (Marks)**: Position mark tree `𝕄₂` to the right of `𝕄₁`. -/
 def h_stack_right_marks
     (𝕄₁ : 𝕋 Mark) (𝕄₂ : 𝕋 Mark) (gap : Float := 0) : 𝕋 Mark :=
-  𝕄₁ + (envelope_position_marks 𝕄₁ ![1,0] 𝕄₂ gap)
+  beside_marks 𝕄₁ 𝕄₂ ![1, 0] gap
 
 /-- **Horizontal Stack Left (Marks)**: Position mark tree `𝕄₂` to the left of `𝕄₁`. -/
 def h_stack_left_marks (𝕄₁ : 𝕋 Mark) (𝕄₂ : 𝕋 Mark) (gap : Float := 0) : 𝕋 Mark :=
-  𝕄₁ + (envelope_position_marks 𝕄₁ ![-1,0] 𝕄₂ gap)
+  beside_marks 𝕄₁ 𝕄₂ ![-1, 0] gap
 
 /-- **Vertical Stack Up (Marks)**: Position mark tree `𝕄₂` above `𝕄₁`. -/
 def v_stack_up_marks (𝕄₁ : 𝕋 Mark) (𝕄₂ : 𝕋 Mark) (gap : Float := 0) : 𝕋 Mark :=
-  𝕄₁ + (envelope_position_marks 𝕄₁ ![0,1] 𝕄₂ gap)
+  beside_marks 𝕄₁ 𝕄₂ ![0, 1] gap
 
 /-- **Vertical Stack Down (Marks)**: Position mark tree `𝕄₂` below `𝕄₁`. -/
 def v_stack_down_marks (𝕄₁ : 𝕋 Mark) (𝕄₂ : 𝕋 Mark) (gap : Float := 0) : 𝕋 Mark :=
-  𝕄₁ + (envelope_position_marks 𝕄₁ ![0,-1] 𝕄₂ gap)
+  beside_marks 𝕄₁ 𝕄₂ ![0, -1] gap
 
 infixr:70 " → " => h_stack_right_marks
 infixr:70 " ← " => h_stack_left_marks

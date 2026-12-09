@@ -13,6 +13,7 @@ import Vizagrams.Marks.TextMark
 import Vizagrams.Marks.Arrow
 import Vizagrams.Marks.Frame
 import Vizagrams.Marks.Grid
+import Vizagrams.Marks.Bar
 import Vizagrams.Align
 import Vizagrams.Showoff
 import Vizagrams.VizBackend

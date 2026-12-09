@@ -121,6 +121,18 @@ def series : DataTable := .ofColumns! #[
   ("v", .of #[1.0, 3.0, 2.0, 5.0, 4.0, 6.0, 2.0, 2.5, 3.5, 3.0, 4.5, 5.5]),
   ("s", .of #["a", "a", "a", "a", "a", "a", "b", "b", "b", "b", "b", "b"])]
 
+/-- Sales of products `k`, by store `s`, for bar charts. -/
+def sales : DataTable := .ofColumns! #[
+  ("k", .of #["a", "a", "b", "b", "b", "c", "d", "d"]),
+  ("s", .of #["p", "q", "p", "q", "r", "q", "p", "r"]),
+  ("v", .of #[3.0, 5.0, 2.0, 4.0, 6.0, 7.0, 1.0, 8.0])]
+
+/-- A bar as a tree of marks. -/
+def bar (b : Marks.Bar) : 𝕋 Mark := ((b : Mark) : 𝕋 Mark)
+
+/-- CSS `steelblue`, `rgb(70, 130, 180)`. -/
+def steelblue : Color := .rgb (70 / 255) (130 / 255) (180 / 255)
+
 /-- The plot, or the empty diagram if it fails. -/
 def plotD (p : Except String Marks.Plot) : 𝕋 Mark :=
   match p with
@@ -305,7 +317,18 @@ def cases : List (String × 𝕋 Mark) := [
       ("color", { field := "Cylinders" })]),
   ("plot_title", plotD <| Marks.Plot.of cars
     #[("x", { field := "Horsepower" }), ("y", { field := "Miles_per_Gallon" })]
-    (config := { title := "Cars", figsize := (200, 150) }))
+    (config := { title := "Cars", figsize := (200, 150) })),
+  -- bars: the mark, and bar charts with and without stacked colors
+  ("bar_default", scale 30 * bar {} + translate ![100, 0] * (scale 10 * bar { h := 3, w := 1, c := ![1, 2] })),
+  ("bar_horizontal", scale 20 * bar { h := 1, w := 3, orientation := .h } +
+    translate ![100, 0] * (scale 20 * bar { h := 2, w := 1, angle := π / 6 })),
+  ("plot_bar", plotD <| Marks.Plot.of sales
+    #[("x", { field := "k" }), ("y", { field := "v", domain := some (.interval 0 10) })]
+    (graphic := ({ fill_color := some steelblue } : Style) * bar { w := 30 })),
+  ("plot_bar_stacked", plotD <| Marks.Plot.of sales
+    #[("x", { field := "k" }), ("y", { field := "v", domain := some (.interval 0 20) }),
+      ("color", { field := "s" })]
+    (graphic := ({ stroke_color := some black } : Style) * bar { w := 30 }))
 ]
 
 end Test.Golden

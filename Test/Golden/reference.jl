@@ -48,6 +48,8 @@ cars = reverse(StructArray(Horsepower=[130, 165, 95, 97, 88, 90, 113, 46, 150, 6
     Cylinders=[8, 8, 4, 4, 4, 4, 4, 4, 8, 4, 4, 6]))
 series = StructArray(t=1:12, v=[1.0, 3.0, 2.0, 5.0, 4.0, 6.0, 2.0, 2.5, 3.5, 3.0, 4.5, 5.5],
     s=[fill("a", 6); fill("b", 6)])
+sales = StructArray(k=["a", "a", "b", "b", "b", "c", "d", "d"],
+    s=["p", "q", "p", "q", "r", "q", "p", "r"], v=[3.0, 5.0, 2.0, 4.0, 6.0, 7.0, 1.0, 8.0])
 plt = Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
     color=(field=:Origin,), graphic=Circle(r=5))
 plot_mark = S(:fill => :white, :stroke => :black) * Circle(r=2) + Circle() + T(2, 0) * Square()
@@ -181,6 +183,14 @@ cases = [
         y=(field=:Miles_per_Gallon,), color=(field=:Cylinders,)),
     "plot_title" => Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
         config=(title="Cars", figsize=(200, 150))),
+    # bars: the mark, and bar charts with and without stacked colors
+    "bar_default" => U(30) * Bar() + T(100, 0) * U(10) * Bar(h=3, w=1, c=[1, 2]),
+    "bar_horizontal" => U(20) * Bar(h=1, w=3, orientation=:h) +
+                        T(100, 0) * U(20) * Bar(h=2, w=1, angle=π / 6),
+    "plot_bar" => Plot(data=sales, x=(field=:k,), y=(field=:v, scale_domain=(0, 10)),
+        graphic=S(:fill => :steelblue) * Bar(w=30)),
+    "plot_bar_stacked" => Plot(data=sales, x=(field=:k,), y=(field=:v, scale_domain=(0, 20)),
+        color=(field=:s,), graphic=S(:stroke => :black) * Bar(w=30)),
 ]
 
 dir = joinpath(@__DIR__, "ref")
