@@ -680,8 +680,9 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
     the missing axis and grid are empty, and so are the angle axis and grid without `r`
     (they are drawn on the circles of `r`).
   - The labels of a quantitative angle axis are written by `showoff`, as those of the other
-    axes. Julia's `get_tickvalues(::Linear)` computes them with `showoff` and then replaces
-    them by the raw values (`5.0` for `5`).
+    axes (`1`, `2`, …). Julia's `get_tickvalues(::Linear)` computes them with `showoff` and
+    then replaces them by the raw values, so its angle axis shows `1.0`, `2.0`, … next to a
+    radius axis showing `0`, `10`, … (fixes a Julia bug).
 - `config.guide = (a_tick_flag = :in,)` of tutorial 6 is not read by Vizagrams.jl 0.2.16; it
   has no counterpart.
 - **Where:** `Vizagrams/Plot.lean` (`polarAxesGrid`, `Plot.scaledData`),

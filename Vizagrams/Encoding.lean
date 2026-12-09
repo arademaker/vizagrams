@@ -18,8 +18,8 @@ Channels are not limited to visual variables, so a scale maps a data value to an
 
 To keep specifications short, scales are inferred from "smart defaults" (§4.7.1). The thesis
 does not fix them; they follow Vizagrams.jl (`scales/inferscales.jl`,
-`encoding/inferencodings.jl`, `scales/getscales.jl`), for cartesian coordinates. The polar
-rows wait for #24.
+`encoding/inferencodings.jl`, `scales/getscales.jl`), in cartesian and in polar coordinates
+(the `coordinate` argument; the rows for `r` and `angle` apply only in polar coordinates).
 
 | Vizagrams.jl | Lean |
 |---|---|

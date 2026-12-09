@@ -8,8 +8,9 @@ compare the Lean functions with its results:
   `Categorical*`, `histrange`, `BinScale`). Colors are compared as `#RRGGBB` strings.
 
 - `Encodings.lean` (from `encodings.jl`): the inference of `Vizagrams/Encoding.lean`
-  (`infer_datatype`, `infer_xy_axis_domain_q`, `infer_scale` on each channel, and
-  `infer_encodings_data` with given domains, codomains, data types and scale types). The
+  (`infer_datatype`, `infer_xy_axis_domain_q`, `infer_scale` on each channel, also in polar
+  coordinates for `r`, `angle` and `color`, and `infer_encodings_data` with given domains,
+  codomains, data types and scale types). The
   environment also needs StructArrays.jl (and Colors.jl, as for `reference.jl`).
 - `Showoff.lean` (from `showoff.jl`): the tick labels of `Showoff.showoff` (Showoff.jl,
   through Vizagrams.jl) for the ticks Vizagrams.jl chooses and for hand-picked and random
