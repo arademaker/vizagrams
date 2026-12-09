@@ -206,3 +206,41 @@ def scaled (rows : Array (String × DataTable.Column)) : DataTable := .ofColumns
 #guard ((p₀.getscale "x").bind fun s => (s (.float 1)).bind Encodings.number?) ==
   ((p₀.scaledData.toOption.bind (·.get? 0 "x")).bind Encodings.number?)
 #guard (p₀.getscale "angle").isNone
+
+/-! ## `replot` and `context` -/
+
+/-- A plot of `b` against `a` with no color. -/
+def p₁ : Plot := plot! (Plot.of data #[("x", { field := "a" }), ("y", { field := "b" })])
+
+-- `replot(plt1, plt2)`: both plots, the second with the encodings of both (its own win) and no
+-- guides
+#guard
+  let ms := leaves (Plot.replot p₁ p₀)
+  let p₂ := ms[1]? |>.bind (·.get? Plot)
+  ms.map (·.typeName) == [``Marks.Plot, ``Marks.Plot] &&
+    (p₂.map fun p => (p.encodings.map (·.1), leafNames p.spec.ζ)) ==
+      some (#["x", "y", "color"], [])
+-- the encodings of the first plot that the second lacks are kept
+#guard
+  let ms := leaves (Plot.replot p₀ p₁)
+  ((ms[1]? |>.bind (·.get? Plot)).map fun p => p.encodings.map (·.1)) ==
+    some #["color", "x", "y"]
+-- `∘` is `replot`
+section
+open Plot
+#guard leafNames (p₀ ∘ p₁) == leafNames (Plot.replot p₀ p₁)
+end
+
+-- `context(plt, data, var, enc)`: the column `var`, where the scale of `enc` puts it
+#guard
+  let xs := (p₀.context data "a" "x").map (·.bind Encodings.number?)
+  xs == (Array.range 4).map fun i =>
+    (p₀.scaledData.toOption.bind (·.get? i "x")).bind Encodings.number?
+-- `plt(data, var, enc)`
+#guard p₀ data "b" "y" == p₀.context data "b" "y"
+-- missing for a column that is not there or a channel the plot does not encode
+#guard p₀.context data "z" "x" == Array.replicate 4 none
+#guard p₀.context data "a" "angle" == Array.replicate 4 none
+-- `context(plt, data, var)`: every channel whose field is `var`
+#guard (p₀.contextAll data "a").map (·.1) == #["x"]
+#guard (p₀.contextAll data "z").isEmpty

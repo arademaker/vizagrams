@@ -96,6 +96,10 @@ pie_labels = Plot(figsize=(300, 250), data=slices,
             S(:fill => row.color)T(x, y)TextMark(text=row.text, fontsize=8)
         end(data)
     end)
+# `replot` of two plots, as in Vizagrams.jl's `test_quickplot.jl` (with fewer points)
+rx = collect(0:0.5:10)
+replot1 = Plot(; x=rx, y=sin.(rx), graphic=Line())
+replot2 = Plot(; x=rx, y=cos.(sqrt.(rx)), color=cos.(sqrt.(rx)), graphic=Circle(; r=1))
 sales = StructArray(k=["a", "a", "b", "b", "b", "c", "d", "d"],
     s=["p", "q", "p", "q", "r", "q", "p", "r"], v=[3.0, 5.0, 2.0, 4.0, 6.0, 7.0, 1.0, 8.0])
 plt = Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
@@ -285,6 +289,7 @@ cases = [
         graphic=Line() + S(:opacity => 1)Circle()),
     "plot_pizza_slices" => pie_slices,
     "plot_pizza_labels" => pie_labels,
+    "plot_replot" => replot(replot1, replot2),
 ]
 
 dir = joinpath(@__DIR__, "ref")

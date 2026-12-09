@@ -764,6 +764,22 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   `Test/Reference/pizza.jl`), golden cases `pizza_default` and `plot_pizza` (the pie chart of
   tutorial 6).
 
+### Combining plots: `replot`, `∘` and `context` (deliberate)
+- **Julia:** `replot(plt1, plt2)` (also `plt1 ∘ plt2`) draws `plt2` over `plt1`, with the
+  encodings of both (those of `plt2` win) and no guides. `context(plt, data, var, enc)` (also
+  `plt(data, var, enc)`) maps the column `var` of `data` with the scale of the channel `enc`;
+  without `enc`, it does so for each channel whose field is `var`.
+- **Lean:** the same, with these differences:
+  - `∘` is scoped (`open Marks.Plot`), so that function composition keeps its usual meaning
+    and error messages elsewhere.
+  - `context` without `enc` is `contextAll`. It always gives a list of channels and columns;
+    Julia gives the column itself when a single channel has the field.
+  - A missing column, value or channel gives missing values; Julia fails.
+- `appendplot.jl` also holds `replot` variants that take a mark or new data, but they are
+  commented out in Vizagrams.jl 0.2.16, so they are not ported.
+- **Where:** `Vizagrams/Plot.lean` (`Plot.replot`, `Plot.context`, `Plot.contextAll`). Tests:
+  `Test/Validation/Plot.lean`; golden case `plot_replot` (from Julia's `test_quickplot.jl`).
+
 ### The background of a plot (Lean-specific)
 - **Julia:** the background is `S(:stroke => 0) * framestyle * frame`, and the stroke `0` is
   written to the SVG as it is.

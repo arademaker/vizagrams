@@ -48,6 +48,9 @@ nodes of the tree (`XAxis`, `YAxis`, `Grid`, `Legend`, `Title`), found by type.
 | `color = (field = :a, legend = (title, fmark, flag, n, pad))` | `("color", { field := "a", legend := some { title, fmark, flag, n, pad } })` |
 | `generatelegends(spec)` | `generatelegends spec` |
 | `scaledata(plt)`, `graphic(plt)` | `plt.scaledData`, `plt.graphicTree` |
+| `replot(plt1, plt2)`, `plt1 ∘ plt2` | `Plot.replot plt1 plt2`, `plt1 ∘ plt2` (`open Marks.Plot`) |
+| `context(plt, data, var, enc)`, `plt(data, var, enc)` | `plt.context data var enc`, `plt data var enc` |
+| `context(plt, data, var)`, `plt(data, var)` | `plt.contextAll data var` |
 | `getscale(plt, :angle)`, `getscale(spec, :angle)` | `plt.getscale "angle"`, `spec.getscale "angle"` (an `Option`) |
 | `IdScale()` | `Scale.identity` |
 | `getmark(XAxis, plt)`, `replacemark(Frame, m, plt)`, … | `getmark XAxis plt`, `replacemark Frame m plt`, … (`Vizagrams/TreeManipulation.lean`) |
@@ -414,6 +417,44 @@ def Plot.ζ (p : Plot) : 𝕋 Mark := ((p.spec : Mark) : 𝕋 Mark) + p.graphicT
 instance : MarkZeta Plot := ⟨Plot.ζ⟩
 
 instance : Coe Plot Mark := ⟨Mark.mk⟩
+
+namespace Plot
+
+/-- `plt1` with the graphic of `plt2` drawn over it (`replot(plt1, plt2)`, `plt1 ∘ plt2`). `plt2`
+gets the encodings of `plt1` it does not have (its own win), and a configuration with no
+guides (`config = (guide = NilD(),)`), so that only its graphic is drawn; its data is scaled
+with its own scales, as in Julia. -/
+def replot (plt1 plt2 : Plot) : 𝕋 Mark :=
+  let encodings := plt1.encodings.filter (fun (k, _) => !plt2.encodings.any (·.1 == k)) ++
+    plt2.encodings
+  let plt2 : Plot := { plt2 with spec := { encodings, config := { guide := some NilD } } }
+  ((plt1 : Mark) : 𝕋 Mark) + ((plt2 : Mark) : 𝕋 Mark)
+
+/-- `plt1 ∘ plt2` is `replot plt1 plt2`. Scoped, so that function composition keeps its own
+error messages elsewhere: write `open Marks.Plot` to use it. -/
+scoped infixr:90 " ∘ " => replot
+
+/-- The values of the column `var` of `data`, mapped by the scale of the channel `enc` of the
+plot (`context(plt, data, var, enc)`, `plt(data, var, enc)`): where they are in the plot.
+Missing where the column or the value is, or the plot does not encode `enc`. -/
+def context (p : Plot) (data : DataTable) (var enc : String) : Array (Option Value) :=
+  let col := ((data.column? var).map (·.values)).getD (Array.replicate data.nrows none)
+  match p.getscale enc with
+  | some s => col.map (·.bind s)
+  | none => col.map fun _ => none
+
+/-- The values of the column `var` of `data`, mapped by the scale of each channel whose field
+is `var` (`context(plt, data, var)`, `plt(data, var)`), with the channel. Julia gives the
+column itself when there is a single such channel. -/
+def contextAll (p : Plot) (data : DataTable) (var : String) :
+    Array (String × Array (Option Value)) :=
+  (p.encodings.filter (·.2.field == var)).map fun (k, _) => (k, p.context data var k)
+
+/-- `plt data var enc` is `plt.context data var enc` (`plt(data, var, enc)`). -/
+instance : CoeFun Plot (fun _ => DataTable → String → String → Array (Option Value)) :=
+  ⟨context⟩
+
+end Plot
 
 /-- The plot of columns given by their values (`plot(x = [...], y = [...])`, or `Plot(x =
 [...], …)`, of Julia, with no data): each channel gets a column of the same name, which is its

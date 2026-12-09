@@ -152,6 +152,19 @@ def radar : DataTable := .ofColumns! #[
 def radarAngles : Encodings.Codomain :=
   .values ((Encodings.linspace 0 (2 * π) 7).pop.map .float)
 
+/-- `0:0.5:10`, for `replot`. -/
+def rx : Array Float := (Array.range 21).map (·.toFloat * 0.5)
+
+/-- The two plots of `replot` in Vizagrams.jl's `test_quickplot.jl` (with fewer points). -/
+def replot1 : Except String Marks.Plot :=
+  Marks.plot #[("x", .of rx), ("y", .of (rx.map Float.sin))]
+      (graphic := GraphicExpression.lineplot (detail := none))
+def replot2 : Except String Marks.Plot :=
+  Marks.plot #[("x", .of rx),
+      ("y", .of (rx.map fun x => Float.cos (Float.sqrt x))),
+      ("color", .of (rx.map fun x => Float.cos (Float.sqrt x)))]
+      (graphic := GraphicExpression.scatter (Prim.circle 1 : Mark))
+
 /-- Measures for a histogram. -/
 def measures : Array Float := #[12.65, 12.98, 10.8, 8.23, 7.75, 9.91, 12.85, 13.97, 12.36, 9.62, 8.38, 9.89, 12.89, 14.72, 13.83, 11.14, 9.24, 10.0, 12.82, 15.24, 15.13, 12.72, 10.34, 10.28, 12.73, 15.54, 16.24, 14.31, 11.63, 10.79, 12.66, 15.65, 17.12, 15.84, 13.09, 11.52, 12.69, 15.64, 17.77, 17.24]
 
@@ -439,7 +452,10 @@ def cases : List (String × 𝕋 Mark) := [
     (config := { figsize := (300, 300), coordinate := some .polar })),
   -- the pie charts of tutorial 6 built from `Slice` (`Test/Tutorials/Polar.lean`)
   ("plot_pizza_slices", ((Tutorials.Polar.slicePlt : Mark) : 𝕋 Mark)),
-  ("plot_pizza_labels", ((Tutorials.Polar.labelPlt : Mark) : 𝕋 Mark))
+  ("plot_pizza_labels", ((Tutorials.Polar.labelPlt : Mark) : 𝕋 Mark)),
+  ("plot_replot", match replot1, replot2 with
+    | .ok p1, .ok p2 => Marks.Plot.replot p1 p2
+    | _, _ => NilD)
 ]
 
 end Test.Golden
