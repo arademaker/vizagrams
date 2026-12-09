@@ -204,8 +204,11 @@ def cases : List (String × 𝕋 Mark) := [
       Marks.Grid) : Mark) +
     (({ size := (90, 60) } : Marks.Frame) : Mark) + translate ![45, 30] * (Prim.circle 12 : Mark)),
   ("xaxis_linear", Axes.inferxaxis sx (title := "Horsepower")),
-  ("yaxis_linear", Axes.inferyaxis sy (title := "Miles_per_Gallon") (titleangle := π / 2)
-    (nticks := 5)),
+  -- (drawn with the `YAxis` mark, whose `ζ` is `inferyaxis`)
+  ("yaxis_linear",
+    let a : Marks.YAxis :=
+      { scale := sy, title := "Miles_per_Gallon", titleangle := π / 2, nticks := 5 }
+    ((a : Mark) : 𝕋 Mark)),
   ("xaxis_categorical", Axes.inferxaxis sc (title := "Origin")),
   ("xaxis_custom", Axes.inferxaxis sx (title := "Acceleration")
     (tickvalues := some #[.float 0, .float 2.5, .float 5, .float 7.5, .float 10])
@@ -219,8 +222,31 @@ def cases : List (String × 𝕋 Mark) := [
       Marks.Grid) : Mark) +
     (({ positions := #[10, 20, 30, 40].map fun t => ![0, lsy t], l := 300, angle := 0 } :
       Marks.Grid) : Mark) +
-    Axes.inferxaxis sx (title := "Horsepower") (nticks := 5) +
-    Axes.inferyaxis sy (title := "Miles_per_Gallon") (titleangle := π / 2) (nticks := 5))
+    (({ scale := sx, title := "Horsepower", nticks := 5 } : Marks.XAxis) : Mark) +
+    let a : Marks.YAxis :=
+      { scale := sy, title := "Miles_per_Gallon", titleangle := π / 2, nticks := 5 }
+    (a : Mark)),
+  -- legends: categorical colors, sizes, a color bar, categories mapped to sizes
+  ("legend_categorical",
+    let sc : Encodings.Scale := .categoricalColor
+      (Scales.CategoricalColor.between #[.string "USA", .string "Europe", .string "Japan"] red blue)
+    let l : Marks.Legend := { scale := sc, fmark := Marks.Legend.color_circle, title := "Origin" }
+    (l : Mark)),
+  ("legend_size",
+    let l : Marks.Legend := { scale := .linear { domain := (0, 100), codomain := (2, 10) },
+                              fmark := Marks.Legend.size_circle, title := "Weight" }
+    (l : Mark)),
+  ("legend_colorbar",
+    let sc : Encodings.Scale := .linearColor (Scales.LinearColor.between (0, 50) blue red)
+    let l : Marks.Legend :=
+      { scale := sc, fmark := Marks.Legend.size_circle, title := "Horsepower" }
+    (l : Mark)),
+  ("legend_categorical_size",
+    let sc : Encodings.Scale :=
+      .categorical { domain := #[.int 4, .int 6, .int 8], codomain := (2, 8) }
+    let l : Marks.Legend :=
+      { scale := sc, fmark := Marks.Legend.size_circle, title := "Cylinders", pad := 8 }
+    (l : Mark))
 ]
 
 end Test.Golden

@@ -10,11 +10,16 @@ These tests check that Vizagrams in Lean draws the same pictures as
   `fill_rgba`; `opacity_thesis` is Code 5.5 of the thesis without its text), of text
   (`text_*`, `textmark_*`), of arrows (`arrow_*`), of alignment (`align_corners`,
   `textmark_align_title`) and of guides (`frame_default`, `frame_styled`, `grid_lines`,
-  `xaxis_*`, `yaxis_*`, `axes_plot`).
-- Cases with text (`text_*`, `textmark_*` and the axes) compare bounding boxes with a relative tolerance of 0.1%, since Lean uses
+  `xaxis_*`, `yaxis_*`, `axes_plot`, `legend_*`). `yaxis_linear` and `axes_plot` are drawn
+  in Lean with the `XAxis` and `YAxis` marks, the other axis cases with `inferxaxis` and
+  `inferyaxis`.
+- Cases with text (`text_*`, `textmark_*`, the axes and the legends) compare bounding boxes with a relative tolerance of 0.1%, since Lean uses
   Adobe's AFM metrics and Julia a Helvetica font file (see `DEVIATIONS.md`). Their pixels
   match when the renderer's Helvetica is the one both sides measured; CI installs
   `fonts-urw-base35` (Nimbus Sans) for this.
+- Julia measures bold text with the regular font, so its boxes of `legend_colorbar` and
+  `legend_categorical_size`, whose widest text is the bold title, are too narrow. For them
+  the right edge of Lean's box may be larger (`BOLD_RIGHT_EDGE_CASES`).
 - The grid lines are dotted in Lean and dashed with `2` in Julia, so `grid_lines` and
   `axes_plot` differ in 0.03% and 0.06% of the pixels (see `DEVIATIONS.md`, "Dashed
   strokes").
