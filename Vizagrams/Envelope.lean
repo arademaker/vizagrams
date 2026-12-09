@@ -539,4 +539,41 @@ notation:70 A " ↑[" g "] " B => v_stack_up_marks    A B g
 notation:70 A " ↓[" g "] " B => v_stack_down_marks  A B g
 notation:70 A " ↗[" v ", " g "]" B => A + envelope_position_marks A v B g
 
+/-- The transformation that `beside` applies to `𝕄₂` to put it against `𝕄₁` in direction
+`v`, followed by `g` (`beside_transform(d1, d2, v; g)` of Vizagrams.jl): `g * translate ((e₁ +
+e₂) • v)`, with `e₁` the envelope of `𝕄₁` in direction `v` and `e₂` that of `𝕄₂` in direction
+`-v`. Just `g` if either tree is empty. Unlike `→[gap]`, `g` can be any transformation: the
+legends move each label right of the entries and a little up, with `g = translate ![3, 0.5]`.
+-/
+def beside_transform (𝕄₁ : 𝕋 Mark) (𝕄₂ : 𝕋 Mark) (v : Vec2) (g : Mat2Vec2 := identity) :
+    Mat2Vec2 :=
+  match envelope_array? (flat 𝕄₁) v, envelope_array? (flat 𝕄₂) (-v) with
+  | some e₁, some e₂ => g * translate ((e₁ + e₂) • v)
+  | _, _ => g
+
+/-- The transformation that puts `𝕄₂` to the right of `𝕄₁`, then `g` (`bright`). -/
+def bright (𝕄₁ : 𝕋 Mark) (𝕄₂ : 𝕋 Mark) (g : Mat2Vec2 := identity) : Mat2Vec2 :=
+  beside_transform 𝕄₁ 𝕄₂ ![1, 0] g
+/-- The transformation that puts `𝕄₂` to the left of `𝕄₁`, then `g` (`bleft`). -/
+def bleft (𝕄₁ : 𝕋 Mark) (𝕄₂ : 𝕋 Mark) (g : Mat2Vec2 := identity) : Mat2Vec2 :=
+  beside_transform 𝕄₁ 𝕄₂ ![-1, 0] g
+/-- The transformation that puts `𝕄₂` above `𝕄₁`, then `g` (`btop`). -/
+def btop (𝕄₁ : 𝕋 Mark) (𝕄₂ : 𝕋 Mark) (g : Mat2Vec2 := identity) : Mat2Vec2 :=
+  beside_transform 𝕄₁ 𝕄₂ ![0, 1] g
+/-- The transformation that puts `𝕄₂` below `𝕄₁`, then `g` (`bbottom`). -/
+def bbottom (𝕄₁ : 𝕋 Mark) (𝕄₂ : 𝕋 Mark) (g : Mat2Vec2 := identity) : Mat2Vec2 :=
+  beside_transform 𝕄₁ 𝕄₂ ![0, -1] g
+
+/-- The bounding box of `𝕄` drawn as a rectangle, by default with a blue stroke and no fill
+(`rectboundingbox(d, s)` of Vizagrams.jl); the empty diagram if `𝕄` is empty. -/
+def rectboundingbox (𝕄 : 𝕋 Mark)
+    (s : Sty.Style := { fill_opacity := some 0, stroke_color := some (.rgb 0 0 1) }) :
+    𝕋 Mark.{0} :=
+  let ps := flat 𝕄
+  if ps.isEmpty then NilD else
+  let b := bounding_box_prims ps
+  let w := b.upper.x - b.lower.x
+  let h := b.upper.y - b.lower.y
+  s * 𝕋.pure (Mark.mk (Prim.rect h w ((1 / 2 : Float) • (b.lower + b.upper))))
+
 end Envelope

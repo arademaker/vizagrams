@@ -49,7 +49,10 @@ Status: **deliberate** means chosen to fit the thesis better or to use what Lean
     so golden cases with text compare bounding boxes with a relative tolerance of 0.1%
     (`scripts/golden.py`, `TEXT_CASES`);
   - bold text (`font_weight := some .bold`) is measured with the bold metrics. Julia ignores
-    the weight and measures the regular font.
+    the weight and measures the regular font, so its bounding box of a bold title is too
+    narrow (it cuts the last letter of the legend title "Horsepower"). The golden cases whose
+    widest text is a bold legend title (`BOLD_RIGHT_EDGE_CASES` in `scripts/golden.py`) let
+    the right edge of Lean's box be larger; their pixels match.
 - **Where:** `Vizagrams/Text.lean`, `Vizagrams/Envelope.lean` (`text_corners`,
   `envelope_prim`).
 
@@ -156,6 +159,11 @@ the first copy's gradient, so the second copy's points are ignored. Give each co
 values of different universes are combined with `ulift` (`Vizagrams/Mark.lean`). Nothing in
 the thesis corresponds to this.
 
+The functions that build diagrams around marks given by the user (`inferxaxis`,
+`inferyaxis`, `Legends.inferlegendmark`) work in any universe. When their result is not used
+where its universe is known (in `#eval` or `#guard`), give it: `(Axes.inferxaxis s : 𝕋
+Mark.{0})`.
+
 ### Arrow: no assertions, the type of the head is a parameter (deliberate, Lean-specific)
 - **Julia:** `Arrow` asserts at least two points and a non-negative head size. Its head mark
   is any mark, and its head style is a style, a transformation or both.
@@ -199,6 +207,46 @@ the thesis corresponds to this.
   the empty diagram.
 - **Where:** `Vizagrams/Marks/Frame.lean`, `Vizagrams/Marks/Grid.lean`. Tests:
   `Test/Validation/Guides.lean`.
+
+### Axes are marks, as in the thesis (deliberate)
+- **Thesis:** a plot is a tree of marks: the figure on specification, assembly and display
+  shows `Frame`, `XAxis`, `YAxis` and `Title` as nodes of the plot's `𝕋 Mark`, with
+  `struct XAxis <: Mark` and its `θ`.
+- **Julia:** `XAxis`, `YAxis`, `Axis` and `Tick` marks exist and are exported, but `Plot`
+  does not use them since the "respec" refactor of July and August 2024 (commits `a44837b`,
+  `4e0e9f6`, `102466b`). The axes are built by the functions `inferxaxis` and
+  `inferyaxis`, so the plot's tree has no axis node, and the tests that looked for one are
+  commented out. Before the refactor, the grids searched the tree for the `Tick` marks (and,
+  for the y axis, a rotated x axis, undid the rotation). The functions build the axes from
+  the scale instead. Asked upstream in Vizagrams.jl#109.
+- **Lean:** both. `inferxaxis` and `inferyaxis` are ported as they are. The marks
+  `XAxisOf K L T` and `YAxisOf K L T` hold the same arguments and draw with them, so a plot
+  can have axis nodes, found by type, and its drawing is the one of Julia. Julia's general
+  `Axis` and `Tick` marks, which `Plot` does not use, are not ported.
+- **Where:** `Vizagrams/Axes.lean`. Tests: `Test/Validation/Legend.lean`, golden cases
+  `yaxis_linear` and `axes_plot` (drawn with the marks).
+
+### Marks inside axes and legends have their own types (deliberate, Lean-specific)
+- **Julia:** the tick mark, the axis line and the title of an axis can be any mark, and the
+  entries of a legend are drawn by any function from a value to a mark (`fmark`), by default
+  `x -> U(x)Circle()`.
+- **Lean:** as for the head of `ArrowOf H` (see "Arrow" above), their types are parameters:
+  `XAxisOf K L T` (tick, line, title) with `XAxis := XAxisOf Prim Arrow TextMark`, and
+  `LegendOf H` with `fmark : Value → H` and `Legend := LegendOf Prim`. A structure holding
+  any `Mark` would live one universe up. `none` gives Julia's default tick, line and title.
+  `fmark` has no default; `Legend.size_circle` and `Legend.color_circle` are Julia's marks
+  for sizes and colors. Julia's `x -> U(x)Circle()` scales a unit circle; `size_circle` is
+  a circle of radius `x`, which draws the same.
+- **Where:** `Vizagrams/Axes.lean`, `Vizagrams/Legend.lean`. Tests:
+  `Test/Validation/Legend.lean`.
+
+### Legends (deliberate)
+- **Julia:** `Legend(; …, extra = (n, pad))` passes `extra` to `inferlegendmark`; for a
+  color bar this is an error, and `setcolorbar` ignores its width argument (always 20).
+- **Lean:** `n` and `pad` are fields; a color bar ignores them (and its width is 20, as in
+  Julia). `generatelegends` (the legends of a plot, in columns of two) comes with `Spec` and
+  `Plot` (plan 5c), since it reads the plot's encodings in order.
+- **Where:** `Vizagrams/Legend.lean`.
 
 ### Axes of scales without positions (deliberate)
 - **Julia:** `inferxaxis` and `inferyaxis` draw the axis line along the scale's codomain, and

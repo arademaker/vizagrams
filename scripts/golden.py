@@ -35,8 +35,12 @@ BBOX_TOL = 1e-5
 # Cases with text: Lean measures text with Adobe's AFM metrics of Helvetica, Julia with the
 # glyphs of a Helvetica font file, which differ by up to about 0.01 em. Their bounding boxes
 # are compared with a tolerance relative to the size of the box.
-TEXT_CASES = ("text_", "textmark_", "xaxis_", "yaxis_", "axes_")
+TEXT_CASES = ("text_", "textmark_", "xaxis_", "yaxis_", "axes_", "legend_")
 TEXT_BBOX_REL_TOL = 1e-3
+# Cases whose widest text is bold (a legend title): Julia measures bold text with the regular
+# font, Lean with the bold one (DEVIATIONS.md, "Text is measured with Adobe's font metrics").
+# The right edge of Lean's box may be larger than Julia's; the other edges must match.
+BOLD_RIGHT_EDGE_CASES = ("legend_colorbar", "legend_categorical_size")
 
 # ImageMagick 7 has one `magick` command; version 6 (Ubuntu) has `compare` and `convert`.
 IM7 = shutil.which("magick") is not None
@@ -101,7 +105,11 @@ def main():
         tol = BBOX_TOL
         if name.startswith(TEXT_CASES):
             tol = max(tol, TEXT_BBOX_REL_TOL * max(rb[2] - rb[0], rb[3] - rb[1]))
-        bbox_ok = lb is not None and all(abs(x - y) < tol for x, y in zip(rb, lb))
+        if name in BOLD_RIGHT_EDGE_CASES:
+            bbox_ok = lb is not None and all(abs(rb[i] - lb[i]) < tol for i in (0, 1, 3)) \
+                and lb[2] >= rb[2] - tol
+        else:
+            bbox_ok = lb is not None and all(abs(x - y) < tol for x, y in zip(rb, lb))
         ref_svg = (REF / f"{name}.svg").read_text()
         lean_svg = (out / f"{name}.svg").read_text()
         vb = viewbox(ref_svg)

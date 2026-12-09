@@ -57,7 +57,8 @@ The Vizagrams library is organized into the following core modules:
 - **[Data](Vizagrams/Data.lean)** - The `Dataset` class through which graphic expressions split (`rows`, `groupBy`), sort (`orderBy`) and read (`column?`) their data.
 
 - **[Encoding](Vizagrams/Encoding.lean)** - Encodings (thesis §4.7.1): a channel, a field and a scale. `inferEncodings` infers the scales as Vizagrams.jl does (level of measurement, domain, codomain, scale type), and `scaleData` gives the scaled dataset, one column per channel.
-- **[Axes](Vizagrams/Axes.lean)** - Axes of a scale: `get_tickvalues` (round numbers inside the codomain for a linear scale, the categories for a categorical one, with labels from `showoff`), and `inferxaxis`/`inferyaxis` (axis line, ticks with labels, centered title).
+- **[Axes](Vizagrams/Axes.lean)** - Axes of a scale: `get_tickvalues` (round numbers inside the codomain for a linear scale, the categories for a categorical one, with labels from `showoff`), `inferxaxis`/`inferyaxis` (axis line, ticks with labels, centered title), and the marks `XAxis`/`YAxis` that draw them, as in the thesis.
+- **[Legend](Vizagrams/Legend.lean)** - The `Legend` mark (`LegendOf H`): a bold title and the entries of a scale (a mark and a label per category or value) or a color bar.
 
 - **[DataTable](DataTable.lean)** - A separate library (`lake build DataTable`) of typed data tables, independent of Vizagrams: columns of `Int`, `Float`, `String` or `Bool` with missing values, `groupBy`, `orderBy`, `unique` and CSV reading. It is the first instance of `Dataset`.
 

@@ -9,7 +9,7 @@
 # Each case is a diagram of the Vizagrams.jl README, of the tutorial "Basics of Diagram
 # Drawing" (docs/src/tutorials/1_basics.md, block number in the name), or a check of the
 # default style (`default_*`), or a check of opacity, text, arrows, alignment or guides
-# (frames, grids, axes). `Test/Golden/Cases.lean`
+# (frames, grids, axes, legends). `Test/Golden/Cases.lean`
 # has the same diagrams in Lean. For every case this writes `ref/<name>.svg` and a line
 # `<name> xmin ymin xmax ymax` (Julia's `boundingbox`) in `ref/bboxes.tsv`.
 
@@ -143,6 +143,15 @@ cases = [
                    Grid(positions=[[0, sy(t)] for t in 10:10:40], l=300, angle=0) +
                    Vizagrams.inferxaxis(sx; title="Horsepower", nticks=5) +
                    Vizagrams.inferyaxis(sy; title="Miles_per_Gallon", titleangle=π / 2, nticks=5),
+    # legends: categorical colors, sizes, a color bar, categories mapped to sizes
+    "legend_categorical" => Legend(scale=Categorical(domain=["USA", "Europe", "Japan"],
+            codomain=(:red, :blue)), fmark=x -> S(:fill => x)Circle(r=3), title="Origin"),
+    "legend_size" => Legend(scale=Linear(domain=(0, 100), codomain=(2, 10)),
+        fmark=x -> U(x)Circle(), title="Weight"),
+    "legend_colorbar" => Legend(scale=Linear(domain=(0, 50), codomain=(:blue, :red)),
+        title="Horsepower"),
+    "legend_categorical_size" => Legend(scale=Categorical(domain=[4, 6, 8], codomain=(2, 8)),
+        fmark=x -> U(x)Circle(), title="Cylinders", extra=(pad=8,)),
 ]
 
 dir = joinpath(@__DIR__, "ref")

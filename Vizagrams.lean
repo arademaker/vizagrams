@@ -21,3 +21,4 @@ import Vizagrams.Ticks
 import Vizagrams.Scales
 import Vizagrams.Encoding
 import Vizagrams.Axes
+import Vizagrams.Legend
