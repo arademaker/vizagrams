@@ -139,6 +139,18 @@ def slices : DataTable := .ofColumns! #[
   ("y", .of #[(10 : Int), 10, 20, 10, 20, 30]),
   ("k", .of #["key1", "key2", "key3", "key4", "key5", "key6"])]
 
+/-- The data of the radar plots of tutorial 6 (with the columns `d` and `e` of Julia's
+`Random.seed!(4)`). -/
+def radar : DataTable := .ofColumns! #[
+  ("y", .of #[(10 : Int), 10, 20, 10, 20, 30]),
+  ("k", .of #["key1", "key2", "key3", "key4", "key5", "key6"]),
+  ("d", .of #[(1 : Int), 1, 1, 1, 0, 0]),
+  ("e", .of #[(1 : Int), 3, 2, 3, 2, 3])]
+
+/-- The angles of the six keys of `radar`, `range(0, 2π, length = 7)` without the last. -/
+def radarAngles : Encodings.Codomain :=
+  .values ((Encodings.linspace 0 (2 * π) 7).pop.map .float)
+
 /-- Measures for a histogram. -/
 def measures : Array Float := #[12.65, 12.98, 10.8, 8.23, 7.75, 9.91, 12.85, 13.97, 12.36, 9.62, 8.38, 9.89, 12.89, 14.72, 13.83, 11.14, 9.24, 10.0, 12.82, 15.24, 15.13, 12.72, 10.34, 10.28, 12.73, 15.54, 16.24, 14.31, 11.63, 10.79, 12.66, 15.65, 17.12, 15.84, 13.09, 11.52, 12.69, 15.64, 17.77, 17.24]
 
@@ -401,7 +413,29 @@ def cases : List (String × 𝕋 Mark) := [
                   domain := some (.interval 0 14)
                   codomain := some (.interval 0 (2 * π)) }),
       ("r", { field := "y", codomain := some (.interval 80 120) })]
-    (graphic := pizza {}) (config := { figsize := (300, 250) }))
+    (graphic := pizza {}) (config := { figsize := (300, 250) })),
+  -- the radar plots of tutorial 6, in polar coordinates
+  ("plot_radar", plotD <| Marks.Plot.of radar
+    #[("r", { field := "y"
+              datatype := some .quantitative
+              domain := some (.interval 0 30)
+              codomain := some (.interval 0 150) }),
+      ("angle", { field := "k", datatype := some .nominal, codomain := some radarAngles })]
+    (graphic := ((Prim.polygon #[![0, 0], ![1, 0], ![0, 1]] : Mark) : 𝕋 Mark) +
+      ({ fill_color := some steelblue, opacity := some 1 } : Style) *
+        ((Prim.circle 10 : Mark) : 𝕋 Mark))
+    (config := { figsize := (300, 300), coordinate := some .polar })),
+  ("plot_radar_donut", plotD <| Marks.Plot.of radar
+    #[("r", { field := "y"
+              datatype := some .quantitative
+              domain := some (.interval 0 40)
+              codomain := some (.interval 70 150) }),
+      ("angle", { field := "k", datatype := some .nominal, codomain := some radarAngles }),
+      ("color", { field := "d", datatype := some .nominal }),
+      ("size", { field := "e", datatype := some .quantitative })]
+    (graphic := ((Prim.polyline #[![0, 0], ![1, 1]] : Mark) : 𝕋 Mark) +
+      ({ opacity := some 1 } : Style) * ((Prim.circle 1 : Mark) : 𝕋 Mark))
+    (config := { figsize := (300, 300), coordinate := some .polar }))
 ]
 
 end Test.Golden

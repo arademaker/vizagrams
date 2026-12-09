@@ -65,6 +65,9 @@ measures = [12.65, 12.98, 10.8, 8.23, 7.75, 9.91, 12.85, 13.97, 12.36, 9.62, 8.3
 scores = StructArray(g=repeat(["a", "b", "c"], inner=8),
     v=[3.0, 5.0, 4.0, 6.0, 5.5, 4.5, 9.0, 5.0, 7.0, 8.0, 6.5, 7.5, 9.5, 8.5, 7.0, 2.0,
        4.0, 4.5, 3.0, 5.0, 4.0, 3.5, 4.5, 6.0])
+# the data of tutorial 6, with the columns `d` and `e` of `Random.seed!(4)`
+radar = StructArray(y=[10, 10, 20, 10, 20, 30], k=["key1", "key2", "key3", "key4", "key5", "key6"],
+    d=[1, 1, 1, 1, 0, 0], e=[1, 3, 2, 3, 2, 3])
 slices = StructArray(x=[1, 2, 3, 5, 1, 2], y=[10, 10, 20, 10, 20, 30],
     k=["key1", "key2", "key3", "key4", "key5", "key6"])
 sales = StructArray(k=["a", "a", "b", "b", "b", "c", "d", "d"],
@@ -241,6 +244,19 @@ cases = [
             angle=(field=:x, datatype=:q, scale_domain=(0, sum(slices.x)), scale_range=(0, 2π)),
             r=(field=:y, scale_range=(80, 120))),
         graphic=Pizza()),
+    # the radar plots of tutorial 6, in polar coordinates
+    "plot_radar" => Plot(figsize=(300, 300), data=radar, config=(coordinate=:polar,),
+        encodings=(r=(field=:y, datatype=:q, scale_domain=(0, 30), scale_range=(0, 150)),
+            angle=(field=:k, datatype=:n,
+                scale_range=collect(range(0, 2π, length=7))[begin:end-1])),
+        graphic=Polygon() + S(:fill => :steelblue, :opacity => 1)Circle(r=10)),
+    "plot_radar_donut" => Plot(figsize=(300, 300), data=radar,
+        config=(guide=(a_tick_flag=:in,), coordinate=:polar),
+        encodings=(r=(field=:y, datatype=:q, scale_domain=(0, 40), scale_range=(70, 150)),
+            angle=(field=:k, datatype=:n,
+                scale_range=collect(range(0, 2π, length=7))[begin:end-1]),
+            color=(field=:d, datatype=:n), size=(field=:e, datatype=:q)),
+        graphic=Line() + S(:opacity => 1)Circle()),
 ]
 
 dir = joinpath(@__DIR__, "ref")

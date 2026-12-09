@@ -501,8 +501,10 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   to the table first (`DataTable.addColumn`). With no data, a plot of columns given by their
   values (`plot(x = [...], y = [...])`) is `plot #[("x", .of xs), ("y", .of ys)]`
   (`Vizagrams/Plot.lean`), which names each column after its channel, as Julia does.
-- Only cartesian coordinates: the polar rows of `infer_domain` and `infer_codomain` (`r`,
-  `angle`) wait for #24.
+- Julia applies the rows of `infer_domain` and `infer_codomain` for `x` and `y` only in
+  cartesian coordinates; Lean applies them whatever the coordinates (a polar plot has no `x`
+  or `y` encoding). The polar rows for `r` and `angle` apply only in polar coordinates, as in
+  Julia.
 - No date columns (see "Data" and #54), so no `Date`/`DateTime` rows in `infer_datatype`.
 - Julia's `scale_range` is the same as `scale_codomain`; Lean has only `codomain`.
 - **Where:** `Vizagrams/Encoding.lean`.
@@ -627,12 +629,13 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   rows with a missing coordinate.
 - **Where:** `Vizagrams/Graphics.lean`. Tests: `Test/Validation/Plot.lean`.
 
-### Graphics inferred from a mark (limitation)
+### Graphics inferred from a mark (deliberate)
 - **Julia:** a `Line` gives a line plot, a `Polygon` a polygon per color, a `Bar` a bar
   chart, a `Pizza` a pie chart, an `Area` an area chart, and any other mark a scatter plot.
-- **Lean:** a line (a polyline primitive) gives a line plot, a `Bar` a bar chart, a `Hist`
-  a histogram, an `Area` an area chart, a `BoxPlot` box plots, a `Pizza` a pie chart, and
-  any other mark a scatter plot. Polygons wait for #24.
+- **Lean:** the same: a line (a polyline primitive) gives a line plot, a polygon (a polygon
+  primitive) a polygon per color (see "Polygons"), a `Bar` a bar chart, a `Hist` a
+  histogram, an `Area` an area chart, a `BoxPlot` box plots, a `Pizza` a pie chart, and any
+  other mark a scatter plot.
 - A bar chart sorts the colors of a stack in descending order where Julia sorts them in
   ascending order: with `∑` combining in the order of the data (see "`∑` combines the
   pieces in the order of the data"), this gives Julia's tree, with the first color on top.
@@ -654,6 +657,38 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 - **Where:** `Vizagrams/Marks/Hist.lean`, `Vizagrams/Graphics.lean` (`hist`). Tests:
   `Test/Validation/Hist.lean`; against Julia `Test/Reference/Hist.lean` (from
   `Test/Reference/hist.jl`), golden cases `hist_default` and `plot_hist`.
+
+### Polygons (deliberate, fixes a Julia bug)
+- **Julia:** the graphic of a `Polygon` (`GraphicExpression(::Polygon)`) draws a polygon per
+  color, with `getcol(rows, :color, :steelblue)` as its fill and stroke. With a color column,
+  that is the whole column of the group, which is written to the SVG as a list
+  (`fill: ["#FFAE34", …]`), which is not a valid SVG color.
+- **Lean:** the color of the first row of the group, as the other graphics use it.
+- **Where:** `Vizagrams/Graphics.lean` (`polygons`). Tests: `Test/Validation/Polar.lean`;
+  golden case `plot_radar`.
+
+### Polar plots (deliberate)
+- **Julia:** `coordinate = :polar` in `config` makes a plot polar: the scales of `r` and
+  `angle` get their polar defaults, `ζ(plot)` adds the columns `x` and `y` of the points to
+  the scaled data before drawing it, and the guides are a radius axis, an angle axis and
+  their grids (`polar_axes_grid_config`).
+- **Lean:** the same, with these differences:
+  - The columns `x` and `y` are added by `Plot.scaledData`, which `ζ(plot)` uses. Julia adds
+    them only in `ζ(plot)`, so its `scaledata(plt)` and `graphic(plt)` differ from what is
+    drawn; here they are the same.
+  - Julia fails on a polar plot without an `r` encoding, or with an `angle` one alone. Here
+    the missing axis and grid are empty, and so are the angle axis and grid without `r`
+    (they are drawn on the circles of `r`).
+  - The labels of a quantitative angle axis are written by `showoff`, as those of the other
+    axes. Julia's `get_tickvalues(::Linear)` computes them with `showoff` and then replaces
+    them by the raw values (`5.0` for `5`).
+- `config.guide = (a_tick_flag = :in,)` of tutorial 6 is not read by Vizagrams.jl 0.2.16; it
+  has no counterpart.
+- **Where:** `Vizagrams/Plot.lean` (`polarAxesGrid`, `Plot.scaledData`),
+  `Vizagrams/Axes.lean` (`inferraxis`, `inferangleaxis`), `Vizagrams/Encoding.lean`
+  (`inferDomain`, `inferCodomain`). Tests: `Test/Validation/Polar.lean`; against Julia
+  `Test/Reference/Encodings.lean` (from `Test/Reference/encodings.jl`), golden cases
+  `plot_radar` and `plot_radar_donut` (the radar plots of tutorial 6).
 
 ### Areas (deliberate)
 - **Julia:** `Area(; pts, …)` fails on an area without points (`pts[1]`). Its graphic,

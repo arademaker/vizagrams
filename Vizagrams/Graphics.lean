@@ -28,12 +28,13 @@ expressions here read those columns by name:
 - `hist` draws the histogram of the columns `x` and `y`;
 - `areas` draws an area through the points `(x, y)` of each color;
 - `boxplots` draws a box plot of `y` for each value of `x`;
-- `pizzas` draws a pie chart of `angle`.
+- `pizzas` draws a pie chart of `angle`;
+- `polygons` draws a polygon through the points `(x, y)` of each color.
 
 A mark given as the graphic of a plot is turned into a graphic expression by `ofTree`, as
 Julia's `GraphicExpression(mark)` does: a line becomes a line plot, a `Bar` a bar chart, a
 `Hist` a histogram, an `Area` an area chart, a `BoxPlot` box plots, a `Pizza` a pie chart,
-any other mark a scatter plot, and a tree is taken apart (`a + b` gives the sum of the graphics of `a` and `b`; `h * t`
+a polygon a polygon per color, any other mark a scatter plot, and a tree is taken apart (`a + b` gives the sum of the graphics of `a` and `b`; `h * t`
 gives `h ▷` the graphic of `t`). A diagram used whole as the mark of a scatter is wrapped in
 `Mark.mk` first (Code 5.11, `graphic = Mark(d)`).
 
@@ -46,13 +47,13 @@ gives `h ▷` the graphic of `t`). A diagram used whole as the mark of a scatter
 | `GraphicExpression(area::Area)` | `areas area` |
 | `GraphicExpression(box::BoxPlot)` | `boxplots` |
 | `GraphicExpression(p::Pizza)` | `pizzas p` |
+| `GraphicExpression(p::Polygon)` | `polygons` |
 | `GraphicExpression(mark)` | `GraphicExpression.ofTree t`, `ofMark m` |
 | `h ▷ d`, `h ▷ Σ` | `h ▷ d`, `h ▷ Σ` |
 | `mark + Σ`, `Σ + mark` | `mark + Σ`, `Σ + mark` |
 
 Differences from Vizagrams.jl (see `DEVIATIONS.md`): a row in which a channel present in the
-data is missing is not drawn; a polygon and the other marks with their own graphics in Julia
-are drawn as scatter plots for now (#24).
+data is missing is not drawn.
 -/
 
 open GraphicalMark FreeMonad LinearAlgebra GraphicalPrimitive
@@ -241,16 +242,31 @@ def pizzas (p : Marks.Pizza := {}) : GraphicExpression DataTable := ofFn fun d =
   (({ angles := col "angle" #[], colors, rmajor := col "r" p.rmajor,
       rminor := col "rminor" p.rminor, angleinit := p.angleinit } : Marks.Pizza) : Mark)
 
+/-- The polygons of the points `(x, y)` (`GraphicExpression(::Polygon)` of Julia): a polygon
+per color through the points of its rows, in their order, filled with the color at opacity
+0.2 and stroked with it; steelblue without a color column. Julia gives the whole color
+column of the group as the fill and the stroke, which is not a valid SVG color; here it is the
+color of the first row (`DEVIATIONS.md`, "Polygons"). -/
+def polygons : GraphicExpression DataTable :=
+  ∑ (i := some "color") (groupAll := true) fun rows =>
+    let c := if rows.hasColumn "color" then
+        ((rows.get? 0 "color").bind Value.toString? |>.bind Color.of_hex?).getD Marks.steelblue
+      else Marks.steelblue
+    ({ fill_opacity := some 0.2, stroke_color := some c, fill_color := some c } : Style) *
+      (Prim.polygon (points "x" "y" rows) : Mark)
+
 /-- The graphic of a mark (`GraphicExpression(mark)` of Julia): a line (a polyline primitive)
 gives a line plot, a line per color if the data has colors, per `detail` if it has that
 column, or one line; a `Bar` gives a bar chart (`bars`); a `Hist` a histogram (`hist`); an
 `Area` an area chart (`areas`); a `BoxPlot` box plots (`boxplots`); a `Pizza` a pie chart
-(`pizzas`); any other mark gives the scatter plot of the mark. -/
+(`pizzas`); a polygon (a polygon primitive) a polygon per color (`polygons`); any other mark
+gives the scatter plot of the mark. -/
 def ofMark (m : Mark) : GraphicExpression DataTable :=
   if let some a := m.get? Marks.Area then areas a else
   if (m.get? Marks.BoxPlot).isSome then boxplots else
   if let some p := m.get? Marks.Pizza then pizzas p else
   match m.get? Prim, m.get? Marks.Bar, m.get? Marks.Hist with
+  | some { geom := .polygon _, .. }, _, _ => polygons
   | some { geom := .polyline _, .. }, _, _ => ofFn fun d =>
     if d.hasColumn "color" then (lineplot).eval d
     else if d.hasColumn "detail" then (lineplot (detail := some "detail")).eval d

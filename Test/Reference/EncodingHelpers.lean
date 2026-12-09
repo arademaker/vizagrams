@@ -19,10 +19,11 @@ def valueClose : Option Value → Option Value → Bool
 
 def pairClose (p q : Float × Float) : Bool := close p.1 q.1 && close p.2 q.2
 
-/-- The scale inferred for `channel` on `c` (frame 300 × 200), applied to each value of `c`,
+/-- The scale inferred for `channel` on `c` (frame 300 × 200, in the given coordinates), applied to each value of `c`,
 gives `outs`. -/
-def scaleMatches (c : Column) (channel : String) (outs : Array (Option Value)) : Bool :=
-  match inferScale c channel { field := "" } (300, 200) with
+def scaleMatches (c : Column) (channel : String) (outs : Array (Option Value))
+    (coordinate : Option Coordinate := none) : Bool :=
+  match inferScale c channel { field := "" } (300, 200) coordinate with
   | .ok s =>
     let got := c.values.map (·.bind s)
     got.size == outs.size && (got.zip outs).all fun (u, v) => valueClose u v

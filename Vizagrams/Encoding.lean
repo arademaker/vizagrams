@@ -42,6 +42,13 @@ open Sty (Color)
 
 namespace Encodings
 
+/-- The coordinate system of a plot (`config.coordinate`): cartesian (`x`, `y`) or polar
+(`r`, `angle`). -/
+inductive Coordinate where
+  | cartesian
+  | polar
+deriving BEq, Repr, Inhabited
+
 /-- The level of measurement of a field (Bertin's nominal, ordinal and quantitative; `:n`,
 `:o` and `:q` in Vizagrams.jl). Not to be confused with `DataTable.DataType`, the type of
 the values stored in a column. -/
@@ -185,12 +192,18 @@ def inferXYAxisDomainQ (data : Array Float) : Float × Float :=
   let dhi := if Float.abs (dmax - t₁) < range / 20 then t₁ else max dmax t₁
   (dlo, dhi)
 
-/-- The domain of a channel (`infer_domain`, cartesian rows). -/
-def inferDomain (c : Column) (datatype : Measure) (channel : String) : Domain :=
+/-- The domain of a channel (`infer_domain`). Numbers: for `x` and `y`, the domain of
+`inferXYAxisDomainQ`; in polar coordinates, `(0, maximum)` for `r` and the domain of
+`inferXYAxisDomainQ` for `angle`; otherwise from the minimum to the maximum. Categories: the
+values, sorted; integers of an ordinal: all the integers from the minimum to the maximum. -/
+def inferDomain (c : Column) (datatype : Measure) (channel : String)
+    (coordinate : Option Coordinate := none) : Domain :=
   match datatype with
   | .quantitative =>
     let (lo, hi) :=
       if channel == "x" || channel == "y" then inferXYAxisDomainQ (numbers c)
+      else if coordinate == some .polar && channel == "r" then (0, (minMax (numbers c)).2)
+      else if coordinate == some .polar && channel == "angle" then inferXYAxisDomainQ (numbers c)
       else minMax (numbers c)
     .interval lo hi
   | .nominal =>
@@ -219,19 +232,29 @@ def linspace (a b : Float) (n : Nat) : Array Float :=
   if n ≤ 1 then (if n == 1 then #[(a + b) / 2] else #[])
   else (Array.range n).map fun i => a + Float.ofNat i * (b - a) / Float.ofNat (n - 1)
 
-/-- The codomain of a channel (`infer_codomain`, cartesian rows): positions span the frame
-(categories are inset), sizes go from 3 to 10, colors use a scheme per level of measurement,
-and any other channel goes to `(0, 1)`. -/
+/-- The codomain of a channel (`infer_codomain`): positions span the frame (categories are
+inset), sizes go from 3 to 10, colors use a scheme per level of measurement, and any other
+channel goes to `(0, 1)`. In polar coordinates, `r` goes from the center to half the smaller
+side of the frame (nominal categories inset by a quarter of their share), and `angle` makes a
+full turn: `(0, 2π)` for numbers, and for `n` categories the angles `2πk/n`. -/
 def inferCodomain (domain : Domain) (datatype : Measure) (channel : String)
-    (framesize : Float × Float) : Codomain :=
+    (framesize : Float × Float) (coordinate : Option Coordinate := none) : Codomain :=
   let n := Float.ofNat domain.size
   let position (w : Float) : Codomain := match datatype with
     | .quantitative => .interval 0 w
     | .nominal => .interval (w / (n + 2)) (w - w / (n + 2))
     | .ordinal => .interval (w / n / 2) (w - w / n / 2)
+  let m := min framesize.1 framesize.2
+  let polar := coordinate == some .polar
   match channel, datatype with
   | "x", _ => position framesize.1
   | "y", _ => position framesize.2
+  | "r", .nominal => if polar then .interval (m / n / 4) (m / 2 - m / n / 4) else .interval 0 1
+  | "r", _ => if polar then .interval 0 (m / 2) else .interval 0 1
+  | "angle", .quantitative => if polar then .interval 0 (2 * LinearAlgebra.π) else .interval 0 1
+  | "angle", _ =>
+    if polar then .values (((linspace 0 (2 * LinearAlgebra.π) (domain.size + 1)).pop).map .float)
+    else .interval 0 1
   | "size", .quantitative => .interval 3 10
   | "size", _ => .values ((linspace 3 10 domain.size).map .float)
   | "color", .quantitative => .scheme Scales.hawaii
@@ -262,13 +285,14 @@ def makeScale (st : ScaleType) (domain : Domain) (codomain : Codomain) : Except 
 /-- The scale of a channel (`infer_scale`): the given scale, or one built from the given or
 inferred data type, domain, codomain and scale type. -/
 def inferScale (c : Column) (channel : String) (pe : PartialEncoding)
-    (framesize : Float × Float := (300, 300)) : Except String Scale :=
+    (framesize : Float × Float := (300, 300)) (coordinate : Option Coordinate := none) :
+    Except String Scale :=
   match pe.scale with
   | some s => .ok s
   | none =>
     let datatype := pe.datatype.getD (inferDatatype c)
-    let domain := pe.domain.getD (inferDomain c datatype channel)
-    let codomain := pe.codomain.getD (inferCodomain domain datatype channel framesize)
+    let domain := pe.domain.getD (inferDomain c datatype channel coordinate)
+    let codomain := pe.codomain.getD (inferCodomain domain datatype channel framesize coordinate)
     makeScale (pe.scaleType.getD (inferScaleType datatype)) domain codomain
 
 /-! ### Encodings of a dataset (`encoding/inferencodings.jl`, `scales/getscales.jl`) -/
@@ -277,11 +301,12 @@ def inferScale (c : Column) (channel : String) (pe : PartialEncoding)
 (`infer_encodings_data`, whose default frame is 300 × 200). Fails if a field is not a column
 or a given domain or codomain does not fit the scale type. -/
 def inferEncodings (data : DataTable) (channels : Array (String × PartialEncoding))
-    (framesize : Float × Float := (300, 200)) : Except String (Array (String × Encoding)) :=
+    (framesize : Float × Float := (300, 200)) (coordinate : Option Coordinate := none) :
+    Except String (Array (String × Encoding)) :=
   channels.mapM fun (channel, pe) => do
     let some c := data.column? pe.field
       | throw s!"channel '{channel}': no column '{pe.field}'"
-    let scale ← inferScale c channel pe framesize
+    let scale ← inferScale c channel pe framesize coordinate
     let datatype := pe.datatype.getD (inferDatatype c)
     return (channel, { field := pe.field, datatype, scale, legend := pe.legend })
 

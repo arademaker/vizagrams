@@ -12,7 +12,8 @@ import Vizagrams.Align
 # Axes
 
 Port of `get_tickvalues`, `inferxaxis` and `inferyaxis` (`axes/inferaxis.jl` of
-Vizagrams.jl).
+Vizagrams.jl), and of the axes of polar plots, `inferraxis` (`axes/raxis.jl`) and
+`inferangleaxis` (`axes/angleaxis.jl`).
 
 An axis shows how a scale maps data values to positions. It has:
 - a line along the scale's codomain (from `codomain.1` to `codomain.2`);
@@ -45,6 +46,8 @@ line and the title can be replaced by any diagram.
 | `inferyaxis(…; tickmark = Rectangle(w = 4, h = 1))` | `inferyaxis scale (title := "y") …` |
 | `title` a mark | `titlemark := some d` |
 | `ticktexts` a single string, repeated | an array of strings |
+| `inferraxis(scale; nticks = 10, tickvalues, ticktexts, angle = π / 2)` | `inferraxis scale nticks tickvalues ticktexts angle` |
+| `inferangleaxis(scale; nticks = 10, tickvalues, ticktexts, radius = 100)` | `inferangleaxis scale nticks tickvalues ticktexts radius` |
 | `XAxis(axis)`, `YAxis(axis)` (around the general `Axis` mark) | `{ scale, … : XAxis }`, `{ scale, … : YAxis }` (around `inferxaxis`, `inferyaxis`) |
 
 Differences forced by types:
@@ -187,6 +190,47 @@ def inferyaxis (scale : Scale) (title : String := "y") (titlemark : Option (𝕋
     titlemark.getD (text { text := title, fontsize := titlefontsize, angle := titleangle })
   let d := axis + ticks
   d ←[10] (Envelope.amiddle d title * title)
+
+/-- The width and the height of the bounding box of a diagram (`boundingwidth`,
+`boundingheight`). -/
+private def bounding_size (d : 𝕋 Mark) : Float × Float :=
+  let b := Envelope.bounding_box_𝕋 d
+  (b.upper 0 - b.lower 0, b.upper 1 - b.lower 1)
+
+/-- The radius axis of a polar plot (`inferraxis`): two unfilled black circles, of the
+radii of the ends of the codomain of `scale`, and for each tick value the label (font size 7)
+at its radius in the direction `angle`, on a white box 1.4 times its size. -/
+def inferraxis (scale : Scale) (nticks : Nat := 10) (tickvalues : Option (Array Value) := none)
+    (ticktexts : Option (Array String) := none) (angle : Float := π / 2) : 𝕋 Mark :=
+  let (vs, texts) := get_tickvalues scale nticks tickvalues ticktexts
+  let circle (r : Float) : 𝕋 Mark :=
+    ({ fill_opacity := some 0, stroke_color := some (.rgb 0 0 0) } : Style) *
+      (Prim.circle r : Mark)
+  let (out_circ, in_circ) := match codomain_interval scale with
+    | some (a, b) => (circle b, circle a)
+    | none => (NilD, NilD)
+  let ticks := sum_all <| (vs.zip texts).filterMap fun (v, t) => (position scale v).map fun r =>
+    let label := text { text := t, fontsize := 7 }
+    let (w, h) := bounding_size label
+    let box : 𝕋 Mark := ({ fill_color := some (.rgb 1 1 1) } : Style) *
+      (LinearAlgebra.scale 1.4 * (Prim.rect h w : Mark))
+    translate ![Float.cos angle * r, Float.sin angle * r] * (box + label)
+  out_circ + in_circ + ticks
+
+/-- The angle axis of a polar plot (`inferangleaxis`): for each tick value at angle `a`, a
+4 × 1 tick on the circle of radius `radius`, across it, and the label (font size 7, centered)
+beyond it, at `radius` plus 0.8 times the width of the widest label. -/
+def inferangleaxis (scale : Scale) (nticks : Nat := 10) (tickvalues : Option (Array Value) := none)
+    (ticktexts : Option (Array String) := none) (radius : Float := 100) : 𝕋 Mark :=
+  let (vs, texts) := get_tickvalues scale nticks tickvalues ticktexts
+  let labels := texts.map fun t => text { text := t, anchor := .c, fontsize := 7 }
+  let maxw := (labels.map fun l => (bounding_size l).1).foldl max 0 * 0.8
+  sum_all <| (vs.zip texts).filterMap fun (v, t) => (position scale v).map fun a =>
+    let tickmark := translate ![Float.cos a * radius, Float.sin a * radius] *
+      (rotate (a - π / 2) * (Prim.rect 4 1 : Mark))
+    let r := radius + maxw
+    tickmark + translate ![Float.cos a * r, Float.sin a * r] *
+      text { text := t, anchor := .c, fontsize := 7 }
 
 end Axes
 

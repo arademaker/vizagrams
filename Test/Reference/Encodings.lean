@@ -47,6 +47,10 @@ open DataTable Encodings Test.Reference
   #[some (.float 3.0), some (.float 10.0), some (.float 5.923789654537645), some (.float 4.712523777382341)]
 #guard scaleMatches (Column.of #[22.73, 185.7, 90.8, 62.6]) "foo"
   #[some (.float 0.0), some (.float 1.0), some (.float 0.41768423636252067), some (.float 0.24464625391176292)]
+#guard scaleMatches (Column.of #[22.73, 185.7, 90.8, 62.6]) "r"
+  #[some (.float 0.0), some (.float 1.0), some (.float 0.41768423636252067), some (.float 0.24464625391176292)]
+#guard scaleMatches (Column.of #[22.73, 185.7, 90.8, 62.6]) "angle"
+  #[some (.float 0.0), some (.float 1.0), some (.float 0.41768423636252067), some (.float 0.24464625391176292)]
 #guard scaleMatches (Column.of #[(-3.7), 12.2, 0.5]) "x"
   #[some (.float 19.499999999999996), some (.float 258.0), some (.float 82.5)]
 #guard scaleMatches (Column.of #[(-3.7), 12.2, 0.5]) "y"
@@ -56,6 +60,10 @@ open DataTable Encodings Test.Reference
 #guard scaleMatches (Column.of #[(-3.7), 12.2, 0.5]) "size"
   #[some (.float 3.0), some (.float 10.0), some (.float 4.849056603773585)]
 #guard scaleMatches (Column.of #[(-3.7), 12.2, 0.5]) "foo"
+  #[some (.float 0.0), some (.float 1.0), some (.float 0.26415094339622647)]
+#guard scaleMatches (Column.of #[(-3.7), 12.2, 0.5]) "r"
+  #[some (.float 0.0), some (.float 1.0), some (.float 0.26415094339622647)]
+#guard scaleMatches (Column.of #[(-3.7), 12.2, 0.5]) "angle"
   #[some (.float 0.0), some (.float 1.0), some (.float 0.26415094339622647)]
 #guard scaleMatches (Column.of #[0.001, 0.0013]) "x"
   #[some (.float 17.647058823529456), some (.float 282.35294117647055)]
@@ -67,6 +75,10 @@ open DataTable Encodings Test.Reference
   #[some (.float 3.0), some (.float 10.0)]
 #guard scaleMatches (Column.of #[0.001, 0.0013]) "foo"
   #[some (.float 0.0), some (.float 1.0)]
+#guard scaleMatches (Column.of #[0.001, 0.0013]) "r"
+  #[some (.float 0.0), some (.float 1.0)]
+#guard scaleMatches (Column.of #[0.001, 0.0013]) "angle"
+  #[some (.float 0.0), some (.float 1.0)]
 #guard scaleMatches (Column.of #[5.0, 5.0]) "x"
   #[some (.float 0.0), some (.float 0.0)]
 #guard scaleMatches (Column.of #[5.0, 5.0]) "y"
@@ -76,6 +88,10 @@ open DataTable Encodings Test.Reference
 #guard scaleMatches (Column.of #[5.0, 5.0]) "size"
   #[some (.float 3.0), some (.float 3.0)]
 #guard scaleMatches (Column.of #[5.0, 5.0]) "foo"
+  #[some (.float 0.0), some (.float 0.0)]
+#guard scaleMatches (Column.of #[5.0, 5.0]) "r"
+  #[some (.float 0.0), some (.float 0.0)]
+#guard scaleMatches (Column.of #[5.0, 5.0]) "angle"
   #[some (.float 0.0), some (.float 0.0)]
 #guard scaleMatches (Column.of #[1.0, 2.0]) "x"
   #[some (.float 24.999999999999957), some (.float 274.9999999999999)]
@@ -87,6 +103,10 @@ open DataTable Encodings Test.Reference
   #[some (.float 3.0), some (.float 10.0)]
 #guard scaleMatches (Column.of #[1.0, 2.0]) "foo"
   #[some (.float 0.0), some (.float 1.0)]
+#guard scaleMatches (Column.of #[1.0, 2.0]) "r"
+  #[some (.float 0.0), some (.float 1.0)]
+#guard scaleMatches (Column.of #[1.0, 2.0]) "angle"
+  #[some (.float 0.0), some (.float 1.0)]
 #guard scaleMatches (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : Array Int)) "x"
   #[some (.float 28.301886792452834), some (.float 56.60377358490567), some (.float 84.90566037735849), some (.float 113.20754716981133), some (.float 141.50943396226415), some (.float 169.81132075471697), some (.float 198.11320754716982), some (.float 226.41509433962267), some (.float 254.7169811320755), some (.float 283.0188679245283)]
 #guard scaleMatches (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : Array Int)) "y"
@@ -96,6 +116,10 @@ open DataTable Encodings Test.Reference
 #guard scaleMatches (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : Array Int)) "size"
   #[some (.float 3.0), some (.float 3.7777777777777777), some (.float 4.555555555555555), some (.float 5.333333333333333), some (.float 6.111111111111111), some (.float 6.888888888888889), some (.float 7.666666666666666), some (.float 8.444444444444445), some (.float 9.222222222222221), some (.float 10.0)]
 #guard scaleMatches (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : Array Int)) "foo"
+  #[some (.float 0.0), some (.float 0.1111111111111111), some (.float 0.2222222222222222), some (.float 0.3333333333333333), some (.float 0.4444444444444444), some (.float 0.5555555555555556), some (.float 0.6666666666666666), some (.float 0.7777777777777778), some (.float 0.8888888888888888), some (.float 1.0)]
+#guard scaleMatches (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : Array Int)) "r"
+  #[some (.float 0.0), some (.float 0.1111111111111111), some (.float 0.2222222222222222), some (.float 0.3333333333333333), some (.float 0.4444444444444444), some (.float 0.5555555555555556), some (.float 0.6666666666666666), some (.float 0.7777777777777778), some (.float 0.8888888888888888), some (.float 1.0)]
+#guard scaleMatches (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : Array Int)) "angle"
   #[some (.float 0.0), some (.float 0.1111111111111111), some (.float 0.2222222222222222), some (.float 0.3333333333333333), some (.float 0.4444444444444444), some (.float 0.5555555555555556), some (.float 0.6666666666666666), some (.float 0.7777777777777778), some (.float 0.8888888888888888), some (.float 1.0)]
 #guard scaleMatches (Column.of (#[0, 100, 37] : Array Int)) "x"
   #[some (.float 17.647058823529413), some (.float 282.3529411764706), some (.float 115.58823529411764)]
@@ -107,6 +131,10 @@ open DataTable Encodings Test.Reference
   #[some (.float 3.0), some (.float 10.0), some (.float 5.59)]
 #guard scaleMatches (Column.of (#[0, 100, 37] : Array Int)) "foo"
   #[some (.float 0.0), some (.float 1.0), some (.float 0.37)]
+#guard scaleMatches (Column.of (#[0, 100, 37] : Array Int)) "r"
+  #[some (.float 0.0), some (.float 1.0), some (.float 0.37)]
+#guard scaleMatches (Column.of (#[0, 100, 37] : Array Int)) "angle"
+  #[some (.float 0.0), some (.float 1.0), some (.float 0.37)]
 #guard scaleMatches (Column.of (#[3, 1, 2, 3] : Array Int)) "x"
   #[some (.float 250.0), some (.float 50.0), some (.float 150.0), some (.float 250.0)]
 #guard scaleMatches (Column.of (#[3, 1, 2, 3] : Array Int)) "y"
@@ -117,6 +145,10 @@ open DataTable Encodings Test.Reference
   #[some (.float 10.0), some (.float 3.0), some (.float 6.5), some (.float 10.0)]
 #guard scaleMatches (Column.of (#[3, 1, 2, 3] : Array Int)) "foo"
   #[some (.float 1.0), some (.float 0.0), some (.float 0.5), some (.float 1.0)]
+#guard scaleMatches (Column.of (#[3, 1, 2, 3] : Array Int)) "r"
+  #[some (.float 1.0), some (.float 0.0), some (.float 0.5), some (.float 1.0)]
+#guard scaleMatches (Column.of (#[3, 1, 2, 3] : Array Int)) "angle"
+  #[some (.float 1.0), some (.float 0.0), some (.float 0.5), some (.float 1.0)]
 #guard scaleMatches (Column.of (#[7] : Array Int)) "x"
   #[some (.float 150.0)]
 #guard scaleMatches (Column.of (#[7] : Array Int)) "y"
@@ -125,6 +157,10 @@ open DataTable Encodings Test.Reference
   #[some (.string "#D2E6FF")]
 -- Julia fails for size on [7]: ArgumentError
 #guard scaleMatches (Column.of (#[7] : Array Int)) "foo"
+  #[some (.float 0.5)]
+#guard scaleMatches (Column.of (#[7] : Array Int)) "r"
+  #[some (.float 0.5)]
+#guard scaleMatches (Column.of (#[7] : Array Int)) "angle"
   #[some (.float 0.5)]
 #guard scaleMatches (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9] : Array Int)) "x"
   #[some (.float 16.666666666666668), some (.float 50.0), some (.float 83.33333333333333), some (.float 116.66666666666666), some (.float 149.99999999999997), some (.float 183.3333333333333), some (.float 216.66666666666663), some (.float 249.99999999999997), some (.float 283.3333333333333)]
@@ -136,6 +172,10 @@ open DataTable Encodings Test.Reference
   #[some (.float 3.0), some (.float 3.875), some (.float 4.75), some (.float 5.625), some (.float 6.5), some (.float 7.375), some (.float 8.25), some (.float 9.125), some (.float 10.0)]
 #guard scaleMatches (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9] : Array Int)) "foo"
   #[some (.float 0.0), some (.float 0.125), some (.float 0.25), some (.float 0.375), some (.float 0.5), some (.float 0.625), some (.float 0.75), some (.float 0.875), some (.float 1.0)]
+#guard scaleMatches (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9] : Array Int)) "r"
+  #[some (.float 0.0), some (.float 0.125), some (.float 0.25), some (.float 0.375), some (.float 0.5), some (.float 0.625), some (.float 0.75), some (.float 0.875), some (.float 1.0)]
+#guard scaleMatches (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9] : Array Int)) "angle"
+  #[some (.float 0.0), some (.float 0.125), some (.float 0.25), some (.float 0.375), some (.float 0.5), some (.float 0.625), some (.float 0.75), some (.float 0.875), some (.float 1.0)]
 #guard scaleMatches (Column.of (#[-2, 4, 0] : Array Int)) "x"
   #[some (.float 21.428571428571427), some (.float 278.57142857142856), some (.float 107.14285714285714)]
 #guard scaleMatches (Column.of (#[-2, 4, 0] : Array Int)) "y"
@@ -145,6 +185,10 @@ open DataTable Encodings Test.Reference
 #guard scaleMatches (Column.of (#[-2, 4, 0] : Array Int)) "size"
   #[some (.float 3.0), some (.float 10.0), some (.float 5.333333333333333)]
 #guard scaleMatches (Column.of (#[-2, 4, 0] : Array Int)) "foo"
+  #[some (.float 0.0), some (.float 1.0), some (.float 0.3333333333333333)]
+#guard scaleMatches (Column.of (#[-2, 4, 0] : Array Int)) "r"
+  #[some (.float 0.0), some (.float 1.0), some (.float 0.3333333333333333)]
+#guard scaleMatches (Column.of (#[-2, 4, 0] : Array Int)) "angle"
   #[some (.float 0.0), some (.float 1.0), some (.float 0.3333333333333333)]
 #guard scaleMatches (Column.of #["b", "a", "é", "Z", "a"]) "x"
   #[some (.float 183.33333333333334), some (.float 116.66666666666667), some (.float 250.0), some (.float 50.0), some (.float 116.66666666666667)]
@@ -156,6 +200,10 @@ open DataTable Encodings Test.Reference
   #[some (.float 7.666666666666667), some (.float 5.333333333333333), some (.float 10.0), some (.float 3.0), some (.float 5.333333333333333)]
 #guard scaleMatches (Column.of #["b", "a", "é", "Z", "a"]) "foo"
   #[some (.float 0.6666666666666666), some (.float 0.3333333333333333), some (.float 1.0), some (.float 0.0), some (.float 0.3333333333333333)]
+#guard scaleMatches (Column.of #["b", "a", "é", "Z", "a"]) "r"
+  #[some (.float 0.6666666666666666), some (.float 0.3333333333333333), some (.float 1.0), some (.float 0.0), some (.float 0.3333333333333333)]
+#guard scaleMatches (Column.of #["b", "a", "é", "Z", "a"]) "angle"
+  #[some (.float 0.6666666666666666), some (.float 0.3333333333333333), some (.float 1.0), some (.float 0.0), some (.float 0.3333333333333333)]
 #guard scaleMatches (Column.of #["only"]) "x"
   #[some (.float 150.0)]
 #guard scaleMatches (Column.of #["only"]) "y"
@@ -164,6 +212,10 @@ open DataTable Encodings Test.Reference
   #[some (.string "#6388B4")]
 -- Julia fails for size on ["only"]: ArgumentError
 #guard scaleMatches (Column.of #["only"]) "foo"
+  #[some (.float 0.5)]
+#guard scaleMatches (Column.of #["only"]) "r"
+  #[some (.float 0.5)]
+#guard scaleMatches (Column.of #["only"]) "angle"
   #[some (.float 0.5)]
 #guard scaleMatches (Column.of #["Japan", "USA", "Europe", "USA"]) "x"
   #[some (.float 150.0), some (.float 240.0), some (.float 60.0), some (.float 240.0)]
@@ -175,6 +227,97 @@ open DataTable Encodings Test.Reference
   #[some (.float 6.5), some (.float 10.0), some (.float 3.0), some (.float 10.0)]
 #guard scaleMatches (Column.of #["Japan", "USA", "Europe", "USA"]) "foo"
   #[some (.float 0.5), some (.float 1.0), some (.float 0.0), some (.float 1.0)]
+#guard scaleMatches (Column.of #["Japan", "USA", "Europe", "USA"]) "r"
+  #[some (.float 0.5), some (.float 1.0), some (.float 0.0), some (.float 1.0)]
+#guard scaleMatches (Column.of #["Japan", "USA", "Europe", "USA"]) "angle"
+  #[some (.float 0.5), some (.float 1.0), some (.float 0.0), some (.float 1.0)]
+
+/-! ## The same in polar coordinates (frame 300 × 200) -/
+
+#guard scaleMatches (Column.of #[22.73, 185.7, 90.8, 62.6]) "r"
+  #[some (.float 12.240172320947766), some (.float 100.0), some (.float 48.89606892837911), some (.float 33.71028540656974)] (coordinate := some .polar)
+#guard scaleMatches (Column.of #[22.73, 185.7, 90.8, 62.6]) "angle"
+  #[some (.float 0.71408401016096), some (.float 5.833937557716245), some (.float 2.852566129459532), some (.float 1.9666370011472105)] (coordinate := some .polar)
+#guard scaleMatches (Column.of #[22.73, 185.7, 90.8, 62.6]) "color"
+  #[some (.string "#8C0273"), some (.string "#B3F2FD"), some (.string "#9C7B22"), some (.string "#964C3F")] (coordinate := some .polar)
+#guard scaleMatches (Column.of #[(-3.7), 12.2, 0.5]) "r"
+  #[some (.float (-30.327868852459023)), some (.float 100.0), some (.float 4.0983606557377055)] (coordinate := some .polar)
+#guard scaleMatches (Column.of #[(-3.7), 12.2, 0.5]) "angle"
+  #[some (.float 0.408407044966673), some (.float 5.403539364174444), some (.float 1.7278759594743864)] (coordinate := some .polar)
+#guard scaleMatches (Column.of #[(-3.7), 12.2, 0.5]) "color"
+  #[some (.string "#8C0273"), some (.string "#B3F2FD"), some (.string "#97513B")] (coordinate := some .polar)
+#guard scaleMatches (Column.of #[0.001, 0.0013]) "r"
+  #[some (.float 76.92307692307693), some (.float 100.0)] (coordinate := some .polar)
+#guard scaleMatches (Column.of #[0.001, 0.0013]) "angle"
+  #[some (.float 0.3695991357164472), some (.float 5.913586171463139)] (coordinate := some .polar)
+#guard scaleMatches (Column.of #[0.001, 0.0013]) "color"
+  #[some (.string "#8C0273"), some (.string "#B3F2FD")] (coordinate := some .polar)
+#guard scaleMatches (Column.of #[5.0, 5.0]) "r"
+  #[some (.float 100.0), some (.float 100.0)] (coordinate := some .polar)
+#guard scaleMatches (Column.of #[5.0, 5.0]) "angle"
+  #[some (.float 0.0), some (.float 0.0)] (coordinate := some .polar)
+#guard scaleMatches (Column.of #[5.0, 5.0]) "color"
+  #[some (.string "#B3F2FD"), some (.string "#B3F2FD")] (coordinate := some .polar)
+#guard scaleMatches (Column.of #[1.0, 2.0]) "r"
+  #[some (.float 50.0), some (.float 100.0)] (coordinate := some .polar)
+#guard scaleMatches (Column.of #[1.0, 2.0]) "angle"
+  #[some (.float 0.5235987755982979), some (.float 5.759586531581285)] (coordinate := some .polar)
+#guard scaleMatches (Column.of #[1.0, 2.0]) "color"
+  #[some (.string "#8C0273"), some (.string "#B3F2FD")] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : Array Int)) "r"
+  #[some (.float 10.0), some (.float 20.0), some (.float 30.0), some (.float 40.0), some (.float 50.0), some (.float 60.0), some (.float 70.0), some (.float 80.0), some (.float 90.0), some (.float 100.0)] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : Array Int)) "angle"
+  #[some (.float 0.5927533308659988), some (.float 1.1855066617319976), some (.float 1.778259992597996), some (.float 2.371013323463995), some (.float 2.9637666543299934), some (.float 3.556519985195992), some (.float 4.149273316061992), some (.float 4.74202664692799), some (.float 5.334779977793988), some (.float 5.927533308659987)] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : Array Int)) "color"
+  #[some (.string "#8C0273"), some (.string "#922A58"), some (.string "#964643"), some (.string "#996330"), some (.string "#9D831E"), some (.string "#97A929"), some (.string "#80C55F"), some (.string "#66D99C"), some (.string "#6BEADA"), some (.string "#B3F2FD")] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[0, 100, 37] : Array Int)) "r"
+  #[some (.float 0.0), some (.float 100.0), some (.float 37.0)] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[0, 100, 37] : Array Int)) "angle"
+  #[some (.float 0.36959913571644626), some (.float 5.91358617146314), some (.float 2.4208743389427227)] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[0, 100, 37] : Array Int)) "color"
+  #[some (.string "#8C0273"), some (.string "#B3F2FD"), some (.string "#9B6D29")] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[3, 1, 2, 3] : Array Int)) "r"
+  #[some (.float 100.0), some (.float 0.0), some (.float 50.0), some (.float 100.0)] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[3, 1, 2, 3] : Array Int)) "angle"
+  #[some (.float 4.1887902047863905), some (.float 0.0), some (.float 2.0943951023931953), some (.float 4.1887902047863905)] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[3, 1, 2, 3] : Array Int)) "color"
+  #[some (.string "#79B5FF"), some (.string "#D2E6FF"), some (.string "#A5CDFF"), some (.string "#79B5FF")] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[7] : Array Int)) "r"
+  #[some (.float 50.0)] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[7] : Array Int)) "angle"
+  #[some (.float 0.0)] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[7] : Array Int)) "color"
+  #[some (.string "#D2E6FF")] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9] : Array Int)) "r"
+  #[some (.float 0.0), some (.float 12.5), some (.float 25.0), some (.float 37.5), some (.float 50.0), some (.float 62.5), some (.float 75.0), some (.float 87.5), some (.float 100.0)] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9] : Array Int)) "angle"
+  #[some (.float 0.0), some (.float 0.6981317007977318), some (.float 1.3962634015954636), some (.float 2.0943951023931953), some (.float 2.792526803190927), some (.float 3.490658503988659), some (.float 4.1887902047863905), some (.float 4.886921905584122), some (.float 5.585053606381854)] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[1, 2, 3, 4, 5, 6, 7, 8, 9] : Array Int)) "color"
+  #[some (.string "#D2E6FF"), some (.string "#A5CDFF"), some (.string "#79B5FF"), some (.string "#4C9CFF"), some (.string "#1F83FF"), some (.string "#1969CC"), some (.string "#134F99"), some (.string "#0C3466"), some (.string "#061A33")] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[-2, 4, 0] : Array Int)) "r"
+  #[some (.float 0.0), some (.float 100.0), some (.float 33.333333333333336)] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[-2, 4, 0] : Array Int)) "angle"
+  #[some (.float 0.0), some (.float 5.385587406153931), some (.float 1.7951958020513104)] (coordinate := some .polar)
+#guard scaleMatches (Column.of (#[-2, 4, 0] : Array Int)) "color"
+  #[some (.string "#D2E6FF"), some (.string "#134F99"), some (.string "#79B5FF")] (coordinate := some .polar)
+#guard scaleMatches (Column.of #["b", "a", "é", "Z", "a"]) "r"
+  #[some (.float 62.5), some (.float 37.5), some (.float 87.5), some (.float 12.5), some (.float 37.5)] (coordinate := some .polar)
+#guard scaleMatches (Column.of #["b", "a", "é", "Z", "a"]) "angle"
+  #[some (.float 3.141592653589793), some (.float 1.5707963267948966), some (.float 4.71238898038469), some (.float 0.0), some (.float 1.5707963267948966)] (coordinate := some .polar)
+#guard scaleMatches (Column.of #["b", "a", "é", "Z", "a"]) "color"
+  #[some (.string "#EF6F6A"), some (.string "#FFAE34"), some (.string "#8CC2CA"), some (.string "#6388B4"), some (.string "#FFAE34")] (coordinate := some .polar)
+#guard scaleMatches (Column.of #["only"]) "r"
+  #[some (.float 50.0)] (coordinate := some .polar)
+#guard scaleMatches (Column.of #["only"]) "angle"
+  #[some (.float 0.0)] (coordinate := some .polar)
+#guard scaleMatches (Column.of #["only"]) "color"
+  #[some (.string "#6388B4")] (coordinate := some .polar)
+#guard scaleMatches (Column.of #["Japan", "USA", "Europe", "USA"]) "r"
+  #[some (.float 50.0), some (.float 83.33333333333333), some (.float 16.666666666666668), some (.float 83.33333333333333)] (coordinate := some .polar)
+#guard scaleMatches (Column.of #["Japan", "USA", "Europe", "USA"]) "angle"
+  #[some (.float 2.0943951023931953), some (.float 4.1887902047863905), some (.float 0.0), some (.float 4.1887902047863905)] (coordinate := some .polar)
+#guard scaleMatches (Column.of #["Japan", "USA", "Europe", "USA"]) "color"
+  #[some (.string "#FFAE34"), some (.string "#EF6F6A"), some (.string "#6388B4"), some (.string "#EF6F6A")] (coordinate := some .polar)
 
 /-! ## `infer_encodings_data`, then the scaled data -/
 
