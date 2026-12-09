@@ -6,13 +6,27 @@
 #     julia --project=<env with Vizagrams.jl and StructArrays.jl> Test/Reference/hist.jl
 #
 # It writes `Test/Reference/Hist.lean`, whose `#guard`s compare
-# - `bin_edges`, `bindata` and `countbin` on a set of arrays and numbers of bins;
+# - `bin_edges`, `bindata` and `countbin` on a set of arrays and numbers of bins. `bindata` is
+#   compared with `bindata_left`, Julia's with bins closed on the left (see below);
 # - the bars of `Hist` marks: their heights and bounding boxes, found by `getmarkpath`. Julia
 #   composes the bars in reverse (DEVIATIONS.md, "`∑` combines the pieces in the order of the
 #   data"), so its list is reversed.
 
 using Vizagrams
 using Random
+
+"""
+    bindata_left(data; nbins=10)
+
+`bindata(data; nbins)` of Vizagrams.jl with the bin of a value `x` closed on the left,
+`[eᵢ, eᵢ₊₁)`, as StatsBase.jl counts it and `countbin` looks it up: `bindata` puts a value on
+an inner edge in the bin at its left (DEVIATIONS.md, "Bins are closed on the left").
+"""
+function bindata_left(data; nbins=10)
+    e = bin_edges(data; nbins=nbins)
+    centers = (e[1:end-1] .+ e[2:end]) ./ 2
+    return [centers[clamp(searchsortedlast(e, x), 1, length(e) - 1)] for x in data]
+end
 
 fmt(x) = (s = repr(Float64(x)); startswith(s, "-") ? "($s)" : s)
 arr(v) = "#[" * join(fmt.(v), ", ") * "]"
@@ -68,7 +82,7 @@ open(joinpath(@__DIR__, "Hist.lean"), "w") do io
         ld = arr(d)
         println(io, "-- nbins = $n, data = $d")
         println(io, "#guard arr_close (bin_edges $ld $n) $(arr(bin_edges(d; nbins=n)))")
-        println(io, "#guard arr_close (bindata $ld $n) $(arr(bindata(d; nbins=n)))")
+        println(io, "#guard arr_close (bindata $ld $n) $(arr(bindata_left(d; nbins=n)))")
         println(io, "#guard arr_close (countbin $ld $n) $(arr(countbin(d; nbins=n)))")
     end
     println(io, "\n/-! ## The bars of `Hist`, reversed -/\n")

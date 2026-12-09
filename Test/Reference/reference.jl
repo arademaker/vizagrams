@@ -14,6 +14,26 @@
 using Vizagrams
 using Random
 using Colors
+
+"""
+    binscale_left(data, nbins, reducer=nothing)
+
+`BinScale(reducer; data, nbins)` of Vizagrams.jl, with the bin of a value `x` closed on the
+left, `[eᵢ, eᵢ₊₁)`: `searchsortedlast(edges, x)`, the bin in which StatsBase.jl counts `x`.
+Values beyond the edges go to the first or last bin; with a reducer, they give 0.
+"""
+function binscale_left(data, nbins, reducer=nothing)
+    bins = collect(StatsBase.histrange(data, nbins, :left))
+    bin(x) = clamp(searchsortedlast(bins, x), 1, length(bins) - 1)
+    if isnothing(reducer)
+        centers = (bins[1:end-1] .+ bins[2:end]) ./ 2
+        return Vizagrams.BinScale(x -> centers[bin(x)], bins, [0, 100])
+    end
+    ids = map(x -> searchsortedlast(bins, x), data)
+    w = map(i -> reducer(data[findall(==(i), ids)]), 1:length(bins))
+    f(x) = (x < bins[1] || x >= bins[end]) ? 0 : w[bin(x)]
+    return Vizagrams.BinScale(f, [minimum(w), maximum(w)], [0, 100])
+end
 import Vizagrams: wilk_ext
 
 lean(x::Real) = (y = Float64(x); isinteger(y) && abs(y) < 1e15 ? string(y) : repr(y)) |>
@@ -144,7 +164,11 @@ open(joinpath(@__DIR__, "Scales.lean"), "w") do io
             println(io, "#guard (((CategoricalColor.between $leandom (hex $(leanstr(hexof(c1)))) (hex $(leanstr(hexof(c2))))) \"$x\").map (·.to_hex)) == $(leanoptstr(sc(x)))")
         end
     end
-    # Histogram edges (StatsBase.histrange) and bin scales
+    # Histogram edges (StatsBase.histrange) and bin scales. The bin scales are Julia's with
+    # the bin of a value closed on the left, `[eᵢ, eᵢ₊₁)`, as StatsBase.jl counts the values
+    # (`binscale_left`): Vizagrams.jl's `binscale` and `reducerbinscale` put a value on an edge
+    # in the bin at its left, and `reducerbinscale` gives 0 on the first edge (DEVIATIONS.md,
+    # "Bins are closed on the left").
     rng = MersenneTwister(7)
     datasets = Any[[1.0, 2.5, 7.3], [0.0, 0.003, 0.0071], [-12.0, 4.0, 33.3, 18.0], [5.0, 5.0],
         [1000.0, 1450.0, 2200.0, 1999.0], round.(randn(rng, 30) .* 3 .+ 10; digits=3),
@@ -152,13 +176,13 @@ open(joinpath(@__DIR__, "Scales.lean"), "w") do io
     for (k, data) in enumerate(datasets), nbins in [3, 10]
         edges = collect(StatsBase.histrange(data, nbins, :left))
         println(io, "#guard ticks_close (histrange $(leanarr(data)) $nbins) $(leanarr(edges))")
-        sc = BinScale(; data=data, nbins=nbins)
+        sc = binscale_left(data, nbins)
         probes = sort(unique(vcat(data, [minimum(data) - 1, maximum(data) + 1, sum(data) / length(data)])))
         for x in probes
             println(io, "#guard close ((BinScale.mk' $(leanarr(data)) (nbins := $nbins)) $(lean(x))) $(lean(sc(x)))")
         end
         for (name, red) in [("sum", sum), ("max", d -> isempty(d) ? 0.0 : maximum(d))]
-            sc = BinScale(red; data=data, nbins=nbins)
+            sc = binscale_left(data, nbins, red)
             leanred = name == "sum" ? "(fun d => d.foldl (· + ·) 0)" : "(fun d => d.foldl max (if d.isEmpty then 0 else d[0]!))"
             for x in probes
                 println(io, "#guard close ((BinScale.mk' $(leanarr(data)) (nbins := $nbins) (reducer := some $leanred)) $(lean(x))) $(lean(sc(x)))")

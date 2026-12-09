@@ -169,13 +169,13 @@ open Scales Test.Reference
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 3)) 3.6) 37.5
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 3)) 7.3) 87.5
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 3)) 8.3) 87.5
-#guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0) 0.0
+#guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0) 13.698630136986301
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 1.0) 13.698630136986301
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 2.5) 34.24657534246575
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 3.6) 34.24657534246575
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 7.3) 100.0
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 8.3) 0.0
-#guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0) 0.0
+#guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0) 13.698630136986301
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 1.0) 13.698630136986301
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 2.5) 34.24657534246575
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 3.6) 34.24657534246575
@@ -189,13 +189,13 @@ open Scales Test.Reference
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 10)) 7.3) 92.85714285714286
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 10)) 8.3) 92.85714285714286
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0) 0.0
-#guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 1.0) 0.0
+#guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 1.0) 13.698630136986301
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 2.5) 34.24657534246575
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 3.6) 0.0
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 7.3) 100.0
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 8.3) 0.0
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0) 0.0
-#guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 1.0) 0.0
+#guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 1.0) 13.698630136986301
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 2.5) 34.24657534246575
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 3.6) 0.0
 #guard close ((BinScale.mk' #[1.0, 2.5, 7.3] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 7.3) 100.0
@@ -208,13 +208,13 @@ open Scales Test.Reference
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 3)) 0.0071) 75.0
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 3)) 1.0071) 75.0
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) (-1.0)) 0.0
-#guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0) 0.0
+#guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0) 42.25352112676056
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.003) 42.25352112676056
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.003366666666666667) 42.25352112676056
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0071) 100.0
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 1.0071) 0.0
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) (-1.0)) 0.0
-#guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0) 0.0
+#guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0) 42.25352112676056
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.003) 42.25352112676056
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.003366666666666667) 42.25352112676056
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0071) 100.0
@@ -222,19 +222,19 @@ open Scales Test.Reference
 #guard ticks_close (histrange #[0.0, 0.003, 0.0071] 10) #[0.0, 0.001, 0.002, 0.003, 0.004, 0.005, 0.006, 0.007, 0.008]
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10)) (-1.0)) 6.25
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10)) 0.0) 6.25
-#guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10)) 0.003) 31.25
+#guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10)) 0.003) 43.75
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10)) 0.003366666666666667) 43.75
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10)) 0.0071) 93.75
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10)) 1.0071) 93.75
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) (-1.0)) 0.0
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0) 0.0
-#guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.003) 0.0
+#guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.003) 42.25352112676056
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.003366666666666667) 42.25352112676056
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0071) 100.0
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 1.0071) 0.0
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) (-1.0)) 0.0
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0) 0.0
-#guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.003) 0.0
+#guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.003) 42.25352112676056
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.003366666666666667) 42.25352112676056
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0071) 100.0
 #guard close ((BinScale.mk' #[0.0, 0.003, 0.0071] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 1.0071) 0.0
@@ -287,20 +287,20 @@ open Scales Test.Reference
 #guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 3)) 5.0) 50.0
 #guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 3)) 6.0) 50.0
 #guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 4.0) 0.0
-#guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 5.0) 0.0
+#guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 5.0) 100.0
 #guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 6.0) 0.0
 #guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 4.0) 0.0
-#guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 5.0) 0.0
+#guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 5.0) 100.0
 #guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 6.0) 0.0
 #guard ticks_close (histrange #[5.0, 5.0] 10) #[5.0, 6.0]
 #guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 10)) 4.0) 50.0
 #guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 10)) 5.0) 50.0
 #guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 10)) 6.0) 50.0
 #guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 4.0) 0.0
-#guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 5.0) 0.0
+#guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 5.0) 100.0
 #guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 6.0) 0.0
 #guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 4.0) 0.0
-#guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 5.0) 0.0
+#guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 5.0) 100.0
 #guard close ((BinScale.mk' #[5.0, 5.0] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 6.0) 0.0
 #guard ticks_close (histrange #[1000.0, 1450.0, 2200.0, 1999.0] 3) #[1000.0, 1500.0, 2000.0, 2500.0]
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3)) 999.0) 16.666666666666664
@@ -311,14 +311,14 @@ open Scales Test.Reference
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3)) 2200.0) 83.33333333333334
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3)) 2201.0) 83.33333333333334
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 999.0) 0.0
-#guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 1000.0) 0.0
+#guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 1000.0) 100.0
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 1450.0) 100.0
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 1662.25) 81.59183673469389
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 1999.0) 81.59183673469389
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 2200.0) 89.79591836734694
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 2201.0) 89.79591836734694
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 999.0) 0.0
-#guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 1000.0) 0.0
+#guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 1000.0) 65.9090909090909
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 1450.0) 65.9090909090909
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 1662.25) 90.86363636363637
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 1999.0) 90.86363636363637
@@ -330,21 +330,21 @@ open Scales Test.Reference
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10)) 1450.0) 35.714285714285715
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10)) 1662.25) 50.0
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10)) 1999.0) 64.28571428571429
-#guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10)) 2200.0) 78.57142857142857
+#guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10)) 2200.0) 92.85714285714286
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10)) 2201.0) 92.85714285714286
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 999.0) 0.0
-#guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 1000.0) 0.0
+#guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 1000.0) 45.45454545454545
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 1450.0) 65.9090909090909
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 1662.25) 0.0
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 1999.0) 90.86363636363637
-#guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 2200.0) 0.0
+#guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 2200.0) 100.0
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 2201.0) 100.0
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 999.0) 0.0
-#guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 1000.0) 0.0
+#guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 1000.0) 45.45454545454545
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 1450.0) 65.9090909090909
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 1662.25) 0.0
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 1999.0) 90.86363636363637
-#guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 2200.0) 0.0
+#guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 2200.0) 100.0
 #guard close ((BinScale.mk' #[1000.0, 1450.0, 2200.0, 1999.0] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 2201.0) 100.0
 #guard ticks_close (histrange #[13.636, 15.093, 12.177, 11.582, 7.818, 8.192, 9.869, 12.571, 9.571, 8.827, 3.003, 8.191, 5.998, 6.926, 11.537, 7.26, 8.708, 9.605, 9.918, 6.98, 6.989, 11.467, 13.451, 14.783, 15.613, 11.531, 9.743, 8.107, 7.091, 9.085] 3) #[0.0, 5.0, 10.0, 15.0, 20.0]
 #guard close ((BinScale.mk' #[13.636, 15.093, 12.177, 11.582, 7.818, 8.192, 9.869, 12.571, 9.571, 8.827, 3.003, 8.191, 5.998, 6.926, 11.537, 7.26, 8.708, 9.605, 9.918, 6.98, 6.989, 11.467, 13.451, 14.783, 15.613, 11.531, 9.743, 8.107, 7.091, 9.085] (nbins := 3)) 2.003) 12.5
@@ -576,7 +576,7 @@ open Scales Test.Reference
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 3)) 0.395) 75.00000000000001
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 3)) 1.395) 75.00000000000001
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) (-1.0)) 0.0
-#guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0) 0.0
+#guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0) 31.11364419584869
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0082) 31.11364419584869
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0192) 31.11364419584869
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0253) 31.11364419584869
@@ -604,7 +604,7 @@ open Scales Test.Reference
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.395) 100.0
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 3) (reducer := some (fun d => d.foldl (· + ·) 0))) 1.395) 0.0
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) (-1.0)) 0.0
-#guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0) 0.0
+#guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0) 47.62025316455696
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0082) 47.62025316455696
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0192) 47.62025316455696
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 3) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0253) 47.62025316455696
@@ -661,7 +661,7 @@ open Scales Test.Reference
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 10)) 0.395) 93.75
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 10)) 1.395) 93.75
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) (-1.0)) 0.0
-#guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0) 0.0
+#guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0) 6.041293235079333
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0082) 6.041293235079333
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0192) 6.041293235079333
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.0253) 6.041293235079333
@@ -689,7 +689,7 @@ open Scales Test.Reference
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 0.395) 100.0
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 10) (reducer := some (fun d => d.foldl (· + ·) 0))) 1.395) 0.0
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) (-1.0)) 0.0
-#guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0) 0.0
+#guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0) 9.696202531645568
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0082) 9.696202531645568
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0192) 9.696202531645568
 #guard close ((BinScale.mk' #[0.2442, 0.2945, 0.1881, 0.1389, 0.2466, 0.0749, 0.1233, 0.1589, 0.178, 0.0984, 0.0192, 0.3646, 0.395, 0.1222, 0.3644, 0.342, 0.3021, 0.0, 0.3823, 0.3005, 0.0383, 0.0082, 0.2588, 0.0253, 0.2773] (nbins := 10) (reducer := some (fun d => d.foldl max (if d.isEmpty then 0 else d[0]!)))) 0.0253) 9.696202531645568
