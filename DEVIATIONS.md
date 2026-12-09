@@ -699,6 +699,17 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   `Test/Validation/BoxPlot.lean`; against Julia `Test/Reference/BoxPlot.lean` (from
   `Test/Reference/boxplot.jl`), golden cases `boxplot_default` and `plot_boxplot`.
 
+### Faces (deliberate)
+- **Julia:** `Face(; …, smile, …)` asserts that `smile` is in `[-1, 1]`. The smile is
+  unfilled with `S(:fill => "none")`.
+- **Lean:**
+  - `smile` is clamped to `[-1, 1]`.
+  - The smile is filled with the transparent color, which keeps a fill given above the face
+    off it, as `"none"` does in Julia.
+- **Where:** `Vizagrams/Marks/Face.lean`. Tests: `Test/Validation/Face.lean`; against Julia
+  `Test/Reference/Face.lean` (from `Test/Reference/face.jl`), golden case `face_default`;
+  tutorial 2 (`Test/Tutorials/Custommarks.lean`).
+
 ### The background of a plot (Lean-specific)
 - **Julia:** the background is `S(:stroke => 0) * framestyle * frame`, and the stroke `0` is
   written to the SVG as it is.

@@ -156,6 +156,28 @@ def face₁ : 𝕋 Mark :=
 
 #diagram draw ( (𝕋scale 1) * face₁) --(BoundingBox.toFrame (bounding_box_𝕋 ( face₁)) )
 
+/-
+d = Face() →
+    Face(eyestyle=S(:fill=>:red)) →
+    Face(smile=1) →
+    Face(smilestyle=S(:strokeDasharray=>2),smile=-1) →
+    Face(headstyle=S(:fill=>:grey))
+draw(d, height=100)
+-/
+-- The library has Vizagrams.jl's own `Face` as `Marks.Face`, with the same parameters: the
+-- shape of the face is kept, and the parameters change some of its features. The dashes of
+-- `:strokeDasharray => 2` are the `dashed` preset here (DEVIATIONS.md, "Dashed strokes").
+def lib_face (f : Marks.Face) : 𝕋 Mark := ((f : Mark) : 𝕋 Mark)
+
+def faces : 𝕋 Mark :=
+  lib_face {} →
+    lib_face { eyestyle := { fill_color := some (Color.rgb 1 0 0) } } →
+    lib_face { smile := 1 } →
+    lib_face { smilestyle := { stroke_dash := some .dashed }, smile := -1 } →
+    lib_face { headstyle := { fill_color := some (Color.rgb (128 / 255) (128 / 255) (128 / 255)) } }
+
+#diagram draw₁ faces
+
 
 def rectEstilo : Style := { fill_color := some (Color.rgb 0.5 0.5 0.5) }
 def rect₁ : 𝕋 Mark := new_polygon #[![0,0],![2,0],![2,1],![0,1]] rectEstilo
