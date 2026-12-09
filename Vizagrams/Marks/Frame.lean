@@ -32,6 +32,7 @@ def lightgray : Color := .rgb (211 / 255) (211 / 255) (211 / 255)
 structure Frame where
   size : Nat × Nat := (300, 200)
   style : Style := {}
+deriving TypeName
 
 /-- The style of a frame (`S(:fill => :white, :stroke => :lightgray, :strokeWidth => 1.0,
 :fillOpacity => 0)`). -/

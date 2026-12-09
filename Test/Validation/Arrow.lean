@@ -42,8 +42,9 @@ def arrowPrims (a : Marks.Arrow) : Array Prim := flat ((a : Mark) : 𝕋 Mark)
   | _ => false
 -- a head of another mark type, here a text mark: the arrow is still a mark that adds to the
 -- others, and draws the text as its head
-def textHead : Marks.ArrowOf Marks.TextMark :=
-  { pts := #[![0, 0], ![10, 0]], headsize := 2, headmark := some { text := "x" } }
+def textHead : Marks.Arrow :=
+  { pts := #[![0, 0], ![10, 0]], headsize := 2,
+    headmark := some ((({ text := "x" } : Marks.TextMark) : Mark) : 𝕋 Mark) }
 #guard
   let d : 𝕋 Mark := (textHead : Mark) + (Prim.circle 1 : Mark)
   (flat d).any fun p => match p.geom with | .text .. => true | _ => false

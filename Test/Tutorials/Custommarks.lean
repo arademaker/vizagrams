@@ -24,6 +24,9 @@ structure Arrow where
     headmark : Mark
 
 -- `Arrow` is built from other marks: we give `ζ : Arrow → 𝕋 Mark` and get θ.
+-- A mark type needs a `TypeName` instance, so that a tree keeps the name of its type.
+deriving instance TypeName for Arrow
+
 instance : MarkInterface Arrow := .ofζ fun m =>
     let line : 𝕋 Mark := new_line (m.pts.fst) (m.pts.snd)  {stroke_color := Color.rgb 1 0 0 ,
                                                             stroke_width := Sty.StyleSize.px 10 }
@@ -58,6 +61,8 @@ def regToPoly (p : RegularPolygon) : Array (Vec2) :=
   let listn : Array Nat := create_list (p.sides)
   let Arr := multiply_by_scalar listn passo
   Array.map findPointbyAngle Arr
+
+deriving instance TypeName for RegularPolygon
 
 instance : MarkInterface RegularPolygon where
   θ h := η #[new_polygon (regToPoly h) h.style]
@@ -102,6 +107,8 @@ structure Face where
   smilestyle : Style := {}
 
 -- `Face` is built from other marks: we give `ζ : Face → 𝕋 Mark` and get θ.
+deriving instance TypeName for Face
+
 instance : MarkInterface Face := .ofζ fun f =>
     -- styles ---------------------------------------------
     let eyeStyle  := { fill_color := some (Color.rgb 0 0 1) } ++ f.eyestyle
@@ -197,6 +204,8 @@ structure Tree_ where
 deriving Inhabited
 
 -- `Tree_` is built from other marks: we give `ζ : Tree_ → 𝕋 Mark` and get θ.
+deriving instance TypeName for Tree_
+
 instance : MarkInterface Tree_ := .ofζ fun t =>
     let height := t.h
 
@@ -236,6 +245,8 @@ structure Forest where
   n : Nat
 
 -- `Forest` is built from other marks: we give `ζ : Forest → 𝕋 Mark` and get θ.
+deriving instance TypeName for Forest
+
 instance : MarkInterface Forest := .ofζ fun f =>
     let half := Float.sqrt (f.n.toFloat) * 0.5 + 1.0
 

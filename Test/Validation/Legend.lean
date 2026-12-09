@@ -59,9 +59,10 @@ def legendFlat (l : Marks.Legend) : Array Prim := flat ((l : Mark) : 𝕋 Mark)
   let body := bounding_box_prims (ps.extract 1 ps.size)
   approx title.lower.x body.lower.x 1e-9 && body.upper.y < title.lower.y
 
--- entries that are text marks: a `LegendOf TextMark`, added to other marks
-def letters : Marks.LegendOf Marks.TextMark :=
-  { scale := colors, fmark := fun v => { text := toString v, fontsize := 5 } }
+-- entries that are text marks, in a legend added to other marks
+def letters : Marks.Legend :=
+  { scale := colors,
+    fmark := fun v => ((({ text := toString v, fontsize := 5 } : Marks.TextMark) : Mark) : 𝕋 Mark) }
 #guard (flat (((letters : Mark) : 𝕋 Mark) + (Prim.circle 1 : Mark))).size == 1 + 3 * 2 + 1
 
 /-! ## Axis marks -/
@@ -85,8 +86,9 @@ def letters : Marks.LegendOf Marks.TextMark :=
     Marks.XAxis) : Mark)
   ((flat m).filter fun p => match p.geom with | .circle .. => true | _ => false).size == 5
 -- a title of another type: a text mark replaced by an arrow
-def arrowTitled : Marks.XAxisOf Prim Marks.Arrow Marks.Arrow :=
-  { scale := sx, titlemark := some { pts := #[![0, 0], ![20, 0]], headsize := 0 } }
+def arrowTitled : Marks.XAxis :=
+  { scale := sx,
+    titlemark := some (((({ pts := #[![0, 0], ![20, 0]], headsize := 0 } : Marks.Arrow) : Mark)) : 𝕋 Mark) }
 #guard (flat (((arrowTitled : Mark) : 𝕋 Mark))).all fun p => match p.geom with
   | .text _ c .. => c != "x"
   | _ => true

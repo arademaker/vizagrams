@@ -154,23 +154,27 @@ the first copy's gradient, so the second copy's points are ignored. Give each co
 
 ## Graphical marks (thesis §4.2–4.3)
 
-### Universe levels of marks (deliberate, Lean-specific)
-`Mark` packs a type with its `MarkInterface` instance, so it lives one universe up: a mark
-whose structure holds a `Mark` (or a `𝕋 Mark`) is in `Type 1`, not `Type`. Nothing in the
-thesis corresponds to this.
+### Marks keep the name of their type (deliberate, Lean-specific)
+- **Thesis:** a mark is a value of any type that has a `θ` (Julia: any `struct <: Mark`).
+  A tree of marks holds the values themselves, so a mark can be found in it by its type, and
+  a mark can hold other marks (an arrow's head, the title of an axis).
+- **Lean:** `Mark` holds the value as a `Dynamic`, which keeps the value together with the
+  name of its type, and its `θ`, computed when it is first needed. `Mark.typeName` gives the
+  name of the type, and `Mark.get? T` gives the value back if it is of type `T` (`none`
+  otherwise). `Mark` is in `Type`, whatever the mark holds, so marks that hold marks or
+  trees of marks compose with all the others.
+  - A type is made a mark by its `MarkInterface` instance and `deriving TypeName`. `deriving
+    TypeName` takes only a type with no parameters; a closed type built from parametric ones
+    gets its instance from `instance_type_name% T as n` (`Vizagrams/Mark.lean`), as `𝕋 Mark`
+    and `Array Prim` do.
+  - Until 2026-12, `Mark` packed the type itself, so it lived one universe up: a mark that
+    held a `Mark` was in `Type 1`, and could not be the head of an arrow or the entry of a
+    legend. The marks built from other marks took the types of those marks as parameters
+    (`ArrowOf H`, `XAxisOf K L T`, `LegendOf H`); they no longer do. Before that, `+` lifted
+    every leaf to a type `ULift T`.
+- **Where:** `Vizagrams/Mark.lean`. Tests: `Test/Validation/Mark.lean`.
 
-- Trees of the same universe are composed with `+` as they are, and each leaf keeps the type
-  of its mark, so that marks can be found by type in the tree.
-- Trees of different universes are composed after lifting the smaller one with `ulift`
-  (`Vizagrams/Mark.lean`), which wraps the types of its marks in `ULift`.
-- Marks built from other marks take the types of those marks as parameters instead of
-  holding a `Mark` (`ArrowOf H`, `XAxisOf K L T`, `LegendOf H`). They are in `Type`, like
-  the primitives and the other marks, and so are the marks given to them. All the marks of
-  the library are in `Type`, so no tree of the library is lifted.
-- Until 2026-12, `+` lifted both sides even in the same universe, so every leaf of a
-  composed tree had a type `ULift T`. Test: `Test/Validation/Mark.lean`.
-
-### Arrow: no assertions, the type of the head is a parameter (deliberate, Lean-specific)
+### Arrow: no assertions (deliberate)
 - **Julia:** `Arrow` asserts at least two points and a non-negative head size. Its head mark
   is any mark, and its head style is a style, a transformation or both.
 - **Lean:**
@@ -178,13 +182,8 @@ thesis corresponds to this.
     box. With one point the line is drawn without a head. A head size that is zero or
     negative also draws the line alone.
   - The head style is a `Style`.
-  - The type of the head mark is a parameter: `ArrowOf H` has a head of mark type `H`, and
-    `Arrow` is `ArrowOf Prim`. A structure holding any `Mark` would live one universe up
-    (see above), and adding its arrows to the other marks of a plot would lift them all.
-    The head stays a mark of its own type, so that it can be found by type in the diagram
-    tree. `H` is in `Type`: a mark that holds a `Mark` cannot be a head.
-  - The head mark is an `Option`: `none` (the default) is Julia's default head, a triangle
-    of radius `headsize`, which depends on another field.
+  - The head mark is an `Option (𝕋 Mark)`: `none` (the default) is Julia's default head, a
+    triangle of radius `headsize`, which depends on another field.
 - **Where:** `Vizagrams/Marks/Arrow.lean`. Tests: `Test/Validation/Arrow.lean`.
 
 ## Layout
@@ -227,23 +226,19 @@ thesis corresponds to this.
   for the y axis, a rotated x axis, undid the rotation). The functions build the axes from
   the scale instead. Asked upstream in Vizagrams.jl#109.
 - **Lean:** both. `inferxaxis` and `inferyaxis` are ported as they are. The marks
-  `XAxisOf K L T` and `YAxisOf K L T` hold the same arguments and draw with them, so a plot
+  `XAxis` and `YAxis` hold the same arguments and draw with them, so a plot
   can have axis nodes, found by type, and its drawing is the one of Julia. Julia's general
   `Axis` and `Tick` marks, which `Plot` does not use, are not ported.
 - **Where:** `Vizagrams/Axes.lean`. Tests: `Test/Validation/Legend.lean`, golden cases
   `yaxis_linear` and `axes_plot` (drawn with the marks).
 
-### Marks inside axes and legends have their own types (deliberate, Lean-specific)
-- **Julia:** the tick mark, the axis line and the title of an axis can be any mark, and the
-  entries of a legend are drawn by any function from a value to a mark (`fmark`), by default
-  `x -> U(x)Circle()`.
-- **Lean:** as for the head of `ArrowOf H` (see "Arrow" above), their types are parameters:
-  `XAxisOf K L T` (tick, line, title) with `XAxis := XAxisOf Prim Arrow TextMark`, and
-  `LegendOf H` with `fmark : Value → H` and `Legend := LegendOf Prim`. A structure holding
-  any `Mark` would live one universe up; the marks given are in `Type`. `none` gives Julia's default tick, line and title.
-  `fmark` has no default; `Legend.size_circle` and `Legend.color_circle` are Julia's marks
-  for sizes and colors. Julia's `x -> U(x)Circle()` scales a unit circle; `size_circle` is
-  a circle of radius `x`, which draws the same.
+### Default marks inside axes (deliberate)
+- **Julia:** the tick mark, the axis line and the title of an axis can be any mark, with
+  defaults that depend on other arguments (the title text, the axis length).
+- **Lean:** they are `Option (𝕋 Mark)`; `none` (the default) gives Julia's default tick, line
+  and title. The entries of a legend are drawn by `fmark : Value → 𝕋 Mark`, by default
+  `Legend.size_circle`, Julia's `x -> U(x)Circle()`; `Legend.color_circle` is Julia's mark
+  for colors.
 - **Where:** `Vizagrams/Axes.lean`, `Vizagrams/Legend.lean`. Tests:
   `Test/Validation/Legend.lean`.
 

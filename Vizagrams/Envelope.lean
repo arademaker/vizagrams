@@ -568,7 +568,7 @@ def bbottom (𝕄₁ : 𝕋 Mark) (𝕄₂ : 𝕋 Mark) (g : Mat2Vec2 := identit
 (`rectboundingbox(d, s)` of Vizagrams.jl); the empty diagram if `𝕄` is empty. -/
 def rectboundingbox (𝕄 : 𝕋 Mark)
     (s : Sty.Style := { fill_opacity := some 0, stroke_color := some (.rgb 0 0 1) }) :
-    𝕋 Mark.{0} :=
+    𝕋 Mark :=
   let ps := flat 𝕄
   if ps.isEmpty then NilD else
   let b := bounding_box_prims ps

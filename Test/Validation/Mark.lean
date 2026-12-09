@@ -11,7 +11,6 @@ def markCircle : Mark := circle₁
 #guard markCircle.flatten.size == 1
 #guard gapprox (markCircle.flatten[0]!).geom circle₀
 #guard (Mark.mk Nil.mk).flatten.size == 0
-#guard (Mark.mk ()).flatten.size == 0
 
 -- θ returns a tree: a primitive is a single leaf
 #guard match markCircle.θ with | .pure _ => true | _ => false
@@ -28,6 +27,8 @@ def twoCircles : 𝕋 Mark := markCircle + shifted * (markCircle : 𝕋 Mark)
 structure Pair where
   gap : Float
 
+deriving instance TypeName for Pair
+
 instance : MarkInterface Pair := .ofζ fun p =>
   (markCircle : 𝕋 Mark) + ((translate ![p.gap, 0] : Mat2Vec2) : ℍ) * (markCircle : 𝕋 Mark)
 
@@ -41,6 +42,8 @@ def pair : Mark := Mark.mk (Pair.mk 4)
 -- marks built from marks built from marks: transformations compose through the levels
 structure Row where
   n : Nat
+
+deriving instance TypeName for Row
 
 instance : MarkInterface Row := .ofζ fun r =>
   (List.range r.n).foldl
@@ -67,28 +70,34 @@ def tree₀ : 𝕋 Mark := markCircle
 
 /-! ## Leaves keep the types of their marks
 
-`+` on trees of the same universe composes them as they are, so each leaf keeps the type of
-its mark and can be found by type. Only trees of different universes are lifted, which wraps
-the types of the lifted marks in `ULift` (`DEVIATIONS.md`, "Universe levels of marks"). -/
+A mark keeps its value as a `Dynamic`, which records the name of its type, so each leaf of a
+tree can be found by type and read back with `Mark.get?` (`DEVIATIONS.md`, "Marks keep the
+name of their type"). Every mark is in `Type`, whatever it holds: a tree, or other marks. -/
 
-/-- The types of the marks at the leaves of a tree, from left to right. -/
-def leafTypes : 𝕋 Mark.{0} → List Type
-  | .pure m => [m.T]
+/-- The names of the types of the marks at the leaves of a tree, from left to right. -/
+def leafTypes : 𝕋 Mark → List Lean.Name
+  | .pure m => [m.typeName]
   | .comp s t => leafTypes s ++ leafTypes t
   | .act _ t => leafTypes t
 
-/-- The type of the mark at the rightmost leaf of a tree of universe 1. -/
-def lastType₁ : 𝕋 Mark.{1} → Option (Type 1)
-  | .pure m => some m.T
-  | .comp _ t => lastType₁ t
-  | .act _ t => lastType₁ t
-
 def textmark : Marks.TextMark := { text := "a" }
 
-example : leafTypes ((Prim.circle 1 : Mark) + (Prim.square 1 : Mark)) = [Prim, Prim] := rfl
-example : leafTypes (tree₀ + (textmark : Mark) + translate ![1, 0] * tree₀) =
-    [Prim, Marks.TextMark, Prim] := rfl
-example : leafTypes ((Marks.Arrow.ofXY #[0, 1] #[0, 1] : Mark) + (textmark : Mark)) =
-    [Marks.Arrow, Marks.TextMark] := rfl
--- a tree used as a mark is in universe 1: adding a circle to it lifts the circle
-example : lastType₁ ((Mark.mk twoCircles) + (Prim.circle 1 : Mark)) = some (ULift Prim) := rfl
+#guard leafTypes ((Prim.circle 1 : Mark) + (Prim.square 1 : Mark)) == [``Prim, ``Prim]
+#guard leafTypes (tree₀ + (textmark : Mark) + translate ![1, 0] * tree₀) ==
+    [``Prim, ``Marks.TextMark, ``Prim]
+#guard leafTypes ((Marks.Arrow.ofXY #[0, 1] #[0, 1] : Mark) + (textmark : Mark)) ==
+    [``Marks.Arrow, ``Marks.TextMark]
+
+-- a tree used as a mark is a mark like any other: a circle added to it keeps its type
+#guard leafTypes ((Mark.mk twoCircles) + (Prim.circle 1 : Mark)) == [`FreeMonad.𝕋.GraphicalMark.Mark, ``Prim]
+#guard ((Mark.mk twoCircles).get? (𝕋 Mark)).map (fun t => (flat t).size) == some 2
+
+-- the value comes back with its type; another type gives `none`
+#guard ((textmark : Mark).get? Marks.TextMark).map (·.text) == some "a"
+#guard ((textmark : Mark).get? Prim).isNone
+
+-- marks that hold marks: an arrow whose head is a text mark, inside a tree, is still found
+def textArrow : Marks.Arrow := { headmark := some (textmark : Mark) }
+#guard leafTypes ((circle₁ : Mark) + (textArrow : Mark)) == [``Prim, ``Marks.Arrow]
+#guard (((textArrow : Mark).get? Marks.Arrow).bind (·.headmark)).map leafTypes ==
+    some [``Marks.TextMark]
