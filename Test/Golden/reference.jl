@@ -62,6 +62,9 @@ function bindata_left(data; nbins=10)
 end
 
 measures = [12.65, 12.98, 10.8, 8.23, 7.75, 9.91, 12.85, 13.97, 12.36, 9.62, 8.38, 9.89, 12.89, 14.72, 13.83, 11.14, 9.24, 10.0, 12.82, 15.24, 15.13, 12.72, 10.34, 10.28, 12.73, 15.54, 16.24, 14.31, 11.63, 10.79, 12.66, 15.65, 17.12, 15.84, 13.09, 11.52, 12.69, 15.64, 17.77, 17.24]
+scores = StructArray(g=repeat(["a", "b", "c"], inner=8),
+    v=[3.0, 5.0, 4.0, 6.0, 5.5, 4.5, 9.0, 5.0, 7.0, 8.0, 6.5, 7.5, 9.5, 8.5, 7.0, 2.0,
+       4.0, 4.5, 3.0, 5.0, 4.0, 3.5, 4.5, 6.0])
 sales = StructArray(k=["a", "a", "b", "b", "b", "c", "d", "d"],
     s=["p", "q", "p", "q", "r", "q", "p", "r"], v=[3.0, 5.0, 2.0, 4.0, 6.0, 7.0, 1.0, 8.0])
 plt = Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
@@ -219,6 +222,11 @@ cases = [
     "trail_default" => U(20) * Trail(pts=[[0, 0], [2, 1], [4, 0], [6, 2]], ws=0.3) +
                        T(150, 0) * S(:fill => :steelblue) * U(20) *
                        Trail(pts=[[0, 0], [2, 0], [3, 2], [1, 3]], ws=[0.1, 0.4, 0.2, 0.6]),
+    # box plots: the mark, and a box plot per group
+    "boxplot_default" => U(20) * BoxPlot() + T(80, 0) * S(:fill => :steelblue) * U(10) *
+                         BoxPlot(data=[10.0, -2.0, 3.5, 3.5, 7.25, 0.0, 1.0, 20.0], box_width=3),
+    "plot_boxplot" => Plot(data=scores, x=(field=:g,), y=(field=:v,), color=(field=:g,),
+        graphic=BoxPlot()),
 ]
 
 dir = joinpath(@__DIR__, "ref")

@@ -28,6 +28,9 @@ compare the Lean functions with its results:
 - `Trail.lean` (from `trail.jl`): the vertices of the polygons of `Trail` marks (segments
   joined where they cross, where they cross once extended, and not joined), and
   `Trail.intersects` on pairs of segments.
+- `BoxPlot.lean` (from `boxplot.jl`, with Statistics.jl): `quantile` on a set of arrays and
+  probabilities, and the bounding boxes, fills, strokes and stroke widths of the primitives
+  of `BoxPlot` marks.
 - `TreeManipulation.lean` (from `treemanipulation.jl`, with StructArrays.jl): the guides
   that `getmark` finds in the specification of a small scatter plot, the circles that
   `getmarkpath` finds in its graphic (in reverse, since `∑` sums the rows in the other

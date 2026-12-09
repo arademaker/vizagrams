@@ -631,8 +631,8 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 - **Julia:** a `Line` gives a line plot, a `Polygon` a polygon per color, a `Bar` a bar
   chart, a `Pizza` a pie chart, an `Area` an area chart, and any other mark a scatter plot.
 - **Lean:** a line (a polyline primitive) gives a line plot, a `Bar` a bar chart, a `Hist`
-  a histogram, an `Area` an area chart, and any other mark a scatter plot. Polygons and
-  pies wait for #24, with their marks.
+  a histogram, an `Area` an area chart, a `BoxPlot` box plots, and any other mark a scatter
+  plot. Polygons and pies wait for #24, with their marks.
 - A bar chart sorts the colors of a stack in descending order where Julia sorts them in
   ascending order: with `∑` combining in the order of the data (see "`∑` combines the
   pieces in the order of the data"), this gives Julia's tree, with the first color on top.
@@ -683,6 +683,21 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 - **Where:** `Vizagrams/Marks/Trail.lean`. Tests: `Test/Validation/Trail.lean`; against
   Julia `Test/Reference/Trail.lean` (from `Test/Reference/trail.jl`), golden case
   `trail_default`.
+
+### Box plots (deliberate)
+- **Julia:** `BoxPlot(; data, box_width)` fails on a box plot without data (the median of no
+  values). Its graphic, `GraphicExpression(::BoxPlot)`, fills each box with the first color
+  of its rows, and fails on data without a color column.
+- **Lean:**
+  - A box plot without data draws nothing.
+  - On data without a color column, the boxes keep their own fill.
+- The quartiles are those of Statistics.jl (`quantile` with its default, the linear
+  interpolation of type 7), ported as `BoxPlot.quantile`.
+- As in Julia, the graphic draws boxes 40 wide and does not use the parameters of the
+  `BoxPlot` given.
+- **Where:** `Vizagrams/Marks/BoxPlot.lean`, `Vizagrams/Graphics.lean` (`boxplots`). Tests:
+  `Test/Validation/BoxPlot.lean`; against Julia `Test/Reference/BoxPlot.lean` (from
+  `Test/Reference/boxplot.jl`), golden cases `boxplot_default` and `plot_boxplot`.
 
 ### The background of a plot (Lean-specific)
 - **Julia:** the background is `S(:stroke => 0) * framestyle * frame`, and the stroke `0` is
