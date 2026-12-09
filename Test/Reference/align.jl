@@ -8,8 +8,9 @@
 #
 # It writes `Test/Reference/Align.lean`, whose `#guard`s compare, for every pair of the
 # diagrams below, the translations of `aleft`, `aright`, `atop`, `abottom`, `acenter`,
-# `amiddle` and `align_transform` (along a diagonal) with Julia's, and the bounding box of
-# each diagram (which checks the arrow heads). Each diagram is written in Julia and in Lean.
+# `amiddle` and `align_transform` (along a unit diagonal and along `(2, -1)`) with Julia's,
+# and the bounding box of each diagram (which checks the arrow heads). Each diagram is
+# written in Julia and in Lean.
 # Text is measured with different font files (DEVIATIONS.md, "Text is measured with Adobe's
 # font metrics"): the advances differ by up to about 0.002 em a glyph, so pairs with text are
 # compared with an absolute tolerance of 0.3 (the text is 12 pt, 16 units high, 85 wide).
@@ -82,5 +83,13 @@ open(joinpath(@__DIR__, "Align.lean"), "w") do io
         t = transl(g)
         println(io, "#guard transl_close (align_transform $l1 $l2 (normalize ![1, 1])) ",
             "$(fmt(t[1])) $(fmt(t[2])) $ε")
+        # a vector that is not a unit vector scales the translation. Left out for text: towards
+        # (2, -1) the farthest point of a text is its lower right corner, which Julia's text
+        # envelope does not look at (DEVIATIONS.md, "Text envelopes use the four corners").
+        if !(t1 || t2)
+            t = transl(align_transform(dmlift(d1), dmlift(d2), [2.0, -1.0]))
+            println(io, "#guard transl_close (align_transform $l1 $l2 ![2, -1]) ",
+                "$(fmt(t[1])) $(fmt(t[2])) $ε")
+        end
     end
 end

@@ -23,8 +23,8 @@ rotated to the direction of the last segment, and placed half a head size beyond
 point. A head size of zero draws the line alone.
 
 Julia asserts that there are at least two points and that the head size is not negative.
-In Lean the arrow is drawn without its head when it has fewer than two points (a single
-point draws nothing visible), and a negative head size draws the line alone; the head style
+In Lean an arrow with no points is the empty diagram, one with a single point is drawn
+without its head (nothing visible), and a negative head size draws the line alone; the head style
 is a `Style` (Julia also accepts a transformation). The head mark is stored as its diagram
 (`θ` of the mark, a tree of primitives) rather than as a `Mark`: a structure holding a `Mark`
 lives in a higher universe, and its arrows could not be combined with other marks. See
@@ -58,6 +58,7 @@ instance : MarkInterface Arrow := .ofζ fun a =>
     let increment := (a.headsize / 2) • normalize v
     let head : 𝕋 Mark := a.headmark.map fun ps => (Mark.mk ps : Mark)
     line + translate (last + increment) * (rotate (-π / 2 + ang) * (a.headstyle * head))
+  else if a.pts.isEmpty then NilD
   else line
 
 instance : Coe Arrow Mark := ⟨Mark.mk⟩

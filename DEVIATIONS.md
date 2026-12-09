@@ -53,12 +53,17 @@ Status: **deliberate** means chosen to fit the thesis better or to use what Lean
 - **Where:** `Vizagrams/Text.lean`, `Vizagrams/Envelope.lean` (`text_corners`,
   `envelope_prim`).
 
-### Rotated text has an exact envelope (deliberate, fixes a Julia bug)
-- **Julia:** rotates only two opposite corners of the text's box (`envelope(::TextGeom, …)`),
-  so a text rotated by an angle that is not a multiple of 90° gets too small a box. For
-  example, `"Horsepower"` at size 10 rotated by 30°: Julia's box spans x from 2.30 to 57.33,
-  the rotated text spans −3.90 to 63.61.
-- **Lean:** rotates the four corners.
+### Text envelopes use the four corners (deliberate, fixes a Julia bug)
+- **Julia:** the envelope of a text (`envelope(::TextGeom, …)`) looks only at two opposite
+  corners of its box, the lower left and the upper right one. This is wrong in two cases:
+  - A text rotated by an angle that is not a multiple of 90° gets too small a box. For
+    example, `"Horsepower"` at size 10 rotated by 30°: Julia's box spans x from 2.30 to
+    57.33, the rotated text spans −3.90 to 63.61.
+  - In a direction that points to the other two corners, such as `(1, -1)` or `(2, -1)`,
+    even an unrotated text reaches less far than it does. Such directions arise in
+    `align_transform` and in stacking along a diagonal.
+- **Lean:** looks at the four corners. Axis-aligned bounding boxes of unrotated text are the
+  same as Julia's.
 - **Where:** `Vizagrams/Envelope.lean` (`text_corners`).
 
 ### Path strings have no envelope (limitation)
@@ -155,8 +160,9 @@ the thesis corresponds to this.
 - **Julia:** `Arrow` asserts at least two points and a non-negative head size. Its head mark
   is any mark, and its head style is a style, a transformation or both.
 - **Lean:**
-  - With fewer than two points the line is drawn without a head. A head size that is zero
-    or negative also draws the line alone.
+  - With no points the arrow is the empty diagram (`NilD`), so it adds nothing to a bounding
+    box. With one point the line is drawn without a head. A head size that is zero or
+    negative also draws the line alone.
   - The head style is a `Style`.
   - The head mark is stored as its diagram: `headmark := m.θ` for a mark `m`, not `m`
     itself. A structure holding a `Mark` lives one universe up (see above), and its arrows
