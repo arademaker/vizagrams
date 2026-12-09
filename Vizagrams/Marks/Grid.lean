@@ -41,6 +41,7 @@ structure Grid where
   style : Style :=
     { opacity := some 0.6, stroke_color := some grey, stroke_dash := some .dotted,
       stroke_width := some (.px 0.8) }
+deriving TypeName
 
 instance : MarkInterface Grid := .ofζ fun g =>
   let dir : Vec2 := ![Float.cos g.angle, Float.sin g.angle]

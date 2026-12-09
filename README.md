@@ -44,7 +44,7 @@ The Vizagrams library is organized into the following core modules:
 
 - **[Text](Vizagrams/Text.lean)** - Text measurement: the ink box of a text from Adobe's font metrics of Helvetica, Times and Courier ([FontMetrics](Vizagrams/FontMetrics.lean), generated from `assets/fonts/adobe-core14-afm/`).
 - **[TextMark](Vizagrams/Marks/TextMark.lean)** - The `TextMark` mark (a text placed by one of nine anchors, rotated around its position) and `Title`.
-- **[Arrow](Vizagrams/Marks/Arrow.lean)** - The `Arrow` mark: a polyline with a head mark at its last point, turned along the last segment (`ArrowOf H` for a head of mark type `H`).
+- **[Arrow](Vizagrams/Marks/Arrow.lean)** - The `Arrow` mark: a polyline with a head mark at its last point, turned along the last segment.
 - **[Envelope](Vizagrams/Envelope.lean)** - Envelope functions and bounding box operations for layout. Provides precise positioning, alignment, and spatial composition using directional operators (`→`, `←`, `↑`, `↓`).
 - **[Align](Vizagrams/Align.lean)** - Alignment by envelopes: `aleft`, `aright`, `atop`, `abottom`, `acenter`, `amiddle` and `align_transform` give the translation that lines a diagram up with another; `centralize_graphic` centers a diagram on the origin.
 - **[Showoff](Vizagrams/Showoff.lean)** - Tick labels as Showoff.jl writes them: all the labels of an axis with the same number of decimals (`0.00, 0.25, …`), or in scientific notation (`5.0×10⁴`) for very large or small ranges.
@@ -58,7 +58,7 @@ The Vizagrams library is organized into the following core modules:
 
 - **[Encoding](Vizagrams/Encoding.lean)** - Encodings (thesis §4.7.1): a channel, a field and a scale. `inferEncodings` infers the scales as Vizagrams.jl does (level of measurement, domain, codomain, scale type), and `scaleData` gives the scaled dataset, one column per channel.
 - **[Axes](Vizagrams/Axes.lean)** - Axes of a scale: `get_tickvalues` (round numbers inside the codomain for a linear scale, the categories for a categorical one, with labels from `showoff`), `inferxaxis`/`inferyaxis` (axis line, ticks with labels, centered title), and the marks `XAxis`/`YAxis` that draw them, as in the thesis.
-- **[Legend](Vizagrams/Legend.lean)** - The `Legend` mark (`LegendOf H`): a bold title and the entries of a scale (a mark and a label per category or value) or a color bar.
+- **[Legend](Vizagrams/Legend.lean)** - The `Legend` mark: a bold title and the entries of a scale (a mark and a label per category or value) or a color bar.
 
 - **[DataTable](DataTable.lean)** - A separate library (`lake build DataTable`) of typed data tables, independent of Vizagrams: columns of `Int`, `Float`, `String` or `Bool` with missing values, `groupBy`, `orderBy`, `unique` and CSV reading. It is the first instance of `Dataset`.
 

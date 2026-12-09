@@ -551,6 +551,9 @@ instance : ToString Sierpinski where
   toString s := s!"Sierpinski {s.n}"
 
 -- Implement MarkInterface
+-- A mark type needs a `TypeName` instance, so that a tree keeps the name of its type.
+deriving instance TypeName for Sierpinski
+
 instance : MarkInterface Sierpinski where
   θ s := η (sierpinskiPrims s.n)
 
@@ -594,6 +597,8 @@ def regToPoly (p : RegularPolygon) : Array Vec2 :=
   let arr := multiply_by_scalar listn step
   Array.map findPointbyAngle arr
 
+deriving instance TypeName for RegularPolygon
+
 instance : MarkInterface RegularPolygon where
   θ h := η #[new_polygon (regToPoly h) h.style]
 
@@ -624,6 +629,8 @@ instance : ToString Arrow where
 def ArrowLine (α : Arrow) : Prim := new_line α.p₁ α.p₂ α.style
 
 -- The arrow is built from other marks (a line and a tip): give ζ, get θ.
+deriving instance TypeName for Arrow
+
 instance : MarkInterface Arrow := .ofζ fun α =>
     let c₁ : Mark := ArrowLine α
     let c₂ : Mark := α.tip

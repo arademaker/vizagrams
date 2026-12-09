@@ -36,8 +36,7 @@ left. Both return a diagram, as in Julia.
 The marks `XAxis` and `YAxis` hold the same arguments and are drawn by these functions, so
 that a plot's tree has axis nodes, as in the thesis (Vizagrams.jl's `Plot` uses the
 functions; see `DEVIATIONS.md`, "Axes are marks, as in the thesis"). The tick mark, the axis
-line and the title they can replace are marks of their own types: `XAxisOf K L T`, with
-`XAxis := XAxisOf Prim Arrow TextMark`.
+line and the title can be replaced by any diagram.
 
 | Vizagrams.jl | Lean |
 |---|---|
@@ -195,14 +194,13 @@ namespace Marks
 
 open Axes
 
-/-- The x axis of a plot as a mark: the arguments of `inferxaxis`, which draws it. The marks
-of the axis that can be replaced have their own types, as the head of `ArrowOf H`: the tick
-mark is of type `K`, the axis line of type `L` and the title of type `T`. `none` gives
-Julia's default (a 1 × 5 rectangle, an arrow along the codomain, a text mark). -/
-structure XAxisOf (K L T : Type) where
+/-- The x axis of a plot as a mark: the arguments of `inferxaxis`, which draws it. The tick
+mark, the axis line and the title can be replaced by any diagram; `none` gives Julia's
+default (a 1 × 5 rectangle, an arrow along the codomain, a text mark). -/
+structure XAxis where
   scale : Scale
   title : String := "x"
-  titlemark : Option T := none
+  titlemark : Option (𝕋 Mark) := none
   nticks : Nat := 10
   tickvalues : Option (Array Value) := none
   ticktexts : Option (Array String) := none
@@ -210,40 +208,28 @@ structure XAxisOf (K L T : Type) where
   ticktextangle : Float := 0
   ticktextsize : Float := 7
   titlefontsize : Float := 7
-  axisarrow : Option L := none
+  axisarrow : Option (𝕋 Mark) := none
   titleangle : Float := 0
-  tickmark : Option K := none
+  tickmark : Option (𝕋 Mark) := none
+deriving TypeName
 
 /-- The y axis of a plot as a mark: the arguments of `inferyaxis`, which draws it. The title
 is `"y"` by default and the default tick mark is a 4 × 1 rectangle. -/
-structure YAxisOf (K L T : Type) extends XAxisOf K L T where
+structure YAxis extends XAxis where
   title := "y"
+deriving TypeName
 
-/-- An x axis whose replaceable marks are a primitive (tick), an arrow (line) and a text
-mark (title). -/
-abbrev XAxis := XAxisOf Prim Arrow TextMark
-/-- A y axis whose replaceable marks are a primitive (tick), an arrow (line) and a text
-mark (title). -/
-abbrev YAxis := YAxisOf Prim Arrow TextMark
+instance : MarkInterface XAxis := .ofζ fun a =>
+  inferxaxis a.scale a.title a.titlemark a.nticks a.tickvalues a.ticktexts a.axislength
+    a.ticktextangle a.ticktextsize a.titlefontsize a.axisarrow a.titleangle
+    (a.tickmark.getD default_xtick)
 
-/-- A mark as a diagram. -/
-private def leaf {H : Type} [MarkInterface H] (m : H) : 𝕋 Mark := 𝕋.pure (Mark.mk m)
+instance : MarkInterface YAxis := .ofζ fun a =>
+  inferyaxis a.scale a.title a.titlemark a.nticks a.tickvalues a.ticktexts a.axislength
+    a.ticktextangle a.ticktextsize a.titlefontsize a.axisarrow a.titleangle
+    (a.tickmark.getD default_ytick)
 
-instance {K L T : Type} [MarkInterface K] [MarkInterface L] [MarkInterface T] :
-    MarkInterface (XAxisOf K L T) := .ofζ fun a =>
-  inferxaxis a.scale a.title (a.titlemark.map leaf) a.nticks a.tickvalues a.ticktexts
-    a.axislength a.ticktextangle a.ticktextsize a.titlefontsize (a.axisarrow.map leaf)
-    a.titleangle ((a.tickmark.map leaf).getD default_xtick)
-
-instance {K L T : Type} [MarkInterface K] [MarkInterface L] [MarkInterface T] :
-    MarkInterface (YAxisOf K L T) := .ofζ fun a =>
-  inferyaxis a.scale a.title (a.titlemark.map leaf) a.nticks a.tickvalues a.ticktexts
-    a.axislength a.ticktextangle a.ticktextsize a.titlefontsize (a.axisarrow.map leaf)
-    a.titleangle ((a.tickmark.map leaf).getD default_ytick)
-
-instance {K L T : Type} [MarkInterface K] [MarkInterface L] [MarkInterface T] :
-    CoeOut (XAxisOf K L T) Mark := ⟨Mark.mk⟩
-instance {K L T : Type} [MarkInterface K] [MarkInterface L] [MarkInterface T] :
-    CoeOut (YAxisOf K L T) Mark := ⟨Mark.mk⟩
+instance : Coe XAxis Mark := ⟨Mark.mk⟩
+instance : Coe YAxis Mark := ⟨Mark.mk⟩
 
 end Marks

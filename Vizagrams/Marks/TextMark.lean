@@ -67,6 +67,7 @@ structure TextMark where
   anchor : Anchor := .c
   fontfamily : String := "Helvetica"
   style : Style := {}
+deriving TypeName
 
 /-- `ζ` of Vizagrams.jl: the text at the origin, shifted down by the anchor's vertical shift,
 rotated by `angle`, with the anchor's SVG text anchor, then moved to `pos`; the mark's style
@@ -82,6 +83,7 @@ instance : Coe TextMark Mark := ⟨Mark.mk⟩
 /-- A title: a text mark. -/
 structure Title where
   textmark : TextMark
+deriving TypeName
 
 /-- The title with the given text, font size and position (`Title(; text, fontsize, pos)`). -/
 def Title.of (text : String) (fontsize : Float := 10) (pos : Vec2 := ![0, 0]) : Title :=

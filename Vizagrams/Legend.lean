@@ -26,20 +26,17 @@ The entries are `pad` apart. All the labels start at the same distance (3) to th
 widest entry mark.
 
 `fmark` gives the mark of an entry from the scaled value, a `Value` as `Scale.apply` returns
-it: a number for sizes, a `#RRGGBB` string for colors. Its result is a mark of its own type
-`H`, as the head of `ArrowOf H`, so that the entries can be found by type in the diagram.
-`Legend` is `LegendOf Prim`; `Legend.size_circle` and `Legend.color_circle` are the marks
-Vizagrams.jl uses for size and color legends.
+it: a number for sizes, a `#RRGGBB` string for colors. By default it is Julia's, a unit circle
+scaled by the value; `Legend.color_circle` is the mark Julia uses for color legends.
 
 | Vizagrams.jl | Lean |
 |---|---|
-| `Legend(; title = "", titleplacement = :se, fmark = x -> U(x)Circle(), scale, extra = ())` | `{ title, titleplacement, fmark, scale, n, pad : LegendOf H }` |
-| `fmark = x -> U(x)Circle()` (the default), `x -> U(x)Circle(r = 1)` (sizes) | `fmark := Legend.size_circle` |
+| `Legend(; title = "", titleplacement = :se, fmark = x -> U(x)Circle(), scale, extra = ())` | `{ title, titleplacement, fmark, scale, n, pad : Legend }` |
+| `fmark = x -> U(x)Circle()` (the default, and for sizes) | `fmark := Legend.size_circle` (the default) |
 | `fmark = x -> S(:fill => x)Circle(r = 3)` (colors) | `fmark := Legend.color_circle` |
 | `extra = (n = 5, pad = 5)` | `n := 5`, `pad := 5` |
 
-`fmark` has no default: a default could only be a mark of one type. An identity or generic
-scale gives a legend with no body, as in Julia.
+An identity or generic scale gives a legend with no body, as in Julia.
 -/
 
 open GraphicalMark GraphicalPrimitive GeometricPrimitive FreeMonad LinearAlgebra Sty Envelope
@@ -112,44 +109,42 @@ end Legends
 
 namespace Marks
 
+/-- A unit circle scaled by the scaled value (`x -> U(x)Circle()`); by 1 if the value is not
+a number. -/
+def Legend.size_circle (v : Value) : 𝕋 Mark :=
+  scale ((number? v).getD 1) * (Prim.circle 1 : Mark)
+
+/-- A circle of radius 3 filled with the scaled value, a color (`x -> S(:fill => x)Circle(r =
+3)`); black if the value is not a `#RRGGBB` string. -/
+def Legend.color_circle (v : Value) : 𝕋 Mark :=
+  let c := match v with
+    | .string s => (Color.of_hex? s).getD (.rgb 0 0 0)
+    | _ => .rgb 0 0 0
+  ({ fill_color := some c } : Style) * (Prim.circle 3 : Mark)
+
 /-- The legend of a scale: a bold title and, below it, the entries of the scale drawn with
-`fmark`, a mark of type `H` for each scaled value (or a color bar for a linear color scale).
--/
-structure LegendOf (H : Type) where
+`fmark` (or a color bar for a linear color scale). -/
+structure Legend where
   title : String := ""
   /-- The anchor of the title; the title is then aligned with the left edge of the body. -/
   titleplacement : Anchor := .se
   scale : Scale
-  fmark : Value → H
+  fmark : Value → 𝕋 Mark := Legend.size_circle
   /-- The number of entries of a linear scale onto numbers. -/
   n : Nat := 5
   /-- The space between entries. -/
   pad : Float := 5
-
-/-- A legend whose entries are primitives. -/
-abbrev Legend := LegendOf Prim
-
-/-- A circle whose radius is the scaled value (`x -> U(x)Circle()`); radius 1 if the value is
-not a number. -/
-def Legend.size_circle (v : Value) : Prim := Prim.circle ((number? v).getD 1)
-
-/-- A circle of radius 3 filled with the scaled value, a color (`x -> S(:fill => x)Circle(r =
-3)`); black if the value is not a `#RRGGBB` string. -/
-def Legend.color_circle (v : Value) : Prim :=
-  let c := match v with
-    | .string s => (Color.of_hex? s).getD (.rgb 0 0 0)
-    | _ => .rgb 0 0 0
-  Prim.circle 3 ![0, 0] { fill_color := some c }
+deriving TypeName
 
 /-- `ζ(legend)`: the title (bold Helvetica, size 8, placed by `titleplacement`) moved so that
 its left edge is the left edge of the body, and the body 15 below the origin. -/
-instance {H : Type} [MarkInterface H] : MarkInterface (LegendOf H) := .ofζ fun l =>
-  let body := Legends.inferlegendmark (fun v => 𝕋.pure (Mark.mk (l.fmark v))) l.scale l.pad l.n
+instance : MarkInterface Legend := .ofζ fun l =>
+  let body := Legends.inferlegendmark l.fmark l.scale l.pad l.n
   let t : TextMark :=
     { text := l.title, anchor := l.titleplacement, fontfamily := "Helvetica", fontsize := 8 }
   let title : 𝕋 Mark := ({ font_weight := some .bold } : Style) * 𝕋.pure (Mark.mk t)
   aleft body title * title + translate ![0, -15] * body
 
-instance {H : Type} [MarkInterface H] : CoeOut (LegendOf H) Mark := ⟨Mark.mk⟩
+instance : Coe Legend Mark := ⟨Mark.mk⟩
 
 end Marks

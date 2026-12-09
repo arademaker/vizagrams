@@ -25,7 +25,7 @@ Mark (A, θ_A)  ──θ──▶  𝕋 (Array Prim)  ──alg_θ──▶  Arr
 1. **Type → Drawing Pipeline**: Any type can become drawable by implementing `MarkInterface`
 2. **Ergonomic Composition**: Rich operator overloading (`+`, `*`) for intuitive syntax
 3. **Automatic Coercion**: Seamless conversion between related types
-4. **Universe Polymorphism**: Support for marks across different type universes
+4. **One universe**: `Mark : Type`, whatever the type of its value, so marks can hold marks
 
 ## Usage Examples
 
@@ -77,28 +77,56 @@ class MarkInterface (a : Type u) where
   θ : a → 𝕋 (Array Prim)
 
 /-!
-### Existential Mark Type
+### The type of marks
 -/
 
 /--
-**Mark**: An existential wrapper for any drawable type.
+`instance_type_name% T as n` gives the type `T` a `TypeName` instance with the name `n`, as
+`deriving TypeName` does for a type without parameters. It is for closed types built from
+parametric ones, such as `𝕋 Mark` or `Array Prim`: `deriving TypeName` only handles a type
+constant. Two different types must not get the same name.
+-/
+macro "instance_type_name% " t:term:max " as " n:ident : command => `(
+  @[instance_reducible] unsafe def instImpl : TypeName $t := .mk _ $(Lean.quote n.getId)
+  @[implemented_by instImpl] opaque inst : TypeName $t
+  instance : TypeName $t := inst)
 
-A Mark encapsulates:
-- `T`: The underlying parameter type (hidden from users)
-- `inst`: The MarkInterface instance providing θ
-- `val`: The concrete parameter values
+/--
+**Mark**: a graphical mark `(A, θ_A)` with its type hidden, so that marks of different types
+can be leaves of the same tree (`𝕋 Mark`).
 
-This enables heterogeneous mark collections (`𝕋 Mark`).
+The thesis packs the type `A` itself, which would put `Mark` one universe above its types: a
+mark holding a `Mark` (an arrow with a mark as its head, a plot holding its graphic
+expression) would not be a mark of the same universe. Here a mark keeps
+
+- `val`: the value, as a `Dynamic`, which records the name of its type (`TypeName`). The
+  value is recovered with `m.get? A`, which is `some a` when `m` is a mark of type `A`;
+- `θthunk`: its diagram tree `θ_A a`, computed the first time it is needed.
+
+So `Mark : Type` whatever the type of the value, and any mark can hold marks. A type is made
+a mark with `MarkInterface` and `deriving TypeName`.
 -/
 structure Mark where
-  {T : Type u}                    -- Hidden parameter type
-  [inst : MarkInterface T]        -- Rendering capability
-  val : T                         -- Concrete parameter values
+  private ofParts ::
+  /-- The value of the mark, with the name of its type. -/
+  val : Dynamic
+  /-- The diagram tree of the value, computed when first needed. -/
+  θthunk : Thunk (𝕋 (Array Prim))
+
+/-- The mark of a value `a` of a type `A` with `MarkInterface A` and `TypeName A`. -/
+def Mark.mk {A : Type u} [MarkInterface A] [TypeName A] (a : A) : Mark :=
+  Mark.ofParts (Dynamic.mk a) (Thunk.mk fun _ => MarkInterface.θ a)
 
 /--
 **Mark.θ**: The diagram tree of any mark.
 -/
-def Mark.θ : Mark → 𝕋 (Array Prim) := fun m => m.inst.θ m.val
+def Mark.θ (m : Mark) : 𝕋 (Array Prim) := m.θthunk.get
+
+/-- The value of the mark if its type is `A`. -/
+def Mark.get? (A : Type u) [TypeName A] (m : Mark) : Option A := m.val.get? A
+
+/-- The name of the type of the mark's value. -/
+def Mark.typeName (m : Mark) : Lean.Name := m.val.typeName
 
 /-- **Mark.flatten**: The primitives of a mark, `alg_θ ∘ θ`. -/
 def Mark.flatten (m : Mark) : Array Prim := alg_θ m.θ
@@ -107,26 +135,16 @@ instance : Repr Mark where
   reprPrec m := reprPrec m.flatten
 
 /--
-**Mark.ulift**: Lift mark to higher universe level.
-
-Enables combination of marks defined at different universe levels.
--/
-def Mark.ulift (x : Mark.{u}) : Mark.{max u v} where
-  T := ULift x.T
-  val := ULift.up x.val
-  inst := {
-    θ := fun (v : ULift x.T) => x.inst.θ (ULift.down v)
-  }
-
-/--
 **flat**: Evaluates a tree of marks into an array of primitives:
 `flat = alg_θ ∘ μ ∘ 𝕋.map Mark.θ` (`𝕋 Mark → 𝕋 (𝕋 (Array Prim)) → 𝕋 (Array Prim) → Array Prim`).
 -/
 def flat (t : 𝕋 Mark) : Array Prim := alg_θ (μ (t.map Mark.θ))
 
 /-- **𝕋 Mark is a mark**: `θ = μ ∘ 𝕋.map Mark.θ` (thesis §4.6, first property). -/
-instance : MarkInterface (𝕋 Mark.{u}) where
+instance : MarkInterface (𝕋 Mark) where
   θ t := μ (t.map Mark.θ)
+
+instance_type_name% (𝕋 Mark) as FreeMonad.𝕋.GraphicalMark.Mark
 
 /--
 **MarkInterface.ofζ**: Build a mark from previously defined marks (thesis §4.6).
@@ -139,7 +157,7 @@ instance : MarkInterface Flower := .ofζ fun f =>
   petals.foldl (· + ·) (𝕋.pure (Mark.mk Nil.mk))
 ```
 -/
-@[reducible] def MarkInterface.ofζ {α : Type u} (ζ : α → 𝕋 Mark.{v}) : MarkInterface α where
+@[reducible] def MarkInterface.ofζ {α : Type u} (ζ : α → 𝕋 Mark) : MarkInterface α where
   θ a := μ ((ζ a).map Mark.θ)
 
 /-!
@@ -152,25 +170,26 @@ Serves as the identity element for mark composition.
 -/
 inductive Nil : Type
   | mk : Nil
+deriving TypeName
 
 /-- **Nil Instance**: Renders as the empty diagram. -/
 instance : MarkInterface Nil where
   θ _ := η #[]
 
 /-- The empty diagram (`NilD()` in Vizagrams.jl). -/
-def NilD : 𝕋 Mark := 𝕋.pure { val := Nil.mk }
-
-/-- **Unit Instance**: Alternative empty mark using built-in Unit type. -/
-instance : MarkInterface Unit where
-  θ _ := η #[]
+def NilD : 𝕋 Mark := 𝕋.pure (Mark.mk Nil.mk)
 
 /-- **Prim Instance**: Individual primitives are trivial marks. -/
 instance : MarkInterface Prim where
   θ p := η #[p]
 
+deriving instance TypeName for Prim
+
 /-- **Array Prim Instance**: Diagrams (lists of primitives) are marks. -/
 instance : MarkInterface (Array Prim) where
   θ ps := η ps
+
+instance_type_name% (Array Prim) as Array.GraphicalPrimitive.Prim
 
 /-!
 ### Coercions
@@ -182,98 +201,66 @@ instance : Coe Mark (Array Prim) where
 
 /-- **Prim → Mark**: Lift primitive to mark level. -/
 instance : Coe Prim Mark where
-  coe p := { val := p }
+  coe p := Mark.mk p
 
 /-- **Nil → Mark**: Lift empty mark to uniform interface. -/
 instance : Coe Nil Mark where
-  coe m := { val := m }
-
-/-- **Unit → Mark**: Lift unit to mark level. -/
-instance : Coe Unit Mark where
-  coe m := { val := m }
+  coe m := Mark.mk m
 
 /-- **Mark → 𝕋 Mark**: A mark is a leaf of a mark tree. -/
-instance : Coe Mark.{u} (𝕋 Mark.{u}) where
+instance : Coe Mark (𝕋 Mark) where
   coe m := 𝕋.pure m
 
 /-!
 ### Operators on Mark Trees
 
-- `t₁ + t₂` composes two trees (`𝕋.comp`), lifting universes as needed.
+- `t₁ + t₂` composes two trees (`𝕋.comp`).
 - `h * t` / `t * h` applies a graphical transformation (`𝕋.act`).
 -/
 
-/-- **ulift**: Lift a tree of marks to a higher universe level. -/
-def 𝕋.ulift (a : 𝕋.{u+1} Mark.{u}) : 𝕋.{(max u v) + 1} Mark.{max u v} :=
-  match a with
-  | .pure x => .pure x.ulift
-  | .comp s t => .comp (𝕋.ulift s) (𝕋.ulift t)
-  | .act h t => .act h (𝕋.ulift t)
-
 /-- Left multiplication: `h * t` applies transformation `h` to tree `t`. -/
-instance : HMul ℍ (𝕋 Mark.{u}) (𝕋 Mark.{u}) :=
+instance : HMul ℍ (𝕋 Mark) (𝕋 Mark) :=
   ⟨fun h t => 𝕋.act h t⟩
 
 /-- Right multiplication: `t * h` applies transformation `h` to tree `t`. -/
-instance : HMul (𝕋 Mark.{u}) ℍ (𝕋 Mark.{u}) :=
+instance : HMul (𝕋 Mark) ℍ (𝕋 Mark) :=
   ⟨fun t h => 𝕋.act h t⟩
 
 /-- A geometric transformation acts on a tree as the graphical transformation `(g, id_S)`
 (thesis §4.1.4), so `rotate θ * t` needs no conversion to `ℍ`. -/
-instance : HMul Mat2Vec2 (𝕋 Mark.{u}) (𝕋 Mark.{u}) :=
+instance : HMul Mat2Vec2 (𝕋 Mark) (𝕋 Mark) :=
   ⟨fun g t => 𝕋.act (ℍ.mk {} g) t⟩
 
 /-- A style transformation acts on a tree as the graphical transformation `(id_G, s)`. -/
-instance : HMul Sty.Style (𝕋 Mark.{u}) (𝕋 Mark.{u}) :=
+instance : HMul Sty.Style (𝕋 Mark) (𝕋 Mark) :=
   ⟨fun s t => 𝕋.act (ℍ.mk s identity) t⟩
 
 /-- `g * m` on a single mark gives the tree `act g (pure m)`. -/
-instance : HMul Mat2Vec2 Mark.{u} (𝕋 Mark.{u}) :=
+instance : HMul Mat2Vec2 Mark (𝕋 Mark) :=
   ⟨fun g m => 𝕋.act (ℍ.mk {} g) (𝕋.pure m)⟩
 
 /-- `s * m` on a single mark gives the tree `act s (pure m)`. -/
-instance : HMul Sty.Style Mark.{u} (𝕋 Mark.{u}) :=
+instance : HMul Sty.Style Mark (𝕋 Mark) :=
   ⟨fun s m => 𝕋.act (ℍ.mk s identity) (𝕋.pure m)⟩
 
 /-- `h * m` on a single mark gives the tree `act h (pure m)`. -/
-instance : HMul ℍ Mark.{u} (𝕋 Mark.{u}) :=
+instance : HMul ℍ Mark (𝕋 Mark) :=
   ⟨fun h m => 𝕋.act h (𝕋.pure m)⟩
 
-/-! Composition. Trees of the same universe are composed as they are: their leaves keep the
-types of their marks, so that they can be found by type. Trees of different universes are
-first lifted to the larger one (`ulift` wraps the types of the lifted marks in `ULift`). The
-instances for one universe have a higher priority, so they are used whenever they apply. -/
-
-/-- Composition: `𝕋 Mark.{u} + 𝕋 Mark.{u}`. -/
-instance (priority := high) : HAdd (𝕋 Mark.{u}) (𝕋 Mark.{u}) (𝕋 Mark.{u}) where
+/-- Composition: `𝕋 Mark + 𝕋 Mark`. -/
+instance : HAdd (𝕋 Mark) (𝕋 Mark) (𝕋 Mark) where
   hAdd m n := 𝕋.comp m n
 
-/-- Composition: `Mark.{u} + 𝕋 Mark.{u}`. -/
-instance (priority := high) : HAdd Mark.{u} (𝕋 Mark.{u}) (𝕋 Mark.{u}) where
+/-- Composition: `Mark + 𝕋 Mark`. -/
+instance : HAdd Mark (𝕋 Mark) (𝕋 Mark) where
   hAdd m n := 𝕋.comp (𝕋.pure m) n
 
-/-- Composition: `𝕋 Mark.{u} + Mark.{u}`. -/
-instance (priority := high) : HAdd (𝕋 Mark.{u}) Mark.{u} (𝕋 Mark.{u}) where
+/-- Composition: `𝕋 Mark + Mark`. -/
+instance : HAdd (𝕋 Mark) Mark (𝕋 Mark) where
   hAdd m n := 𝕋.comp m (𝕋.pure n)
 
-/-- Composition: `Mark.{u} + Mark.{u}`. -/
-instance (priority := high) : HAdd Mark.{u} Mark.{u} (𝕋 Mark.{u}) where
+/-- Composition: `Mark + Mark`. -/
+instance : HAdd Mark Mark (𝕋 Mark) where
   hAdd m n := 𝕋.comp (𝕋.pure m) (𝕋.pure n)
-
-/-- Composition: `𝕋 Mark.{u} + 𝕋 Mark.{v}`. -/
-instance : HAdd (𝕋 Mark.{u}) (𝕋 Mark.{v}) (𝕋 Mark.{max u v}) where
-  hAdd m n := 𝕋.comp (𝕋.ulift m) (𝕋.ulift n)
-
-/-- Composition: `Mark.{u} + 𝕋 Mark.{v}`. -/
-instance : HAdd Mark.{u} (𝕋 Mark.{v}) (𝕋 Mark.{max u v}) where
-  hAdd m n := 𝕋.comp (𝕋.pure m.ulift) (𝕋.ulift n)
-
-/-- Composition: `𝕋 Mark.{u} + Mark.{v}`. -/
-instance : HAdd (𝕋 Mark.{u}) Mark.{v} (𝕋 Mark.{max u v}) where
-  hAdd m n := 𝕋.comp (𝕋.ulift m) (𝕋.pure n.ulift)
-
-/-- Composition: `Mark.{u} + Mark.{v}`. -/
-instance : HAdd Mark.{u} Mark.{v} (𝕋 Mark.{max u v}) where
-  hAdd m n := 𝕋.comp (𝕋.pure (Mark.ulift m)) (𝕋.pure (Mark.ulift n))
 
 end GraphicalMark
