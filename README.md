@@ -99,7 +99,8 @@ python3 scripts/golden.py .lake/golden      # ... compared with Vizagrams.jl
 ```
 
 The golden tests need `rsvg-convert` (librsvg) and ImageMagick. CI runs all of
-this on every pull request.
+this on every pull request, on Linux, where text is drawn with another font;
+`scripts/golden-linux.sh` runs the golden tests in a Docker container like CI's.
 
 To get an SVG file instead of the infoview preview, use `save_svg`:
 
