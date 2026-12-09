@@ -151,7 +151,26 @@ the first copy's gradient, so the second copy's points are ignored. Give each co
 values of different universes are combined with `ulift` (`Vizagrams/Mark.lean`). Nothing in
 the thesis corresponds to this.
 
+### Arrow: no assertions, head stored as a diagram (deliberate, Lean-specific)
+- **Julia:** `Arrow` asserts at least two points and a non-negative head size. Its head mark
+  is any mark, and its head style is a style, a transformation or both.
+- **Lean:**
+  - With fewer than two points the line is drawn without a head. A head size that is zero
+    or negative also draws the line alone.
+  - The head style is a `Style`.
+  - The head mark is stored as its diagram: `headmark := m.θ` for a mark `m`, not `m`
+    itself. A structure holding a `Mark` lives one universe up (see above), and its arrows
+    could not be added to the other marks of a plot.
+- **Where:** `Vizagrams/Marks/Arrow.lean`. Tests: `Test/Validation/Arrow.lean`.
+
 ## Layout
+
+### Alignment with an empty diagram (deliberate)
+- **Julia:** the alignment functions (`aleft`, `acenter`, …) return the identity when a
+  diagram is empty, as Lean does. `centralize_graphic` of an empty diagram is an error
+  (it has no bounding box).
+- **Lean:** `centralize_graphic` leaves an empty diagram as it is.
+- **Where:** `Vizagrams/Align.lean`. Tests: `Test/Validation/Arrow.lean`.
 
 ### Stacking with a gap (deliberate, Lean-specific)
 - **Julia:** `a → b` has no gap. A gap is given by moving `b`, `a → (T(0.5, 0), b)`.
@@ -207,6 +226,14 @@ Illuminate's text color is a plain color, so text with `fill_gradient` is drawn 
 `fill_color` (black by default). SVG would fill the glyphs with the gradient.
 
 ## Scales and ticks (thesis §4.7)
+
+### Tick labels: numbers only (limitation)
+- **Julia:** `showoff` (Showoff.jl) formats floats, dates, and any other value with `show`.
+  An empty array is an error.
+- **Lean:** `Showoff.showoff` formats floats, with the same digits as Showoff.jl. Dates
+  wait for date columns (issue #54). An empty array gives no labels.
+- **Where:** `Vizagrams/Showoff.lean`. Tests: `Test/Reference/Showoff.lean`,
+  `Test/Validation/Arrow.lean`.
 
 ### Tick steps use a correctly rounded power of ten (deliberate)
 - **Julia:** the Extended Wilkinson step is `j * q * 10.0^z`. Julia's `^` is not always

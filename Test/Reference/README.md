@@ -11,6 +11,15 @@ compare the Lean functions with its results:
   (`infer_datatype`, `infer_xy_axis_domain_q`, `infer_scale` on each channel, and
   `infer_encodings_data` with given domains, codomains, data types and scale types). The
   environment also needs StructArrays.jl (and Colors.jl, as for `reference.jl`).
+- `Showoff.lean` (from `showoff.jl`): the tick labels of `Showoff.showoff` (Showoff.jl,
+  through Vizagrams.jl) for the ticks Vizagrams.jl chooses and for hand-picked and random
+  arrays, in every notation, and the digits of `writefixed` and `writeexp` (Julia's
+  `Ryu.writefixed` and `Ryu.writeexp`). Labels are compared as exact strings.
+- `Align.lean` (from `align.jl`): the translations of the alignment functions of
+  `Vizagrams/Align.lean` for every pair of a set of diagrams (shapes, arrows, a text mark,
+  the empty diagram), and the bounding boxes of these diagrams, which check the arrow heads.
+  Pairs with text are compared with an absolute tolerance of 0.3, since the text is measured
+  with other font files than Julia's.
 - `CSV.lean` (from `csv.jl`, with CSV.jl): `DataTable.ofCSV` on CSV texts covering type
   inference, quoting, missing values, line ends and column names. Like the rest of the
   `DataTable` tests, it imports only `DataTable` (`CSVHelpers.lean`).

@@ -44,7 +44,10 @@ The Vizagrams library is organized into the following core modules:
 
 - **[Text](Vizagrams/Text.lean)** - Text measurement: the ink box of a text from Adobe's font metrics of Helvetica, Times and Courier ([FontMetrics](Vizagrams/FontMetrics.lean), generated from `assets/fonts/adobe-core14-afm/`).
 - **[TextMark](Vizagrams/Marks/TextMark.lean)** - The `TextMark` mark (a text placed by one of nine anchors, rotated around its position) and `Title`.
+- **[Arrow](Vizagrams/Marks/Arrow.lean)** - The `Arrow` mark: a polyline with a head mark at its last point, turned along the last segment.
 - **[Envelope](Vizagrams/Envelope.lean)** - Envelope functions and bounding box operations for layout. Provides precise positioning, alignment, and spatial composition using directional operators (`→`, `←`, `↑`, `↓`).
+- **[Align](Vizagrams/Align.lean)** - Alignment by envelopes: `aleft`, `aright`, `atop`, `abottom`, `acenter`, `amiddle` and `align_transform` give the translation that lines a diagram up with another; `centralize_graphic` centers a diagram on the origin.
+- **[Showoff](Vizagrams/Showoff.lean)** - Tick labels as Showoff.jl writes them: all the labels of an axis with the same number of decimals (`0.00, 0.25, …`), or in scientific notation (`5.0×10⁴`) for very large or small ranges.
 
 - **[VizBackend](Vizagrams/VizBackend.lean)** - Rendering through [Illuminate](https://github.com/leanprover/illuminate): `#diagram draw t` shows a diagram in the infoview, `to_svg`/`save_svg` produce SVG files.
 
