@@ -417,6 +417,28 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   it black, where Julia's point is invisible.
 - **Where:** `Vizagrams/Scales.lean`. Tests: `Test/Reference/Scales.lean`.
 
+### Bins are closed on the left (deliberate, fixes a Julia bug)
+- **Julia:** StatsBase.jl's `fit(Histogram, data)` counts each value in the bin
+  `[eᵢ, eᵢ₊₁)`, closed on the left. Vizagrams.jl's `countbin` looks a value up the same way.
+  But `bindata` and `binscale` (the bin center of a value) and `reducerbinscale` (the reduced
+  data of its bin) put a value on an inner edge in the bin at its *left*, `(eᵢ₋₁, eᵢ]`:
+  - with `x = bindata(d)` and `y = countbin(d)`, a value on an edge is drawn at the center of
+    one bin with the count of the next, so a histogram can have two bars, of different
+    heights, at the same `x`;
+  - `reducerbinscale` gives 0 at the first edge, so a `BinScale` with a reducer maps the
+    smallest value of the data, when it is on the first edge, to 0 instead of to its bin;
+  - and it looks up the reduced data of the bin at the left of a value on an inner edge,
+    though the data were split into bins closed on the left (`searchsortedlast`).
+- **Lean:** a single rule, `Scales.binIndex`, gives the bin of a value: `[eᵢ, eᵢ₊₁)`, as
+  StatsBase.jl counts it, with values beyond the edges in the first or last bin. `bindata`,
+  `countbin`, `Scales.bin_center` and `Scales.bin_weight` all use it. A `BinScale` with a
+  reducer still gives 0 outside the edges, before the first or at or after the last.
+- **Tests:** the references compare with Julia's functions changed only in that rule
+  (`binscale_left` in `Test/Reference/reference.jl`, `bindata_left` in
+  `Test/Reference/hist.jl` and `Test/Golden/reference.jl`, for the golden case `plot_hist`).
+  The other values are Julia's. `Test/Validation/Hist.lean` checks the rule on edges.
+- **Where:** `Vizagrams/Scales.lean` (`binIndex`), `Vizagrams/Marks/Hist.lean`.
+
 ### The inverse of a linear scale (deliberate, fixes a Julia bug)
 - **Julia:** `inverse(scale::Linear, y)` swaps domain and codomain and then applies the
   forward formula with the swapped names, which gives back `scale(y)`: for
@@ -624,12 +646,10 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   - With one pair the bar is 0.95 wide; with none there is no bar.
   - The bars are composed in the order of `x` (see "`∑` combines the pieces in the order of
     the data").
-- **Kept from Julia:** a value on an inner edge of the bins goes to the bin at its left in
-  `bindata` and is counted in the bin at its right by `countbin` (StatsBase.jl's bins are
-  closed on the left). A plot of `x = bindata(d)` and `y = countbin(d)` can then draw two
-  bars, of different heights, at the same `x`. Also, the graphic of a `Hist` given to a plot
-  draws `Hist(xs = x, ys = y)`, and does not use the parameters of the `Hist` given (its
-  style included), as in Julia.
+  - A value on an edge of the bins is binned as it is counted: see "Bins are closed on the
+    left".
+- As in Julia, the graphic of a `Hist` given to a plot draws `Hist(xs = x, ys = y)`, and does
+  not use the parameters of the `Hist` given (its style included).
 - **Where:** `Vizagrams/Marks/Hist.lean`, `Vizagrams/Graphics.lean` (`hist`). Tests:
   `Test/Validation/Hist.lean`; against Julia `Test/Reference/Hist.lean` (from
   `Test/Reference/hist.jl`), golden cases `hist_default` and `plot_hist`.

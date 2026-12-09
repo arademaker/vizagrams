@@ -30,6 +30,9 @@ Differences from Vizagrams.jl (see `DEVIATIONS.md`, "Histograms"):
 - Julia fails on fewer than two distinct pairs (there is no step); here there is no bar for
   none, and a bar 0.95 wide for one.
 - The bars are composed in the order of `x` (Julia composes them in reverse).
+- A value on an edge is binned by `bindata` as `countbin` counts it, in the bin at its right
+  (`Scales.binIndex`; "Bins are closed on the left"). Julia's `bindata` puts it in the bin at
+  its left.
 -/
 
 open GraphicalMark GraphicalPrimitive GeometricPrimitive FreeMonad LinearAlgebra Sty
@@ -81,23 +84,17 @@ def binweights (data : Array Float) (edges : Array Float) : Array Float :=
   (Array.range (edges.size - 1)).map fun i =>
     Float.ofNat (data.filter fun x => edges[i]! ≤ x && x < edges[i + 1]!).size
 
-/-- The center of the bin of each value of `data` (`bindata(data; nbins)` of Julia). As in
-Julia, a value on an inner edge goes to the bin at its left (`Scales.bin_center`), where
-`countbin` counts it in the bin at its right. -/
+/-- The center of the bin of each value of `data` (`bindata(data; nbins)` of Julia): the bin
+`[eᵢ, eᵢ₊₁)` that counts it (`Scales.binIndex`). -/
 def bindata (data : Array Float) (nbins : Nat := 10) : Array Float :=
   let edges := bin_edges data nbins
   data.map (Scales.bin_center · edges)
 
 /-- The weight of the bin of `x` (`countbin(x, bins, w)` of Julia): the bin `[eᵢ, eᵢ₊₁)` that
-holds `x`, or the first or last bin for a value beyond the edges. -/
+holds `x`, or the first or last bin for a value beyond the edges (`Scales.binIndex`). -/
 def countbin_at (x : Float) (edges weights : Array Float) : Float :=
-  if edges.isEmpty || weights.isEmpty then 0
-  else if x ≤ edges[0]! then weights[0]!
-  else if x ≥ edges[edges.size - 1]! then weights[weights.size - 1]!
-  else
-    -- the last edge at or below `x`
-    let i := ((Array.range edges.size).filter fun j => edges[j]! ≤ x).foldl max 0
-    weights[i]!
+  if edges.size < 2 || weights.isEmpty then 0
+  else weights[min (Scales.binIndex x edges) (weights.size - 1)]!
 
 /-- The number of values in the bin of each value of `data` (`countbin(data; nbins)` of
 Julia). -/

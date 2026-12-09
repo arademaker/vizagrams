@@ -230,23 +230,31 @@ where
     let e := if Float.pow 2 e > a then e - 1 else if Float.pow 2 (e + 1) ≤ a then e + 1 else e
     Float.pow 2 (max (e - 52) (-1074))
 
-/-- The center of the bin of `edges` (sorted) containing `x`; values beyond the first or last
-edge go to the first or last bin (`binscale` in Vizagrams.jl). -/
-def bin_center (x : Float) (edges : Array Float) : Float :=
-  let centers := (Array.range (edges.size - 1)).map fun i => (edges[i]! + edges[i + 1]!) / 2
-  if edges.size < 2 then x
-  else if x ≤ edges[0]! then centers[0]!
-  else if x ≥ edges[edges.size - 1]! then centers[centers.size - 1]!
-  else match edges.findIdx? (· ≥ x) with
-    | some i => centers[i - 1]!
-    | none => x
+/-- The bin of `x` among the bins of `edges` (sorted), numbered from 0: the bin `[eᵢ, eᵢ₊₁)`
+that holds `x`, closed on the left as StatsBase.jl's histograms count their values. A value
+before the first edge goes to the first bin, and one at or after the last edge to the last
+bin. Every function that bins a value uses it, so that a value is always put in the bin that
+counts it. In Vizagrams.jl, `binscale`, `bindata` and `reducerbinscale` put a value on an
+inner edge in the bin at its left (DEVIATIONS.md, "Bins are closed on the left"). -/
+def binIndex (x : Float) (edges : Array Float) : Nat :=
+  let nbins := edges.size - 1
+  if nbins == 0 then 0
+  else ((Array.range nbins).filter fun i => edges[i]! ≤ x).foldl max 0
 
-/-- The weight of the bin containing `x`: `0` outside the edges (`reducerbinscale`). -/
+/-- The center of the bin of `x` among the bins of `edges` (sorted), as `binIndex` (`binscale`
+in Vizagrams.jl): values beyond the first or last edge go to the first or last bin. With fewer
+than two edges there is no bin, and `x` is kept. -/
+def bin_center (x : Float) (edges : Array Float) : Float :=
+  if edges.size < 2 then x
+  else
+    let i := binIndex x edges
+    (edges[i]! + edges[i + 1]!) / 2
+
+/-- The weight of the bin of `x`, as `binIndex`, and `0` for a value outside the edges, before
+the first or at or after the last (`reducerbinscale` in Vizagrams.jl). -/
 def bin_weight (x : Float) (edges weights : Array Float) : Float :=
-  if edges.isEmpty || x ≤ edges[0]! || x ≥ edges[edges.size - 1]! then 0
-  else match edges.findIdx? (· ≥ x) with
-    | some i => weights[i - 1]!
-    | none => 0
+  if edges.size < 2 || x < edges[0]! || x ≥ edges[edges.size - 1]! then 0
+  else weights[binIndex x edges]!
 
 /-- Bins the value, then maps it linearly onto `codomain` (`BinScale` in Vizagrams.jl):
 `f` sends a value to its bin center (or to its bin's reduced weight), and `domain` is the
