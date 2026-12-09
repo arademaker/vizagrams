@@ -219,12 +219,12 @@ structure YAxis extends XAxis where
   title := "y"
 deriving TypeName
 
-instance : MarkInterface XAxis := .ofζ fun a =>
+instance : MarkZeta XAxis := .mk fun a =>
   inferxaxis a.scale a.title a.titlemark a.nticks a.tickvalues a.ticktexts a.axislength
     a.ticktextangle a.ticktextsize a.titlefontsize a.axisarrow a.titleangle
     (a.tickmark.getD default_xtick)
 
-instance : MarkInterface YAxis := .ofζ fun a =>
+instance : MarkZeta YAxis := .mk fun a =>
   inferyaxis a.scale a.title a.titlemark a.nticks a.tickvalues a.ticktexts a.axislength
     a.ticktextangle a.ticktextsize a.titlefontsize a.axisarrow a.titleangle
     (a.tickmark.getD default_ytick)

@@ -72,7 +72,7 @@ deriving TypeName
 /-- `ζ` of Vizagrams.jl: the text at the origin, shifted down by the anchor's vertical shift,
 rotated by `angle`, with the anchor's SVG text anchor, then moved to `pos`; the mark's style
 is applied outside. -/
-instance : MarkInterface TextMark := .ofζ fun t =>
+instance : MarkZeta TextMark := .mk fun t =>
   let (ta, dy) := t.anchor.layout
   let g : 𝕋 Mark := (Prim.mk (.text ![0, 0] t.text t.fontsize 0 t.fontfamily) {} : Mark)
   t.style * (translate t.pos * (({ text_anchor := some ta } : Style) *
@@ -89,7 +89,7 @@ deriving TypeName
 def Title.of (text : String) (fontsize : Float := 10) (pos : Vec2 := ![0, 0]) : Title :=
   ⟨{ text, fontsize, pos }⟩
 
-instance : MarkInterface Title := .ofζ fun t => 𝕋.pure (Mark.mk t.textmark)
+instance : MarkZeta Title := .mk fun t => 𝕋.pure (Mark.mk t.textmark)
 
 instance : Coe Title Mark := ⟨Mark.mk⟩
 

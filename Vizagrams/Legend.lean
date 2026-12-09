@@ -138,7 +138,7 @@ deriving TypeName
 
 /-- `ζ(legend)`: the title (bold Helvetica, size 8, placed by `titleplacement`) moved so that
 its left edge is the left edge of the body, and the body 15 below the origin. -/
-instance : MarkInterface Legend := .ofζ fun l =>
+instance : MarkZeta Legend := .mk fun l =>
   let body := Legends.inferlegendmark l.fmark l.scale l.pad l.n
   let t : TextMark :=
     { text := l.title, anchor := l.titleplacement, fontfamily := "Helvetica", fontsize := 8 }

@@ -6,6 +6,7 @@ import Vizagrams.Style
 import Vizagrams.Prim
 import Vizagrams.FreeMonad
 import Vizagrams.Mark
+import Vizagrams.TreeManipulation
 import Vizagrams.Envelope
 import Vizagrams.Text
 import Vizagrams.Marks.TextMark

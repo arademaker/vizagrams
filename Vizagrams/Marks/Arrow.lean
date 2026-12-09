@@ -52,7 +52,7 @@ def Arrow.ofXY (x y : Array Float) (headsize : Float := 1) (headstyle : Style :=
 
 /-- `ζ` of Vizagrams.jl: the line, plus the head mark styled by `headstyle`, rotated so that
 its up direction follows the last segment, and moved half a head size past the last point. -/
-instance : MarkInterface Arrow := .ofζ fun a =>
+instance : MarkZeta Arrow := .mk fun a =>
   let line : 𝕋 Mark := (Prim.mk (.polyline a.pts) {} : Mark)
   if h : a.pts.size ≥ 2 ∧ a.headsize > 0 then
     let last := a.pts[a.pts.size - 1]
