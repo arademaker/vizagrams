@@ -90,3 +90,11 @@ def arrowTitled : Marks.XAxisOf Prim Marks.Arrow Marks.Arrow :=
 #guard (flat (((arrowTitled : Mark) : 𝕋 Mark))).all fun p => match p.geom with
   | .text _ c .. => c != "x"
   | _ => true
+
+/-! ## Lifted pieces
+
+The default pieces of arrows, axes and legends are lifted with `Mark.ulift`, which wraps
+their type in `ULift` even in universe 0: a search by type must look through `ULift` (plan
+5d). -/
+
+example : ((Mark.mk (Prim.circle 1)).ulift : Mark.{0}).T = ULift Prim := rfl
