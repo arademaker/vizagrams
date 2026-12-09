@@ -216,7 +216,8 @@ def text_baseline_shift : Float := 0.27
 With `gradient` (in diagram units), the shape is filled with it instead of `fill`. -/
 def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Stroke)
     (textColor : Illuminate.Color) (gradient : Option Illuminate.Gradient := none)
-    (textAnchor : Sty.TextAnchor := .start) (bold : Bool := false) :
+    (textAnchor : Sty.TextAnchor := .start) (bold : Bool := false)
+    (baselineShift : Float := text_baseline_shift) :
     Illuminate.Diagram Illuminate.SVG :=
   -- Illuminate reads gradient coordinates in the frame of the enclosing transform, so shapes
   -- drawn inside one (circle, ellipse, arc) get the gradient mapped by `toLocal`.
@@ -263,15 +264,16 @@ def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Str
   | .text p s size θ ff =>
     -- The font size is in points, as Vizagrams.jl writes it (`font-size: 10pt`): 4/3 of
     -- `size` in diagram units. Illuminate centers text vertically on its position
-    -- (`dominant-baseline: central`), so the text is shifted up by `text_baseline_shift` ems
-    -- (in its own frame) to put `p` on the baseline.
+    -- (`dominant-baseline: central`), so the text is shifted up by `baselineShift` ems (in
+    -- its own frame) to put `p` on the baseline; `to_svg` uses the alphabetic baseline and no
+    -- shift instead.
     let px := 4 / 3 * size
     let anchor : Illuminate.TextAnchor := match textAnchor with
       | .start => .start
       | .middle => .middle
       | .end => .end
     .transform (Illuminate.Matrix.translate p.x p.y * Illuminate.Matrix.rotate θ *
-        Illuminate.Matrix.translate 0 (text_baseline_shift * px))
+        Illuminate.Matrix.translate 0 (baselineShift * px))
       (.prim (.text s { fontFamily := ff, fontSize := px, bold, anchor, color := textColor }))
   | .arc rx ry c rot i f =>
     -- Built unrotated around the origin, then rotated and translated: Illuminate's
@@ -334,7 +336,8 @@ a gradient's stops). `opacity` fades the primitive as a whole, as the CSS `opaci
 element: it is drawn in a group of that opacity (Illuminate's `cellophane`), so where the
 stroke covers the fill, the fill does not show through. -/
 def prim_to_diagram (unitsPerPx : Float) (p₀ : Prim)
-    (gradients : Std.HashMap String Illuminate.Gradient := {}) :
+    (gradients : Std.HashMap String Illuminate.Gradient := {})
+    (baselineShift : Float := text_baseline_shift) :
     Illuminate.Diagram Illuminate.SVG :=
   let p : Prim := { p₀ with style := default_style p₀.geom ++ p₀.style }
   let fillOpacity := p.style.fill_opacity.getD 1
@@ -359,7 +362,7 @@ def prim_to_diagram (unitsPerPx : Float) (p₀ : Prim)
   let gradient := (p.style.fill_gradient.bind gradients.get?).map
     fun gr => if fillOpacity < 1 then fade_gradient fillOpacity gr else gr
   let d := geom_to_diagram p.geom fill stroke textColor gradient
-    (p.style.text_anchor.getD .start) (p.style.font_weight == some .bold)
+    (p.style.text_anchor.getD .start) (p.style.font_weight == some .bold) baselineShift
   let d := match p.style.opacity with
     | some α => .cellophane α d
     | none => d
@@ -380,7 +383,8 @@ private def display_width (ps : Array Prim) (fr : Option Frame) : Float :=
 **to_diagram**: Translate an array of primitives (drawn in order) to an Illuminate diagram.
 With a frame, the diagram is clipped to it and its extent is the frame.
 -/
-def to_diagram (ps : Array Prim) (fr : Option Frame := none) :
+def to_diagram (ps : Array Prim) (fr : Option Frame := none)
+    (baselineShift : Float := text_baseline_shift) :
     Illuminate.Diagram Illuminate.SVG :=
   let unitsPerPx := display_width ps fr / nominal_width_px
   -- the gradients by id; with repeated ids the first one is used, as `url(#id)` in SVG
@@ -388,7 +392,7 @@ def to_diagram (ps : Array Prim) (fr : Option Frame := none) :
     match p.geom, gradient_of p.geom with
     | .linear_gradient id .., some gr => if m.contains id then m else m.insert id gr
     | _, _ => m
-  let ds := ps.map (prim_to_diagram unitsPerPx · gradients)
+  let ds := ps.map (prim_to_diagram unitsPerPx · gradients baselineShift)
   let d := compose_all ds 0 ds.size
   match fr with
   | none => d
@@ -424,10 +428,17 @@ def draw (t : 𝕋 GraphicalMark.Mark) (fr : Option Frame := none) :
 def draw₁ (t : 𝕋 GraphicalMark.Mark) : Illuminate.Diagram Illuminate.SVG :=
   draw t
 
-/-- **to_svg**: The SVG document of a diagram, as a string. -/
+/-- **to_svg**: The SVG document of a diagram, as a string.
+
+Text is written on its baseline, as Vizagrams.jl writes it: Illuminate's
+`dominant-baseline="central"` is replaced by `"alphabetic"`, and the text is not shifted. So
+the text sits on its baseline whatever font the viewer uses (the `#diagram` preview of `draw`
+keeps Illuminate's central baseline, shifted by `text_baseline_shift`, which is exact for
+Helvetica only). -/
 def to_svg (t : 𝕋 GraphicalMark.Mark) (fr : Option Frame := none) (padding : Float := 0) :
     String :=
-  (draw t fr).renderDiagram padding
+  let svg := (to_diagram (flat t) fr (baselineShift := 0)).renderDiagram padding
+  svg.replace "dominant-baseline=\"central\"" "dominant-baseline=\"alphabetic\""
 
 /-- **save_svg**: Write the SVG document of a diagram to `path`. -/
 def save_svg (path : System.FilePath) (t : 𝕋 GraphicalMark.Mark) (fr : Option Frame := none)
