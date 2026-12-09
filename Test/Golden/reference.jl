@@ -210,6 +210,11 @@ cases = [
     "plot_hist" => Plot(x=bindata_left(measures), y=countbin(measures), graphic=Hist()),
     "plot_bar_stacked" => Plot(data=sales, x=(field=:k,), y=(field=:v, scale_domain=(0, 20)),
         color=(field=:s,), graphic=S(:stroke => :black) * Bar(w=30)),
+    # areas: the mark, and an area chart with an area per color
+    "area_default" => U(30) * Area() + T(60, 0) * U(20) * Area(pts=[[0, 1], [1, 3], [2, 2], [3, 4]],
+        color="blue", opacity=0.6, level=-1),
+    "plot_area" => Plot(data=series, x=(field=:t,), y=(field=:v,), color=(field=:s,),
+        graphic=Area()),
 ]
 
 dir = joinpath(@__DIR__, "ref")

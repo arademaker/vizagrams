@@ -170,6 +170,11 @@ def Prim.square (l : Float) (c : Vec2 := ![0, 0]) (θ : Float := 0) (style : Sty
     Prim :=
   mk (Geom.square l c θ) style
 
+/-- Create a polyline primitive through `points` (`Line(pts)` of Vizagrams.jl). As in
+Vizagrams.jl, a single point `p` gives the line from `p` to `p`. -/
+def Prim.polyline (points : Array Vec2) (style : Style := {}) : Prim :=
+  mk (.polyline (if points.size == 1 then points ++ points else points)) style
+
 /-- Create a polygon primitive with specified vertices and optional style. -/
 def Prim.polygon (points : Array Vec2) (style : Style := {}) : Prim :=
   mk (Geom.polygon points) style

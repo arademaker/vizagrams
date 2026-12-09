@@ -631,8 +631,8 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 - **Julia:** a `Line` gives a line plot, a `Polygon` a polygon per color, a `Bar` a bar
   chart, a `Pizza` a pie chart, an `Area` an area chart, and any other mark a scatter plot.
 - **Lean:** a line (a polyline primitive) gives a line plot, a `Bar` a bar chart, a `Hist`
-  a histogram, and any other mark a scatter plot. Polygons, pies and areas wait for #24,
-  with their marks.
+  a histogram, an `Area` an area chart, and any other mark a scatter plot. Polygons and
+  pies wait for #24, with their marks.
 - A bar chart sorts the colors of a stack in descending order where Julia sorts them in
   ascending order: with `∑` combining in the order of the data (see "`∑` combines the
   pieces in the order of the data"), this gives Julia's tree, with the first color on top.
@@ -654,6 +654,21 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 - **Where:** `Vizagrams/Marks/Hist.lean`, `Vizagrams/Graphics.lean` (`hist`). Tests:
   `Test/Validation/Hist.lean`; against Julia `Test/Reference/Hist.lean` (from
   `Test/Reference/hist.jl`), golden cases `hist_default` and `plot_hist`.
+
+### Areas (deliberate)
+- **Julia:** `Area(; pts, …)` fails on an area without points (`pts[1]`). Its graphic,
+  `GraphicExpression(::Area)`, reads the first color of the data, and fails on data without
+  a color column.
+- **Lean:**
+  - An area without points draws nothing.
+  - On data without a color column, the graphic draws all the rows as one area, with the
+    colors of the `Area` given (as `lineplot(detail = nothing)`).
+- `color` and `opacity` are fields of `Area` that give the defaults of `areastyle` and
+  `linestyle`, as the keyword arguments of Julia's constructor do; changing them in an
+  existing `Area` does not change its styles.
+- **Where:** `Vizagrams/Marks/Area.lean`, `Vizagrams/Graphics.lean` (`areas`). Tests:
+  `Test/Validation/Area.lean`; against Julia `Test/Reference/Area.lean` (from
+  `Test/Reference/area.jl`), golden cases `area_default` and `plot_area`.
 
 ### The background of a plot (Lean-specific)
 - **Julia:** the background is `S(:stroke => 0) * framestyle * frame`, and the stroke `0` is

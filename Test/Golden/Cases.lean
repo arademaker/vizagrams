@@ -133,6 +133,9 @@ def measures : Array Float := #[12.65, 12.98, 10.8, 8.23, 7.75, 9.91, 12.85, 13.
 /-- A histogram as a tree of marks. -/
 def hist (h : Marks.Hist) : 𝕋 Mark := ((h : Mark) : 𝕋 Mark)
 
+/-- An area as a tree of marks. -/
+def area (a : Marks.Area) : 𝕋 Mark := ((a : Mark) : 𝕋 Mark)
+
 /-- A bar as a tree of marks. -/
 def bar (b : Marks.Bar) : 𝕋 Mark := ((b : Mark) : 𝕋 Mark)
 
@@ -339,7 +342,14 @@ def cases : List (String × 𝕋 Mark) := [
   ("plot_bar_stacked", plotD <| Marks.Plot.of sales
     #[("x", { field := "k" }), ("y", { field := "v", domain := some (.interval 0 20) }),
       ("color", { field := "s" })]
-    (graphic := ({ stroke_color := some black } : Style) * bar { w := 30 }))
+    (graphic := ({ stroke_color := some black } : Style) * bar { w := 30 })),
+  -- areas: the mark, and an area chart with an area per color
+  ("area_default", scale 30 * area {} + translate ![60, 0] * (scale 20 * area
+    { pts := #[![0, 1], ![1, 3], ![2, 2], ![3, 4]], color := .rgb 0 0 1, opacity := 0.6,
+      level := -1 })),
+  ("plot_area", plotD <| Marks.Plot.of series
+    #[("x", { field := "t" }), ("y", { field := "v" }), ("color", { field := "s" })]
+    (graphic := area {}))
 ]
 
 end Test.Golden
