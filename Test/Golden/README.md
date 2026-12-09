@@ -40,7 +40,20 @@ lake exe golden .lake/golden
 python3 scripts/golden.py .lake/golden
 ```
 
-This needs `rsvg-convert` (librsvg) and ImageMagick (version 7, or 6 as on Ubuntu). For each case,
+This needs `rsvg-convert` (librsvg) and ImageMagick (version 7, or 6 as on Ubuntu).
+
+CI draws the images on Linux, where Nimbus Sans stands in for Helvetica, so a case with
+text can pass on macOS and fail in CI. To compare as CI does, run
+
+```
+scripts/golden-linux.sh
+```
+
+It writes the Lean SVGs here and compares them in an Ubuntu container (Docker) with the
+packages of the CI workflow; the image is built on the first run (`--rebuild` builds it
+again). Its Ubuntu version must follow the `ubuntu-latest` of GitHub Actions.
+
+For each case,
 `scripts/golden.py` does three things:
 
 - It checks that the Lean bounding box equals Julia's.
