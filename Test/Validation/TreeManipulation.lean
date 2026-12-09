@@ -110,4 +110,25 @@ def restyled : 𝕋 Mark := applytomark Spec (fun s => insertgs XAxis red s) lin
 -- the rest of the drawing is unchanged
 #guard (flat restyled).size == (flat ((linesquares : Mark) : 𝕋 Mark)).size
 
+/-! ## The styles above the marks: `getmarkpath(M, d, S)`
+
+Julia's `S(:fill => :red, :stroke => :black) * (S(:fill => :green) * Circle(r=2))` gives
+`S(:stroke => :black, :fill => :green)`: the styles are merged, the inner one winning. -/
+
+def fillS (r g b : Float) : Style := { fill_color := some (.rgb r g b) }
+def ds : 𝕋 Mark :=
+  translate ![1, 2] * (fillS 0 0 1 * (Prim.circle 1 : Mark)) +
+    ({ fill_color := some (.rgb 1 0 0), stroke_color := some (.rgb 0 0 0) } : Style) *
+      (fillS 0 1 0 * (Prim.circle 2 : Mark)) +
+    (Prim.circle 3 : Mark)
+
+#guard (getmarkpathS Prim ds).map (fun s =>
+    (s.fill_color.map Color.to_hex, s.stroke_color.map Color.to_hex)) ==
+  #[(some "#0000FF", none), (some "#00FF00", some "#000000"), (none, none)]
+-- a translation has no style, a style no transformation
+#guard (getmarkpathG Prim ds).map (·.b.x) == #[1, 0, 0]
+-- `getaction` of a path that is not an action is the neutral one
+#guard let h := getaction a; h.s.fill_color.isNone && h.g == identity
+#guard let h := getaction (a + b); h.s.fill_color.isNone && h.g == identity
+
 end Test.TreeManipulation

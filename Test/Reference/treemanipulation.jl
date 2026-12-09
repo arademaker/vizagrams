@@ -12,7 +12,8 @@
 #   rows in their order in Lean and in reverse in Julia (DEVIATIONS.md, "`∑` combines the
 #   pieces in the order of the data"), so the Lean list is compared with Julia's reversed;
 # - the bounding boxes of the diagrams that `replacemark`, `insertgs`, `applytomark` and
-#   `modifymark` give on `T(1, 1) * Frame() + Circle()`, and of the paths of `getmarkpath`.
+#   `modifymark` give on `T(1, 1) * Frame() + Circle()`, and of the paths of `getmarkpath`;
+# - the transformations that `getmarkpath(M, d, G)` gives on a tree with nested ones.
 
 using Vizagrams
 using StructArrays
@@ -53,6 +54,21 @@ edits = [
      replacemark(Vizagrams.MPrim{Circle}, Vizagrams.mlift(Square(l=4)), d)),
 ]
 
+# nested transformations above the marks, for `getmarkpath(M, d, G)`: a `Square` here stands
+# for Lean's `Frame`, a mark that is not a primitive
+jdg = "T(1, 2) * (R(1) * (U(2) * Circle())) + U(3) * Square() + Circle(r=3)"
+dg = T(1, 2) * (R(1) * (U(2) * Circle())) + U(3) * Square() + Circle(r=3)
+ldg = "translate ![1, 2] * (rotate 1 * (LinearAlgebra.scale 2 * (Prim.circle 1 : Mark))) +
+  LinearAlgebra.scale 3 * ((({} : Frame) : Mark)) + (Prim.circle 3 : Mark)"
+# the matrix and the translation of a transformation
+function affine(g)
+    t = g.g
+    t isa Vizagrams.CoordinateTransformations.IdentityTransformation && return ([1 0; 0 1], [0, 0])
+    t isa Vizagrams.CoordinateTransformations.Translation && return ([1 0; 0 1], t.translations)
+    t isa Vizagrams.CoordinateTransformations.LinearMap && return (t.linear, [0, 0])
+    return (t.linear, t.translation)
+end
+
 open(joinpath(@__DIR__, "TreeManipulation.lean"), "w") do io
     println(io, """
     /-
@@ -70,6 +86,11 @@ open(joinpath(@__DIR__, "TreeManipulation.lean"), "w") do io
     def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) : Bool :=
       let b := bounding_box_𝕋 d
       [b.lower 0 - x₀, b.lower 1 - y₀, b.upper 0 - x₁, b.upper 1 - y₁].all (Float.abs · ≤ 1e-9)
+
+    /-- The transformation `g` has the matrix `!![a, b; c, d]` and the translation `![x, y]`,
+    within `1e-9` (absolute). -/
+    def affine_close (g : Mat2Vec2) (a b c d x y : Float) : Bool :=
+      [g.A.a - a, g.A.b - b, g.A.c - c, g.A.d - d, g.b.x - x, g.b.y - y].all (Float.abs · ≤ 1e-9)
 
     def data : DataTable := .ofColumns! #[
       ("a", .of #[1.0, 2.0, 3.0, 4.0]),
@@ -114,6 +135,18 @@ open(joinpath(@__DIR__, "TreeManipulation.lean"), "w") do io
         println(io, "#guard (getmarkpath $l d).size == $(length(ps))")
         for (i, p) in enumerate(ps)
             println(io, "#guard bbox_close ((getmarkpath $l d).getD $(i - 1) NilD) $(bbox(p))")
+        end
+    end
+    println(io, "\n/-! ## The transformations above the marks: `getmarkpath(M, dg, G)` -/\n")
+    println(io, "-- ", jdg)
+    println(io, "def dg : 𝕋 Mark := ", ldg)
+    for (M, l) in [(Circle, "Prim"), (Square, "Frame")]
+        gs = getmarkpath(M, dg, G)
+        println(io, "#guard (getmarkpathG $l dg).size == $(length(gs))")
+        for (i, g) in enumerate(gs)
+            A, b = affine(g)
+            println(io, "#guard affine_close ((getmarkpathG $l dg).getD $(i - 1) default) ",
+                join(fmt.([A[1, 1], A[1, 2], A[2, 1], A[2, 2], b[1], b[2]]), " "))
         end
     end
     println(io, "\nend Test.Reference.TreeManipulation")

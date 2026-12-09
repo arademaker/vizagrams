@@ -14,6 +14,11 @@ def bbox_close (d : 𝕋 Mark) (x₀ y₀ x₁ y₁ : Float) : Bool :=
   let b := bounding_box_𝕋 d
   [b.lower 0 - x₀, b.lower 1 - y₀, b.upper 0 - x₁, b.upper 1 - y₁].all (Float.abs · ≤ 1e-9)
 
+/-- The transformation `g` has the matrix `!![a, b; c, d]` and the translation `![x, y]`,
+within `1e-9` (absolute). -/
+def affine_close (g : Mat2Vec2) (a b c d x y : Float) : Bool :=
+  [g.A.a - a, g.A.b - b, g.A.c - c, g.A.d - d, g.b.x - x, g.b.y - y].all (Float.abs · ≤ 1e-9)
+
 def data : DataTable := .ofColumns! #[
   ("a", .of #[1.0, 2.0, 3.0, 4.0]),
   ("b", .of #[10.0, 20.0, 15.0, 30.0]),
@@ -70,5 +75,16 @@ def d : 𝕋 Mark := (translate ![1, 1] * (((({} : Frame) : Mark)) : 𝕋 Mark) 
 -- getmarkpath(Circle, d)
 #guard (getmarkpath Prim d).size == 1
 #guard bbox_close ((getmarkpath Prim d).getD 0 NilD) (-1.0) (-1.0) 1.0 1.0
+
+/-! ## The transformations above the marks: `getmarkpath(M, dg, G)` -/
+
+-- T(1, 2) * (R(1) * (U(2) * Circle())) + U(3) * Square() + Circle(r=3)
+def dg : 𝕋 Mark := translate ![1, 2] * (rotate 1 * (LinearAlgebra.scale 2 * (Prim.circle 1 : Mark))) +
+  LinearAlgebra.scale 3 * ((({} : Frame) : Mark)) + (Prim.circle 3 : Mark)
+#guard (getmarkpathG Prim dg).size == 2
+#guard affine_close ((getmarkpathG Prim dg).getD 0 default) 1.0806046117362795 (-1.682941969615793) 1.682941969615793 1.0806046117362795 1.0 2.0
+#guard affine_close ((getmarkpathG Prim dg).getD 1 default) 1.0 0.0 0.0 1.0 0.0 0.0
+#guard (getmarkpathG Frame dg).size == 1
+#guard affine_close ((getmarkpathG Frame dg).getD 0 default) 3.0 0.0 0.0 3.0 0.0 0.0
 
 end Test.Reference.TreeManipulation
