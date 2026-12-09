@@ -164,6 +164,13 @@ The functions that build diagrams around marks given by the user (`inferxaxis`,
 where its universe is known (in `#eval` or `#guard`), give it: `(Axes.inferxaxis s : 𝕋
 Mark.{0})`.
 
+`Mark.ulift` wraps the type of a mark in `ULift`, even in universe 0. The default pieces of
+arrows, axes and legends (the triangle head, the tick rectangles, the axis line, the label
+and title text marks) are lifted this way, so their nodes have types such as `ULift
+TextMark`. The marks themselves (`ArrowOf H`, `XAxisOf K L T`, `LegendOf H`) and the pieces a
+user gives them are not wrapped. A search of the tree by type (plan 5d) must look through
+`ULift`. Test: `Test/Validation/Legend.lean`.
+
 ### Arrow: no assertions, the type of the head is a parameter (deliberate, Lean-specific)
 - **Julia:** `Arrow` asserts at least two points and a non-negative head size. Its head mark
   is any mark, and its head style is a style, a transformation or both.
@@ -221,7 +228,8 @@ Mark.{0})`.
   the scale instead. Asked upstream in Vizagrams.jl#109.
 - **Lean:** both. `inferxaxis` and `inferyaxis` are ported as they are. The marks
   `XAxisOf K L T` and `YAxisOf K L T` hold the same arguments and draw with them, so a plot
-  can have axis nodes, found by type, and its drawing is the one of Julia. Julia's general
+  can have axis nodes, found by type, and its drawing is the one of Julia (the default
+  pieces inside them are `ULift`-wrapped; see "Universe levels of marks"). Julia's general
   `Axis` and `Tick` marks, which `Plot` does not use, are not ported.
 - **Where:** `Vizagrams/Axes.lean`. Tests: `Test/Validation/Legend.lean`, golden cases
   `yaxis_linear` and `axes_plot` (drawn with the marks).
