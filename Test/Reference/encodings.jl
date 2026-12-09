@@ -8,7 +8,8 @@
 # It writes `Test/Reference/Encodings.lean`, whose `#guard`s compare `Vizagrams/Encoding.lean`
 # with Vizagrams.jl: the level of measurement (`infer_datatype`), the `x`/`y` domain of numbers
 # (`infer_xy_axis_domain_q`), the inferred scale of each channel applied to the data
-# (`infer_scale`), and the scaled data of `infer_encodings_data`.
+# (`infer_scale`), in cartesian and in polar coordinates, and the scaled data of
+# `infer_encodings_data`.
 
 using Vizagrams
 using StructArrays
@@ -43,7 +44,10 @@ columns = Any[
     # (DEVIATIONS.md); they are tested in Test/Validation/Encoding.lean
     ["b", "a", "é", "Z", "a"], ["only"], ["Japan", "USA", "Europe", "USA"],
 ]
-channels = [:x, :y, :color, :size, :foo]
+channels = [:x, :y, :color, :size, :foo, :r, :angle]
+# the channels whose rules change in polar coordinates (Julia also drops the `x`/`y` rows
+# there, which the port keeps: a polar plot has no `x` or `y` encoding)
+polar_channels = [:r, :angle, :color]
 
 out = IOBuffer()
 println(out, """/-
@@ -75,6 +79,18 @@ for d in columns, ch in channels
     end
     outs = map(x -> scaledopt(s(x)), d)
     println(out, "#guard scaleMatches ($(leancolumn(d))) \"$ch\"\n  #[$(join(outs, ", "))]")
+end
+
+println(out, "\n/-! ## The same in polar coordinates (frame 300 × 200) -/\n")
+for d in columns, ch in polar_channels
+    s = try
+        V.infer_scale(data=d, variable=ch, framesize=(300, 200), coordinate=:polar)
+    catch e
+        println(out, "-- Julia fails for $ch on $(repr(d)) in polar coordinates: $(typeof(e))")
+        continue
+    end
+    outs = map(x -> scaledopt(s(x)), d)
+    println(out, "#guard scaleMatches ($(leancolumn(d))) \"$ch\"\n  #[$(join(outs, ", "))] (coordinate := some .polar)")
 end
 
 println(out, "\n/-! ## `infer_encodings_data`, then the scaled data -/\n")

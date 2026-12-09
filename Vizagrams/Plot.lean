@@ -43,14 +43,17 @@ nodes of the tree (`XAxis`, `YAxis`, `Grid`, `Legend`, `Title`), found by type.
 | `Plot(data, spec, graphic)` | `{ data, spec, graphic : Plot }` |
 | `Spec(; data, encodings, config, …)` | `Spec.of data channels config` |
 | `config = (title, figsize, xaxis = (…), yaxis = (…), xgrid = (…), …)` | `Config` |
+| `config = (coordinate = :polar, raxis = (angle, tickvalues, ticktexts, mark), rgrid = (mark = m,), …)` | `{ coordinate := some .polar, raxis := { angle, … }, rgrid := some m, … }` |
 | `config = (xaxis = mark,)`, `(xgrid = mark,)`, `(legends = mark,)`, … | `{ xaxis := { mark := some m } }`, `{ legends := some m }`, … |
 | `color = (field = :a, legend = (title, fmark, flag, n, pad))` | `("color", { field := "a", legend := some { title, fmark, flag, n, pad } })` |
 | `generatelegends(spec)` | `generatelegends spec` |
 | `scaledata(plt)`, `graphic(plt)` | `plt.scaledData`, `plt.graphicTree` |
 | `getmark(XAxis, plt)`, `replacemark(Frame, m, plt)`, … | `getmark XAxis plt`, `replacemark Frame m plt`, … (`Vizagrams/TreeManipulation.lean`) |
 
-Only cartesian coordinates for now; polar plots belong to #24. See `DEVIATIONS.md`, "Plot
-configuration".
+A plot is cartesian when it has an `x` encoding, unless `config.coordinate` says otherwise;
+polar plots (`coordinate := some .polar`) use the `r` and `angle` encodings, and their scaled
+data gets the columns `x` and `y` of the points. See `DEVIATIONS.md`, "Plot configuration" and
+"Polar plots".
 -/
 
 open GraphicalMark FreeMonad LinearAlgebra GraphicalPrimitive Encodings Envelope
@@ -59,10 +62,7 @@ open Sty (Style Color)
 
 namespace Plots
 
-/-- The coordinate system of a plot. Polar coordinates come with #24. -/
-inductive Coordinate where
-  | cartesian
-deriving BEq, Repr, Inhabited
+export Encodings (Coordinate)
 
 /-- The options of an axis (`config.xaxis`, `config.yaxis`). The defaults are those of a plot,
 not of the axis marks: 5 ticks, a 1 × 4 tick for the x axis and 4 × 1 for the y axis, an axis
@@ -79,6 +79,17 @@ structure AxisConfig where
   axisarrow : Option (𝕋 Mark) := none
   tickmark : Option (𝕋 Mark) := none
   /-- A mark that replaces the axis (`config.xaxis = mark`). -/
+  mark : Option (𝕋 Mark) := none
+deriving Inhabited
+
+/-- The options of the radius axis of a polar plot (`config.raxis`). By default the ticks are
+5 values evenly spaced over the domain of the scale of `r` (its categories for a categorical
+scale), and the axis points up (`angle = π / 2`). -/
+structure RAxisConfig where
+  angle : Float := π / 2
+  tickvalues : Option (Array Value) := none
+  ticktexts : Option (Array String) := none
+  /-- A mark that replaces the axis (`config.raxis.mark`). -/
   mark : Option (𝕋 Mark) := none
 deriving Inhabited
 
@@ -103,6 +114,14 @@ structure Config where
   yaxis : AxisConfig := {}
   xgrid : GridConfig := {}
   ygrid : GridConfig := {}
+  /-- The radius axis of a polar plot. -/
+  raxis : RAxisConfig := {}
+  /-- Marks that replace the angle axis, the circles of the radius grid and the lines of the
+  angle grid of a polar plot (`config.angleaxis.mark`, `config.rgrid.mark`,
+  `config.anglegrid.mark`). -/
+  angleaxis : Option (𝕋 Mark) := none
+  rgrid : Option (𝕋 Mark) := none
+  anglegrid : Option (𝕋 Mark) := none
   /-- Marks that replace both axes, or both grids. -/
   axes : Option (𝕋 Mark) := none
   grid : Option (𝕋 Mark) := none
@@ -181,6 +200,65 @@ def cartesianAxesGrid (c : Config) (encodings : Array (String × Encoding)) :
   let yaxis := c.yaxis.mark.getD yaxis
   (xaxis + yaxis, xgrid + ygrid)
 
+/-- The sum of the diagrams, or the empty diagram. -/
+private def sumAll (ds : Array (𝕋 Mark)) : 𝕋 Mark :=
+  match ds.toList with
+  | [] => NilD
+  | d :: ds => ds.foldl (· + ·) d
+
+/-- The axes and the grids of a polar plot (`polar_axes_grid_config`).
+
+- For the `r` encoding: the radius axis (`Axes.inferraxis`) in the direction
+  `config.raxis.angle`, with 5 tick values evenly spaced over the domain of its scale (its
+  categories for a categorical scale), written by `showoff` unless they are strings; and a
+  grey circle (stroke opacity 0.5) at the radius of each tick value.
+- For the `angle` encoding: the angle axis (`Axes.inferangleaxis`) on the outer circle of the
+  codomain of `r`, with about 5 ticks; and a grey line (stroke opacity 0.3) at each tick,
+  from the inner to the outer circle.
+
+Each can be replaced by a mark. Julia fails without an `r` encoding, or with an `angle` one
+alone; here the missing parts are empty, and so are the angle axis and grid without `r`. -/
+def polarAxesGrid (c : Config) (encodings : Array (String × Encoding)) : 𝕋 Mark × 𝕋 Mark :=
+  let enc (ch : String) := (encodings.find? (·.1 == ch)).map (·.2)
+  let grey : Color := .rgb (128 / 255) (128 / 255) (128 / 255)
+  let (raxis, rgrid) : 𝕋 Mark × 𝕋 Mark := match enc "r" with
+    | none => (NilD, NilD)
+    | some e =>
+      let vs : Array Value := c.raxis.tickvalues.getD <| match e.scale with
+        | .linear s => (linspace s.domain.1 s.domain.2 5).map .float
+        | .categorical s => s.domain
+        | .categoricalTo s => s.domain
+        | .categoricalColor s => s.domain
+        | _ => #[]
+      let texts := c.raxis.ticktexts.getD <| match vs.mapM Value.toString? with
+        | some ts => ts
+        | none => match vs.mapM number? with
+          | some xs => Showoff.showoff xs
+          | none => vs.map Axes.julia_string
+      let raxis := Axes.inferraxis e.scale (tickvalues := some vs) (ticktexts := some texts)
+        (angle := c.raxis.angle)
+      let rgrid := sumAll <| vs.filterMap fun v => (Axes.position e.scale v).map fun r =>
+        ({ fill_opacity := some 0, stroke_color := some grey, stroke_opacity := some 0.5 } :
+          Style) * (Prim.circle r : Mark)
+      (raxis, rgrid)
+  let (angleaxis, anglegrid) : 𝕋 Mark × 𝕋 Mark :=
+    match enc "angle", (enc "r").bind (Axes.codomain_interval ·.scale) with
+    | some e, some (rmin, rmax) =>
+      let (vs, texts) := Axes.get_tickvalues e.scale 5
+      let angleaxis := Axes.inferangleaxis e.scale (tickvalues := some vs)
+        (ticktexts := some texts) (radius := rmax)
+      let anglegrid := sumAll <| vs.filterMap fun v => (Axes.position e.scale v).map fun a =>
+        ({ stroke_color := some grey, stroke_opacity := some 0.3 } : Style) *
+          (Prim.polyline #[![rmin * Float.cos a, rmin * Float.sin a],
+            ![rmax * Float.cos a, rmax * Float.sin a]] : Mark)
+      (angleaxis, anglegrid)
+    | _, _ => (NilD, NilD)
+  let rgrid := c.rgrid.getD rgrid
+  let raxis := c.raxis.mark.getD raxis
+  let anglegrid := c.anglegrid.getD anglegrid
+  let angleaxis := c.angleaxis.getD angleaxis
+  (angleaxis + raxis, rgrid + anglegrid)
+
 /-- The legends of a specification (`generatelegends`), in the order of the encodings: one
 for `color` (colored circles) and one for `size` (scaled circles) unless their `flag` is
 false, and one for any other channel with legend options. They are stacked in columns of two,
@@ -233,10 +311,14 @@ def Spec.ζ (spec : Spec) : 𝕋 Mark :=
   match c.guide with
   | some g => g
   | none =>
-    let (axes, grid) := if c.coordinate == some .cartesian then
+    let (axes, grid) := match c.coordinate with
+      | some .cartesian =>
         let (a, g) := cartesianAxesGrid c spec.encodings
         (c.axes.getD a, c.grid.getD g)
-      else (NilD, NilD)
+      | some .polar =>
+        let (a, g) := polarAxesGrid c spec.encodings
+        (c.axes.getD a, c.grid.getD g)
+      | none => (NilD, NilD)
     let (legends, transform) := match c.legends with
       | some l => (l, none)
       | none => (generatelegends spec, c.legends_transform)
@@ -265,7 +347,7 @@ def Spec.of (data : DataTable) (channels : Array (String × PartialEncoding))
     (config : Config := {}) : Except String Spec := do
   let config := withCoordinate config channels
   let (w, h) := config.figsize
-  let encodings ← inferEncodings data channels (Float.ofNat w, Float.ofNat h)
+  let encodings ← inferEncodings data channels (Float.ofNat w, Float.ofNat h) config.coordinate
   return { config, encodings }
 
 /-- A plot (thesis Code 5.9): the data, its specification and the graphic expression that
@@ -284,8 +366,20 @@ def config (p : Plot) : Config := p.spec.config
 /-- The encodings of the plot (`plt.encodings`). -/
 def encodings (p : Plot) : Array (String × Encoding) := p.spec.encodings
 
-/-- The scaled data (`scaledata(plt)`, Fig. 4.12). -/
-def scaledData (p : Plot) : Except String DataTable := scaleData p.encodings p.data
+/-- The scaled data (`scaledata(plt)`, Fig. 4.12). In polar coordinates, the columns `x` and
+`y` are added, the point at radius `r` and angle `angle` (`r cos angle`, `r sin angle`); they
+are missing where `r` or `angle` is. -/
+def scaledData (p : Plot) : Except String DataTable := do
+  let d ← scaleData p.encodings p.data
+  if p.config.coordinate == some .polar && d.hasColumn "r" && d.hasColumn "angle" then
+    let pt (i : Nat) : Option (Float × Float) := do
+      let r ← (d.get? i "r").bind number?
+      let a ← (d.get? i "angle").bind number?
+      return (r * Float.cos a, r * Float.sin a)
+    let pts := (Array.range d.nrows).map pt
+    let d ← d.addColumn "x" (.of (pts.map (·.map (·.1))))
+    d.addColumn "y" (.of (pts.map (·.map (·.2))))
+  else return d
 
 /-- The drawing of the scaled data by the graphic (`graphic(plt)`); empty if the data cannot
 be scaled. -/
