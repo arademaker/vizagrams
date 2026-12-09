@@ -203,6 +203,11 @@ the first copy's gradient, so the second copy's points are ignored. Give each co
     `getmark([Spec, XAxis], plt)` finds nothing.
   - The marks of a sum `∑` are in the order of the data, the reverse of Julia's (see
     "`∑` combines the pieces in the order of the data"); `getmark` gives them in that order.
+  - Julia's `getmarkpath(M, d, G)` and `getmarkpath(M, d, S)` choose the part of the
+    transformations by the type of the third argument; here they are `getmarkpathG` and
+    `getmarkpathS`. Julia merges `h₁ * (h₂ * m)` into one action when the tree is built,
+    while here the actions stay nested, so `getaction` composes those at the top of a path;
+    the results are the same.
 - **Where:** `Vizagrams/TreeManipulation.lean`, `MarkZeta` in `Vizagrams/Mark.lean`. Tests:
   `Test/Validation/TreeManipulation.lean`, and against Julia
   `Test/Reference/TreeManipulation.lean` (from `Test/Reference/treemanipulation.jl`).

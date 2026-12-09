@@ -24,8 +24,9 @@ the mark (`Mark.get?`). For example, with `m₁ m₂ : A` and `n` of another typ
   m₁  n   m₂
 ```
 
-`getmark A` gives `#[m₁, m₂]`, `getmarkpath A` gives `#[g * m₁, s * m₂]`, and
-`replacemark A d` puts `d` in place of `m₁` and `m₂`.
+`getmark A` gives `#[m₁, m₂]`, `getmarkpath A` gives `#[g * m₁, s * m₂]`,
+`getmarkpathG A` and `getmarkpathS A` give the transformations and the styles of these paths,
+and `replacemark A d` puts `d` in place of `m₁` and `m₂`.
 
 They take a tree, or any value whose marks are given by `ζ` (`MarkZeta`: a plot, a
 specification, an axis, a legend, …), and look at the leaves of its `ζ`. As in Julia, they
@@ -77,6 +78,25 @@ from left to right (`getmarkpath` of Julia): in the tree `g * (m₁ + n) + s * m
 `m₁` and `m₂` of type `A` give `#[g * m₁, s * m₂]`. -/
 def getmarkpath (A : Type v) [TypeName A] (d : D) : Array (𝕋 Mark) :=
   getmarkpathBy (fun m => (m.get? A).isSome) d
+
+/-- The transformation and style above the mark of a path of `getmarkpath` (`getaction` of
+Julia): the actions at the top of the tree, composed (`h₁ * (h₂ * m)` gives `h₁ * h₂`, so the
+inner style wins on conflicts); `ℍ.id` for a tree that is not an action. -/
+def getaction : 𝕋 Mark → ℍ
+  | .act h t => h * getaction t
+  | _ => ℍ.id
+
+/-- The transformation above each mark of type `A` at the leaves of a tree, from left to right
+(`getmarkpath(A, d, G)` of Julia): the transformations of the paths of `getmarkpath A`,
+composed. -/
+def getmarkpathG (A : Type v) [TypeName A] (d : D) : Array LinearAlgebra.Mat2Vec2 :=
+  (getmarkpath A d).map (getaction · |>.g)
+
+/-- The style above each mark of type `A` at the leaves of a tree, from left to right
+(`getmarkpath(A, d, S)` of Julia): the styles of the paths of `getmarkpath A`, merged, the
+inner ones winning on conflicts. -/
+def getmarkpathS (A : Type v) [TypeName A] (d : D) : Array Sty.Style :=
+  (getmarkpath A d).map (getaction · |>.s)
 
 /-- The tree with each mark `m` at a leaf replaced by `f m`, when `f m` is some tree; the
 other marks and the transformations stay. -/
