@@ -189,15 +189,18 @@ even when the path is open.
 `StyleSize.px` is converted to diagram units assuming the drawing is shown 400 pixels wide
 (`nominal_width_px`), because Illuminate has no pixel-based stroke width.
 
-### Text position depends on the font's center (limitation)
+### Text baseline in the `#diagram` preview (limitation)
 - **Julia:** writes the text with its baseline at `pos` (SVG's default alphabetic baseline).
-- **Lean:** Illuminate writes text with `dominant-baseline: central`, which puts the middle
-  of the font's em box at the position. The backend shifts the text up by
-  `text_baseline_shift` = 0.27 em, measured so that Helvetica matches Julia exactly (the
-  golden cases `text_*` and `textmark_*` show no differing pixels). For a font with other
-  ascent and descent, the baseline lands slightly off `pos`. A baseline option in
-  Illuminate would remove this.
-- **Where:** `Vizagrams/VizBackend.lean` (`geom_to_diagram`, case `text`).
+- **Lean:** Illuminate writes text with `dominant-baseline="central"`, which puts the middle
+  of the font's em box at the position, and depends on the font's ascent and descent.
+  - `to_svg` and `save_svg`, which write SVG files, replace it with `"alphabetic"` and do not
+    shift the text, so files match Julia whatever font the viewer uses. The golden cases
+    `text_*` and `textmark_*` show no differing pixels, on macOS and on Linux.
+  - The `#diagram` preview (`draw`) is drawn by Illuminate directly, so it keeps the central
+    baseline. The text is shifted up by `text_baseline_shift` = 0.27 em, which is exact
+    for Helvetica only.
+  - A baseline option in Illuminate would remove the difference.
+- **Where:** `Vizagrams/VizBackend.lean` (`geom_to_diagram`, case `text`; `to_svg`).
 
 ### Text cannot be filled with a gradient (limitation)
 Illuminate's text color is a plain color, so text with `fill_gradient` is drawn with its
