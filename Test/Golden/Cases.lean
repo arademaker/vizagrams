@@ -46,6 +46,9 @@ def d1 : 𝕋 Mark := circle + translate ![2, 0] * square
 /-- `Rectangle(h=h, w=w)`. -/
 def rectangle (h w : Float) : 𝕋 Mark := (Prim.rect h w : Mark)
 
+/-- An arrow as a diagram. -/
+def arrow (a : Marks.Arrow) : 𝕋 Mark := (a : Mark)
+
 /-- The nine anchors of a text mark on a 3 × 3 grid, each with a dot at its position. -/
 def textmarkAnchors : 𝕋 Mark :=
   let anchors : List (Marks.Anchor × String × Float × Float) :=
@@ -156,7 +159,30 @@ def cases : List (String × 𝕋 Mark) := [
     (({ text := "Miles_per_Gallon", fontsize := 12, angle := π / 2, anchor := .s } :
       Marks.TextMark) : Mark) + scale 4 * circle),
   ("textmark_title", ((Marks.Title.of "My title" 13 : Marks.Title) : Mark) +
-    translate ![0, -20] * scale 10 * square)
+    translate ![0, -20] * scale 10 * square),
+  -- an axis title centered below an axis (as `xaxis` does)
+  ("textmark_align_title",
+    let a := arrow { pts := #[![0, 0], ![100, 0]], headsize := 4 }
+    let t : 𝕋 Mark :=
+      (({ text := "Horsepower", pos := ![0, -15], anchor := .n } : Marks.TextMark) : Mark)
+    a + acenter a t * t),
+  -- arrows: the default (scaled), a polyline with a red head, from coordinates, no head,
+  -- and a circle as the head
+  ("arrow_default", scale 50 * arrow {}),
+  ("arrow_polyline", scale 30 * arrow
+    { pts := #[![0, 0], ![2, 1], ![3, -1]], headsize := 0.5, headstyle := fill red }),
+  ("arrow_xy", scale 20 * arrow (Marks.Arrow.ofXY #[0, 1, 2, 4] #[0, 2, 1, 1])),
+  ("arrow_nohead", arrow { pts := #[![0, 0], ![60, 0]], headsize := 0 } + scale 5 * circle),
+  ("arrow_circle_head", scale 30 * arrow
+    { pts := #[![0, 0], ![2, 2]], headsize := 0.4, headmark := (Prim.circle 0.2 : Mark).θ }),
+  -- circles aligned with the corners and the center of a rectangle
+  ("align_corners",
+    let b : 𝕋 Mark := scale 20 * rectangle 2 4
+    let c : 𝕋 Mark := fill red * (Prim.circle 5 : Mark)
+    b + (aleft b c * atop b c) * c + (aright b c * atop b c) * c +
+      (aleft b c * abottom b c) * c + (aright b c * abottom b c) * c +
+      let sq : 𝕋 Mark := translate ![30, 15] * (Prim.square 8 : Mark)
+      (acenter b sq * amiddle b sq) * sq)
 ]
 
 end Test.Golden

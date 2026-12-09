@@ -97,6 +97,26 @@ cases = [
     "textmark_rotated" => TextMark(text="Miles_per_Gallon", fontsize=12, angle=π / 2, anchor=:s) +
                           U(4)Circle(),
     "textmark_title" => Title(text="My title", fontsize=13) + T(0, -20)U(10)Square(),
+    # an axis title centered below an axis (as `xaxis` does)
+    "textmark_align_title" => let a = Arrow(pts=[[0, 0], [100, 0]], headsize=4),
+        t = TextMark(text="Horsepower", pos=[0, -15], anchor=:n)
+        a + acenter(a, t) * t
+    end,
+    # arrows: the default (scaled), a polyline with a red head, from coordinates, no head,
+    # and a circle as the head
+    "arrow_default" => U(50) * Arrow(),
+    "arrow_polyline" => U(30) * Arrow(pts=[[0, 0], [2, 1], [3, -1]], headsize=0.5,
+        headstyle=S(:fill => :red)),
+    "arrow_xy" => U(20) * Arrow([0, 1, 2, 4], [0, 2, 1, 1]),
+    "arrow_nohead" => Arrow(pts=[[0, 0], [60, 0]], headsize=0) + U(5)Circle(),
+    "arrow_circle_head" => U(30) * Arrow(pts=[[0, 0], [2, 2]], headsize=0.4,
+        headmark=Circle(r=0.2)),
+    # circles aligned with the corners and the center of a rectangle
+    "align_corners" => let b = U(20) * Rectangle(h=2, w=4), c = S(:fill => :red)Circle(r=5)
+        b + aleft(b, c) * atop(b, c) * c + aright(b, c) * atop(b, c) * c +
+        aleft(b, c) * abottom(b, c) * c + aright(b, c) * abottom(b, c) * c +
+        (s = T(30, 15) * Square(l=8); acenter(b, s) * amiddle(b, s) * s)
+    end,
 ]
 
 dir = joinpath(@__DIR__, "ref")
