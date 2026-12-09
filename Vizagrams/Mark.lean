@@ -35,7 +35,7 @@ instance : MarkInterface MyShape where
   θ s := η #[myPrim s]
 
 -- A mark built from other marks (thesis §4.6): give ζ, get θ for free
-instance : MarkInterface Flower := .ofζ fun f => petals f
+instance : MarkZeta Flower := ⟨fun f => petals f⟩
 
 let combined : 𝕋 Mark := mark1 + mark2         -- Composition operator
 let transformed := (rotate 1 : ℍ) * combined    -- Transformation operator
@@ -70,7 +70,7 @@ A graphical mark is a pair `(A, θ_A)` with `θ_A : A → 𝕋 (Array Prim)` (th
 the result is a diagram *tree*, so the structure of a mark (compositions and
 transformations) is preserved until rendering.
 
-To build a mark from previously defined marks, use `MarkInterface.ofζ`.
+To build a mark from previously defined marks, give its ζ instead (`MarkZeta`).
 -/
 class MarkInterface (a : Type u) where
   /-- The theta function: turns mark parameters into a diagram tree. -/
@@ -141,21 +141,6 @@ instance : Repr Mark where
 def flat (t : 𝕋 Mark) : Array Prim := alg_θ (μ (t.map Mark.θ))
 
 /--
-**MarkInterface.ofζ**: Build a mark from previously defined marks (thesis §4.6).
-
-Instead of giving `θ_A : A → 𝕋 (Array Prim)`, give `ζ_A : A → 𝕋 Mark` and derive
-`θ_A = μ ∘ 𝕋.map Mark.θ ∘ ζ_A`. Prefer `MarkZeta`, which also keeps `ζ_A`, so the marks of
-the tree can be searched and changed (`Vizagrams.TreeManipulation`).
-
-```lean
-instance : MarkInterface Flower := .ofζ fun f =>
-  petals.foldl (· + ·) (𝕋.pure (Mark.mk Nil.mk))
-```
--/
-@[reducible] def MarkInterface.ofζ {α : Type u} (ζ : α → 𝕋 Mark) : MarkInterface α where
-  θ a := μ ((ζ a).map Mark.θ)
-
-/--
 **MarkZeta**: a mark built from previously defined marks, `ζ_A : A → 𝕋 Mark` (thesis §4.6,
 `ζ` of Vizagrams.jl). Its `MarkInterface` is derived, `θ_A = μ ∘ 𝕋.map Mark.θ ∘ ζ_A`, and `ζ`
 stays available: `getmark`, `applytomark` and the other functions of
@@ -170,8 +155,8 @@ class MarkZeta (α : Type u) where
   /-- The tree of marks that draws the value. -/
   ζ : α → 𝕋 Mark
 
-instance (priority := low) {α : Type u} [MarkZeta α] : MarkInterface α :=
-  .ofζ MarkZeta.ζ
+instance (priority := low) {α : Type u} [MarkZeta α] : MarkInterface α where
+  θ a := μ ((MarkZeta.ζ a).map Mark.θ)
 
 /-- **𝕋 Mark is a mark**: `ζ = id`, so `θ = μ ∘ 𝕋.map Mark.θ` (thesis §4.6, first
 property). -/

@@ -21,7 +21,7 @@ def twoCircles : 𝕋 Mark := markCircle + shifted * (markCircle : 𝕋 Mark)
 #guard (flat twoCircles).size == 2
 #guard gapprox ((flat twoCircles)[1]!).geom (.circle 1 ![3, 0])
 
-/-! ## Marks built from other marks (`ofζ`, thesis §4.6) -/
+/-! ## Marks built from other marks (`MarkZeta`, thesis §4.6) -/
 
 /-- A pair of circles, defined through `ζ` from the `Prim` mark. -/
 structure Pair where
@@ -29,7 +29,7 @@ structure Pair where
 
 deriving instance TypeName for Pair
 
-instance : MarkInterface Pair := .ofζ fun p =>
+instance : MarkZeta Pair := .mk fun p =>
   (markCircle : 𝕋 Mark) + ((translate ![p.gap, 0] : Mat2Vec2) : ℍ) * (markCircle : 𝕋 Mark)
 
 def pair : Mark := Mark.mk (Pair.mk 4)
@@ -45,7 +45,7 @@ structure Row where
 
 deriving instance TypeName for Row
 
-instance : MarkInterface Row := .ofζ fun r =>
+instance : MarkZeta Row := .mk fun r =>
   (List.range r.n).foldl
     (fun acc i => acc + ((translate ![0, 10 * i.toFloat] : Mat2Vec2) : ℍ) * (pair : 𝕋 Mark))
     (Mark.mk Nil.mk : 𝕋 Mark)

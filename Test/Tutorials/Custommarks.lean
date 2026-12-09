@@ -27,7 +27,7 @@ structure Arrow where
 -- A mark type needs a `TypeName` instance, so that a tree keeps the name of its type.
 deriving instance TypeName for Arrow
 
-instance : MarkInterface Arrow := .ofζ fun m =>
+instance : MarkZeta Arrow := .mk fun m =>
     let line : 𝕋 Mark := new_line (m.pts.fst) (m.pts.snd)  {stroke_color := Color.rgb 1 0 0 ,
                                                             stroke_width := Sty.StyleSize.px 10 }
     let 𝕞 : 𝕋 Mark := envelope_position_marks line (m.pts.snd - m.pts.fst) m.headmark
@@ -109,7 +109,7 @@ structure Face where
 -- `Face` is built from other marks: we give `ζ : Face → 𝕋 Mark` and get θ.
 deriving instance TypeName for Face
 
-instance : MarkInterface Face := .ofζ fun f =>
+instance : MarkZeta Face := .mk fun f =>
     -- styles ---------------------------------------------
     let eyeStyle  := { fill_color := some (Color.rgb 0 0 1) } ++ f.eyestyle
     let headStyle :=
@@ -206,7 +206,7 @@ deriving Inhabited
 -- `Tree_` is built from other marks: we give `ζ : Tree_ → 𝕋 Mark` and get θ.
 deriving instance TypeName for Tree_
 
-instance : MarkInterface Tree_ := .ofζ fun t =>
+instance : MarkZeta Tree_ := .mk fun t =>
     let height := t.h
 
     let trunkStyle : Style := { fill_color := some (Color.rgb 0.6 0.3 0.1) }
@@ -247,7 +247,7 @@ structure Forest where
 -- `Forest` is built from other marks: we give `ζ : Forest → 𝕋 Mark` and get θ.
 deriving instance TypeName for Forest
 
-instance : MarkInterface Forest := .ofζ fun f =>
+instance : MarkZeta Forest := .mk fun f =>
     let half := Float.sqrt (f.n.toFloat) * 0.5 + 1.0
 
     let lcg (s : UInt32) : UInt32 := s * 1664525 + 1013904223
