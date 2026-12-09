@@ -36,6 +36,18 @@ def arrowPrims (a : Marks.Arrow) : Array Prim := flat ((a : Mark) : 𝕋 Mark)
   let ps := arrowPrims { headstyle := { fill_color := some (.rgb 1 0 0) } }
   ps[0]!.style.fill_color == none && ps[1]!.style.fill_color == some (.rgb 1 0 0)
 
+-- the default head is a triangle primitive of radius `headsize`, as in Julia
+#guard match (arrowPrims { headsize := 2 })[1]!.geom with
+  | .regular_polygon 3 _ r _ => approx r 2 1e-9
+  | _ => false
+-- a head of another mark type, here a text mark: the arrow is still a mark that adds to the
+-- others (same universe), and draws the text as its head
+def textHead : Marks.ArrowOf Marks.TextMark :=
+  { pts := #[![0, 0], ![10, 0]], headsize := 2, headmark := some { text := "x" } }
+#guard
+  let d : 𝕋 Mark := (textHead : Mark) + (Prim.circle 1 : Mark)
+  (flat d).any fun p => match p.geom with | .text .. => true | _ => false
+
 /-! ## Alignment -/
 
 def sq (l : Float) (c : Vec2) : 𝕋 Mark := (Prim.square l c : Mark)

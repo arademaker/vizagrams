@@ -156,7 +156,7 @@ the first copy's gradient, so the second copy's points are ignored. Give each co
 values of different universes are combined with `ulift` (`Vizagrams/Mark.lean`). Nothing in
 the thesis corresponds to this.
 
-### Arrow: no assertions, head stored as a diagram (deliberate, Lean-specific)
+### Arrow: no assertions, the type of the head is a parameter (deliberate, Lean-specific)
 - **Julia:** `Arrow` asserts at least two points and a non-negative head size. Its head mark
   is any mark, and its head style is a style, a transformation or both.
 - **Lean:**
@@ -164,9 +164,12 @@ the thesis corresponds to this.
     box. With one point the line is drawn without a head. A head size that is zero or
     negative also draws the line alone.
   - The head style is a `Style`.
-  - The head mark is stored as its diagram: `headmark := m.θ` for a mark `m`, not `m`
-    itself. A structure holding a `Mark` lives one universe up (see above), and its arrows
-    could not be added to the other marks of a plot.
+  - The type of the head mark is a parameter: `ArrowOf H` has a head of mark type `H`, and
+    `Arrow` is `ArrowOf Prim`. A structure holding any `Mark` would live one universe up
+    (see above), and its arrows could not be added to the other marks of a plot. The head
+    stays a mark of its own type, so that it can be found by type in the diagram tree.
+  - The head mark is an `Option`: `none` (the default) is Julia's default head, a triangle
+    of radius `headsize`, which depends on another field.
 - **Where:** `Vizagrams/Marks/Arrow.lean`. Tests: `Test/Validation/Arrow.lean`.
 
 ## Layout
