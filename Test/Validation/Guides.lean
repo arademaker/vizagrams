@@ -80,7 +80,9 @@ def sy : Encodings.Scale := .linear { domain := (10, 46), codomain := (0, 200) }
 -- the identity scale has no tick values (Julia fails)
 #guard (Axes.get_tickvalues .identity).1.isEmpty
 
-#guard Axes.julia_string (.float (-3)) == "-3.0"
+-- whole floats, as Julia's `string.([-3.0, 100000.0, 1e6, 1.5e7, 123456789.0, 1e14, -0.0])`
+#guard (#[-3, 100000, 1e6, 1.5e7, 123456789, 1e14, -0.0].map (Axes.julia_string ∘ .float)) ==
+  #["-3.0", "100000.0", "1.0e6", "1.5e7", "1.23456789e8", "1.0e14", "-0.0"]
 #guard Axes.julia_string (.bool true) == "true"
 
 /-! ## Axes -/

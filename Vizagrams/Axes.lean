@@ -46,7 +46,7 @@ Differences forced by types:
   onto arbitrary values) when `axislength` is not given; here the axis has no line. Such
   scales have no tick values unless they are given.
 - A float category is written as Julia's `string` writes it only when it is a whole number
-  (`4.0`); other floats are written by `showoff` (see `DEVIATIONS.md`).
+  below `10¹⁵` (`4.0`, `1.5e7`); other floats are written by `showoff` (see `DEVIATIONS.md`).
 -/
 
 open GraphicalMark GraphicalPrimitive GeometricPrimitive FreeMonad LinearAlgebra Sty
@@ -56,14 +56,21 @@ open Encodings (Scale number?)
 namespace Axes
 
 /-- A value written as Julia's `string` writes it: integers and strings as they are, booleans
-as `true`/`false`, whole floats with `.0` (`4.0`), other floats by `showoff`. -/
+as `true`/`false`, whole floats below `10¹⁵` as Julia writes them (`4.0`, `-0.0`, and from
+`10⁶` on with an exponent: `1.5e7`), other floats by `showoff`. -/
 def julia_string : Value → String
   | .int i => toString i
   | .string s => s
   | .bool b => toString b
   | .float x =>
     if x.isFinite ∧ x == x.round ∧ x.abs < 1e15 then
-      s!"{if x < 0 then "-" else ""}{x.abs.toUInt64}.0"
+      let sign := if x < 0 ∨ (x == 0 ∧ 1 / x < 0) then "-" else ""
+      let ds := (toString x.abs.toUInt64).toList
+      if x.abs < 1e6 then s!"{sign}{String.mk ds}.0"
+      else
+        let rest := (ds.drop 1).reverse.dropWhile (· == '0') |>.reverse
+        let frac := if rest.isEmpty then "0" else String.mk rest
+        s!"{sign}{String.mk (ds.take 1)}.{frac}e{ds.length - 1}"
     else (Showoff.showoff #[x])[0]!
 
 /-- The interval of positions of a scale (`codomain`), if it has one. -/

@@ -213,9 +213,10 @@ the thesis corresponds to this.
 - **Julia:** the labels of a categorical axis are `string.(domain)`; a float category is
   written with the shortest digits that read back as the same float (`6.5`, `4.0`).
   `ticktexts` may be one string, repeated for every tick.
-- **Lean:** whole floats are written with `.0` (`4.0`), as Julia does. Other floats are
-  written by `showoff`, which gives the same digits for the usual values (`6.5`) but may
-  differ for floats that need many digits. `ticktexts` is an array of strings.
+- **Lean:** whole floats below `10¹⁵` are written as Julia writes them (`4.0`, and from `10⁶`
+  on with an exponent, `1.5e7`). Other floats are written by `showoff`, which gives the same
+  digits for the usual values (`6.5`) but not for all (Julia writes `1.0e-5` and `2.5e20`,
+  `showoff` writes `×10ⁿ`). `ticktexts` is an array of strings.
 - **Where:** `Vizagrams/Axes.lean` (`julia_string`, `get_tickvalues`). Tests:
   `Test/Validation/Guides.lean`.
 
@@ -259,9 +260,9 @@ fraction of a pixel (`.px 0.8`, the width of Julia's grid lines).
   | pattern | `grid_lines` | `axes_plot` |
   |---|---|---|
   | `dotted` | 0.03% | 0.06% |
-  | `dashDot` | 0.04% | 0.11% |
-  | `dashed` | 0.05% | 0.13% |
-  | `solid` | 0.06% | 0.15% |
+  | `dashDot` | 0.04% | 0.10% |
+  | `dashed` | 0.05% | 0.12% |
+  | `solid` | 0.06% | 0.14% |
 
   The alternative is to propose custom dash arrays to Illuminate upstream.
 - **Where:** `Vizagrams/Style.lean` (`StrokeDash`), `Vizagrams/VizBackend.lean` (`to_idash`),
