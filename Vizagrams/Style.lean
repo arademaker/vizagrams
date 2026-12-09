@@ -12,7 +12,8 @@ It includes:
 - `StyleSize`: A unit of length, which can be in pixels or absolute coordinates.
 - `Style`: A container for optional styling attributes like stroke and fill color/width, a
   fill by a named gradient, and opacities (`opacity`, `fill_opacity`, `stroke_opacity`, the
-  keys `:opacity`, `:fillOpacity` and `:strokeOpacity` of Vizagrams.jl).
+  keys `:opacity`, `:fillOpacity` and `:strokeOpacity` of Vizagrams.jl), and the text
+  attributes `text_anchor` and `font_weight` (`:textAnchor`, `:fontWeight`).
 - An `Append` instance for `Style`, allowing composition with the `++` operator.
 
 The module is backend-independent: conversion to a rendering backend (e.g. Illuminate)
@@ -82,6 +83,20 @@ inductive StyleSize where
   | abs (size : Float)
 deriving Repr, BEq
 
+/-- Where a text is placed relative to its position (`:textAnchor` of Vizagrams.jl, SVG
+`text-anchor`): the position is the start, the middle or the end of the text. -/
+inductive TextAnchor where
+  | start
+  | middle
+  | «end»
+deriving Repr, BEq, Inhabited
+
+/-- The weight of a text's font (`:fontWeight` of Vizagrams.jl). -/
+inductive FontWeight where
+  | normal
+  | bold
+deriving Repr, BEq, Inhabited
+
 /--
 Represents the styling attributes of a geometric object.
 Each attribute is an `Option`, where `none` signifies that the attribute is unset
@@ -103,6 +118,10 @@ structure Style where
   /-- The opacity of the stroke, in `[0, 1]` (`:strokeOpacity`); it multiplies the stroke
   color's alpha. -/
   stroke_opacity := (none : Option Float)
+  /-- Where a text is placed relative to its position (`:textAnchor`); `start` when unset. -/
+  text_anchor := (none : Option TextAnchor)
+  /-- The weight of a text's font (`:fontWeight`); `normal` when unset. -/
+  font_weight := (none : Option FontWeight)
 deriving Repr, Inhabited
 
 /--
@@ -125,6 +144,8 @@ instance : Append Style where
     opacity := s2.opacity.orElse fun () => s1.opacity
     fill_opacity := s2.fill_opacity.orElse fun () => s1.fill_opacity
     stroke_opacity := s2.stroke_opacity.orElse fun () => s1.stroke_opacity
+    text_anchor := s2.text_anchor.orElse fun () => s1.text_anchor
+    font_weight := s2.font_weight.orElse fun () => s1.font_weight
   }
 
 end Sty

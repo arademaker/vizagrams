@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Davi Barreira, Henrique Borges
 -/
 import Vizagrams.Mark
+import Vizagrams.Text
 
 /-!
 # Envelope Functions and Bounding Box Operations for Vizagrams
@@ -139,6 +140,26 @@ def envelope_segments {α : Type} (segs : Array α) (f : α → Float) (bpts : A
 The fundamental envelope function for geometric primitives.
 -/
 
+/-- The corners of the ink box of a text at `pos` with font size `size`, rotated by `θ`
+around `pos` (`envelope(::TextGeom, s, v)` of Vizagrams.jl). The box is the ink box of
+`TextMetrics.ink_box` scaled by `4/3 · size` (the font size is in points, as Julia writes it
+to the SVG), moved so that `pos` is its start, middle or end (`anchor`). Empty for the empty
+text. -/
+def text_corners (pos : Vec2) (content : String) (size θ : Float) (ff : String)
+    (anchor : Sty.TextAnchor := .start) (bold : Bool := false) : Array Vec2 :=
+  match TextMetrics.ink_box ff bold content with
+  | none => #[]
+  | some (x0, y0, x1, y1) =>
+    let k := 4 / 3 * size
+    let (x0, y0, x1, y1) := (k * x0, k * y0, k * x1, k * y1)
+    let len := x1 - x0
+    let dx := match anchor with
+      | .start => 0
+      | .middle => -(len / 2 + x0)
+      | .end => -(len + x0)
+    #[![x0 + dx, y0], ![x1 + dx, y0], ![x1 + dx, y1], ![x0 + dx, y1]].map
+      fun p => pos + rotate_vec2 p θ
+
 /--
 **Geometric Envelope Function**: Compute envelope of any geometric primitive.
 
@@ -182,13 +203,11 @@ def envelope (g : Geom) (v' : Vec2) : Float :=
       -- No extent (`nothing` in Vizagrams.jl): neutral for `max`. Callers that combine
       -- envelopes skip such primitives (`Geom.has_extent`).
       -1 / 0
-  | .text pos content size θ _ =>
-      -- Approximate text box: characters 0.6 * size wide, height `size`, starting at `pos`
-      -- on the baseline, rotated by `θ` around `pos`
-      let textWidth := Float.ofNat content.length * (0.6 * size)
-      let corners := #[![0, 0], ![textWidth, 0], ![textWidth, size], ![0, size]].map
-        fun p => pos + rotate_vec2 p θ
-      envelope_pts corners v
+  | .text pos content size θ ff =>
+      -- The ink box from the font metrics, the text starting at `pos` (the anchor of the
+      -- style is taken into account by `envelope_prim`); no extent for the empty text
+      let corners := text_corners pos content size θ ff
+      if corners.isEmpty then -1 / 0 else envelope_pts corners v
   | .arc rx ry c rot init final =>
       -- Sample points along the arc and compute maximum envelope
       -- `steps` samples from `init` to `final`, both endpoints included
@@ -328,9 +347,21 @@ def center_geom (g : Geom) : Geom :=
   translate (![-dx, -dy]) * g
 
 
+/-- The envelope of a primitive in direction `v`: the envelope of its geometry, except that a
+text is measured with the anchor and weight of its style (Julia's envelope of a text reads
+`:textAnchor` from the style). -/
+def envelope_prim (p : Prim) (v : Vec2) : Float :=
+  match p.geom with
+  | .text pos content size θ ff =>
+    let corners := text_corners pos content size θ ff (p.style.text_anchor.getD .start)
+      (p.style.font_weight == some .bold)
+    if corners.isEmpty then -1 / 0 else envelope_pts corners v
+  | g => envelope g v
+
 /-- **Bounding Box of Prim**: Compute the axis-aligned bounding box of a graphical primitive. -/
 def bounding_box_prim (p : Prim) : BoundingBox :=
-  bounding_box p.geom
+  { lower := ![-envelope_prim p ![-1, 0], -envelope_prim p ![0, -1]]
+    upper := ![envelope_prim p ![1, 0], envelope_prim p ![0, 1]] }
 
 /-!
 ### Primitive-Level Bounding Box Operations
@@ -371,7 +402,7 @@ or `none` for an empty diagram (Julia's `envelope` gives `nothing`). Primitives 
 extent (gradients) are skipped. -/
 def envelope_array? (A' : Array Prim) (v : Vec2) : Option Float :=
   let A := A'.filter (·.geom.has_extent)
-  A[0]?.map fun first => A.foldl (fun acc p => max acc (envelope p.geom v)) (envelope first.geom v)
+  A[0]?.map fun first => A.foldl (fun acc p => max acc (envelope_prim p v)) (envelope_prim first v)
 
 /-- `envelope_array?`, with `0.0` for an empty diagram. -/
 def envelope_array (A : Array Prim) (v : Vec2) : Float :=

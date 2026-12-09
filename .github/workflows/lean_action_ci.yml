@@ -26,8 +26,10 @@ jobs:
       - uses: leanprover/lean-action@v1
       # Golden tests: compare the rendering with the Vizagrams.jl references in
       # Test/Golden/ref (see Test/Golden/README.md). Julia is not needed.
-      - name: Install librsvg and ImageMagick
-        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin imagemagick
+      # fonts-urw-base35 provides Nimbus Sans, which fontconfig uses for Helvetica: the
+      # golden cases with text are drawn in the font both sides were measured with.
+      - name: Install librsvg, ImageMagick and Helvetica-compatible fonts
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin imagemagick fonts-urw-base35
       - name: Golden tests
         run: |
           lake exe golden .lake/golden

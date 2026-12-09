@@ -13,10 +13,11 @@ open LinearAlgebra GeometricPrimitive GraphicalPrimitive GraphicalMark FreeMonad
 #guard approx (envelope (.rect 1 2 ![3, 0] (π / 2)) ![0, 1]) 1
 #guard approx (envelope (.ellipse 2 1 ![0, 0] (π / 2)) ![1, 0]) 1
 #guard approx (envelope (.ellipse 2 1 ![0, 0] (π / 2)) ![0, -1]) 2
--- text box (0.6 * size per character, height size), rotated around its start
-#guard approx (envelope (.text ![0, 0] "ab" 1) ![1, 0]) 1.2
-#guard approx (envelope (.text ![0, 0] "ab" 1 (π / 2)) ![0, 1]) 1.2
-#guard approx (envelope (.text ![0, 0] "ab" 1 (π / 2)) ![-1, 0]) 1
+-- text: the ink box of the AFM metrics (`a`: advance 556; `b`: box 58 -15 517 718), scaled
+-- by 4/3 of the size and rotated around its start
+#guard approx (envelope (.text ![0, 0] "ab" 1) ![1, 0]) (4 / 3 * 1.073) 1e-9
+#guard approx (envelope (.text ![0, 0] "ab" 1 (π / 2)) ![0, 1]) (4 / 3 * 1.073) 1e-9
+#guard approx (envelope (.text ![0, 0] "ab" 1 (π / 2)) ![-1, 0]) (4 / 3 * 0.718) 1e-9
 #guard approx (envelope (.polygon #[![0, 0], ![3, 0], ![0, 4]]) ![1, 0]) 3
 -- the direction is normalized
 #guard approx (envelope (.circle 1 ![0, 0]) ![5, 0]) 1

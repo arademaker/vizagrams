@@ -166,6 +166,7 @@ def cbezier_segments (bpts cpts : Array Vec2) (closed : Bool := false) :
 bounding boxes (Vizagrams.jl returns `nothing` as their envelope). -/
 def Geom.has_extent : Geom → Bool
   | .linear_gradient .. => false
+  | .text _ "" .. => false
   | _ => true
 
 /-- The default gradient of Vizagrams.jl (`LinearGradient()`): dark blue, light grey, dark
