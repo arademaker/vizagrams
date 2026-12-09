@@ -127,6 +127,12 @@ def sales : DataTable := .ofColumns! #[
   ("s", .of #["p", "q", "p", "q", "r", "q", "p", "r"]),
   ("v", .of #[3.0, 5.0, 2.0, 4.0, 6.0, 7.0, 1.0, 8.0])]
 
+/-- Scores of three groups `g`, for box plots. -/
+def scores : DataTable := .ofColumns! #[
+  ("g", .of ((#["a", "b", "c"].flatMap fun g => Array.replicate 8 g))),
+  ("v", .of #[3.0, 5.0, 4.0, 6.0, 5.5, 4.5, 9.0, 5.0, 7.0, 8.0, 6.5, 7.5, 9.5, 8.5, 7.0, 2.0,
+    4.0, 4.5, 3.0, 5.0, 4.0, 3.5, 4.5, 6.0])]
+
 /-- Measures for a histogram. -/
 def measures : Array Float := #[12.65, 12.98, 10.8, 8.23, 7.75, 9.91, 12.85, 13.97, 12.36, 9.62, 8.38, 9.89, 12.89, 14.72, 13.83, 11.14, 9.24, 10.0, 12.82, 15.24, 15.13, 12.72, 10.34, 10.28, 12.73, 15.54, 16.24, 14.31, 11.63, 10.79, 12.66, 15.65, 17.12, 15.84, 13.09, 11.52, 12.69, 15.64, 17.77, 17.24]
 
@@ -138,6 +144,9 @@ def area (a : Marks.Area) : 𝕋 Mark := ((a : Mark) : 𝕋 Mark)
 
 /-- A trail as a tree of marks. -/
 def trail (t : Marks.Trail) : 𝕋 Mark := ((t : Mark) : 𝕋 Mark)
+
+/-- A box plot as a tree of marks. -/
+def boxplot (b : Marks.BoxPlot) : 𝕋 Mark := ((b : Mark) : 𝕋 Mark)
 
 /-- A bar as a tree of marks. -/
 def bar (b : Marks.Bar) : 𝕋 Mark := ((b : Mark) : 𝕋 Mark)
@@ -356,7 +365,14 @@ def cases : List (String × 𝕋 Mark) := [
   -- trails: a single width, and a width per point
   ("trail_default", scale 20 * trail { pts := #[![0, 0], ![2, 1], ![4, 0], ![6, 2]], ws := #[0.3] } +
     translate ![150, 0] * (({ fill_color := some steelblue } : Style) * (scale 20 * trail
-      { pts := #[![0, 0], ![2, 0], ![3, 2], ![1, 3]], ws := #[0.1, 0.4, 0.2, 0.6] })))
+      { pts := #[![0, 0], ![2, 0], ![3, 2], ![1, 3]], ws := #[0.1, 0.4, 0.2, 0.6] }))),
+  -- box plots: the mark, and a box plot per group
+  ("boxplot_default", scale 20 * boxplot {} + translate ![80, 0] *
+    (({ fill_color := some steelblue } : Style) * (scale 10 * boxplot
+      { data := #[10.0, -2.0, 3.5, 3.5, 7.25, 0.0, 1.0, 20.0], box_width := 3 }))),
+  ("plot_boxplot", plotD <| Marks.Plot.of scores
+    #[("x", { field := "g" }), ("y", { field := "v" }), ("color", { field := "g" })]
+    (graphic := boxplot {}))
 ]
 
 end Test.Golden

@@ -7,6 +7,7 @@ import Vizagrams.Encoding
 import Vizagrams.Envelope
 import Vizagrams.Marks.Hist
 import Vizagrams.Marks.Area
+import Vizagrams.Marks.BoxPlot
 
 /-!
 # Graphics of a scaled dataset
@@ -24,11 +25,13 @@ expressions here read those columns by name:
 - `bars b` draws a bar like `b` per row, from `0` up to `y` at `x`, with the bars of the same
   `x` stacked by color;
 - `hist` draws the histogram of the columns `x` and `y`;
-- `areas` draws an area through the points `(x, y)` of each color.
+- `areas` draws an area through the points `(x, y)` of each color;
+- `boxplots` draws a box plot of `y` for each value of `x`.
 
 A mark given as the graphic of a plot is turned into a graphic expression by `ofTree`, as
 Julia's `GraphicExpression(mark)` does: a line becomes a line plot, a `Bar` a bar chart, a
-`Hist` a histogram, an `Area` an area chart, any other mark a scatter plot, and a tree is taken apart (`a + b` gives the sum of the graphics of `a` and `b`; `h * t`
+`Hist` a histogram, an `Area` an area chart, a `BoxPlot` box plots, any other mark a
+scatter plot, and a tree is taken apart (`a + b` gives the sum of the graphics of `a` and `b`; `h * t`
 gives `h ▷` the graphic of `t`). A diagram used whole as the mark of a scatter is wrapped in
 `Mark.mk` first (Code 5.11, `graphic = Mark(d)`).
 
@@ -39,6 +42,7 @@ gives `h ▷` the graphic of `t`). A diagram used whole as the mark of a scatter
 | `GraphicExpression(bar::Bar)` | `bars bar` |
 | `GraphicExpression(hist::Hist)` | `hist` |
 | `GraphicExpression(area::Area)` | `areas area` |
+| `GraphicExpression(box::BoxPlot)` | `boxplots` |
 | `GraphicExpression(mark)` | `GraphicExpression.ofTree t`, `ofMark m` |
 | `h ▷ d`, `h ▷ Σ` | `h ▷ d`, `h ▷ Σ` |
 | `mark + Σ`, `Σ + mark` | `mark + Σ`, `Σ + mark` |
@@ -198,12 +202,32 @@ def areas (a : Marks.Area := {}) : GraphicExpression DataTable :=
     if d.hasColumn "color" then (lineplot (expr := expr)).eval d
     else (lineplot (detail := none) (expr := expr)).eval d
 
+/-- The box plots of the columns `y` by `x` (`GraphicExpression(::BoxPlot)` of Julia): for
+each value of `x`, a `BoxPlot` 40 wide of the values of `y` at that `x`, moved to `(x, 0)`
+and filled with the color of its first row. As in Julia, the parameters of the `BoxPlot`
+given are not used. Without a color column, Julia fails; here the boxes keep their own fill.
+Rows where `y` is missing are left out. -/
+def boxplots : GraphicExpression DataTable :=
+  ∑ (i := some "x") fun rows =>
+    let ys := (List.range rows.nrows).toArray.filterMap fun i =>
+      (rows.get? i "y").bind Encodings.number?
+    match (rows.get? 0 "x").bind Encodings.number? with
+    | none => NilD
+    | some x =>
+      let box : 𝕋 Mark := translate ![x, 0] *
+        ((({ data := ys, box_width := 40 } : Marks.BoxPlot) : Mark) : 𝕋 Mark)
+      match (rows.get? 0 "color").bind Value.toString? |>.bind Color.of_hex? with
+      | some c => ({ fill_color := some c } : Style) * box
+      | none => box
+
 /-- The graphic of a mark (`GraphicExpression(mark)` of Julia): a line (a polyline primitive)
 gives a line plot, a line per color if the data has colors, per `detail` if it has that
 column, or one line; a `Bar` gives a bar chart (`bars`); a `Hist` a histogram (`hist`); an
-`Area` an area chart (`areas`); any other mark gives the scatter plot of the mark. -/
+`Area` an area chart (`areas`); a `BoxPlot` box plots (`boxplots`); any other mark gives the
+scatter plot of the mark. -/
 def ofMark (m : Mark) : GraphicExpression DataTable :=
   if let some a := m.get? Marks.Area then areas a else
+  if (m.get? Marks.BoxPlot).isSome then boxplots else
   match m.get? Prim, m.get? Marks.Bar, m.get? Marks.Hist with
   | some { geom := .polyline _, .. }, _, _ => ofFn fun d =>
     if d.hasColumn "color" then (lineplot).eval d
