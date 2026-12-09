@@ -23,6 +23,8 @@ compare the Lean functions with its results:
 - `Hist.lean` (from `hist.jl`): `bin_edges`, `bindata` and `countbin` on a set of arrays and
   numbers of bins, and the heights, widths, bounding boxes and fills of the bars of `Hist`
   marks (in reverse, as for `TreeManipulation.lean`).
+- `Area.lean` (from `area.jl`): the primitives of `Area` marks, a polygon and a line: their
+  points, fills, fill opacities, strokes and stroke widths.
 - `TreeManipulation.lean` (from `treemanipulation.jl`, with StructArrays.jl): the guides
   that `getmark` finds in the specification of a small scatter plot, the circles that
   `getmarkpath` finds in its graphic (in reverse, since `∑` sums the rows in the other

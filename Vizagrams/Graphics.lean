@@ -6,6 +6,7 @@ import Vizagrams.GraphicExpression
 import Vizagrams.Encoding
 import Vizagrams.Envelope
 import Vizagrams.Marks.Hist
+import Vizagrams.Marks.Area
 
 /-!
 # Graphics of a scaled dataset
@@ -22,11 +23,12 @@ expressions here read those columns by name:
 - `lineplot` draws a line through the points `(x, y)`, one line per color;
 - `bars b` draws a bar like `b` per row, from `0` up to `y` at `x`, with the bars of the same
   `x` stacked by color;
-- `hist` draws the histogram of the columns `x` and `y`.
+- `hist` draws the histogram of the columns `x` and `y`;
+- `areas` draws an area through the points `(x, y)` of each color.
 
 A mark given as the graphic of a plot is turned into a graphic expression by `ofTree`, as
-Julia's `GraphicExpression(mark)` does: a line becomes a line plot, a `Bar` a bar chart, any
-`Hist` a histogram, any other mark a scatter plot, and a tree is taken apart (`a + b` gives the sum of the graphics of `a` and `b`; `h * t`
+Julia's `GraphicExpression(mark)` does: a line becomes a line plot, a `Bar` a bar chart, a
+`Hist` a histogram, an `Area` an area chart, any other mark a scatter plot, and a tree is taken apart (`a + b` gives the sum of the graphics of `a` and `b`; `h * t`
 gives `h ▷` the graphic of `t`). A diagram used whole as the mark of a scatter is wrapped in
 `Mark.mk` first (Code 5.11, `graphic = Mark(d)`).
 
@@ -36,6 +38,7 @@ gives `h ▷` the graphic of `t`). A diagram used whole as the mark of a scatter
 | `lineplot(; x, y, detail, orderby, style, expr)` | `lineplot x y detail orderby style expr` |
 | `GraphicExpression(bar::Bar)` | `bars bar` |
 | `GraphicExpression(hist::Hist)` | `hist` |
+| `GraphicExpression(area::Area)` | `areas area` |
 | `GraphicExpression(mark)` | `GraphicExpression.ofTree t`, `ofMark m` |
 | `h ▷ d`, `h ▷ Σ` | `h ▷ d`, `h ▷ Σ` |
 | `mark + Σ`, `Σ + mark` | `mark + Σ`, `Σ + mark` |
@@ -104,14 +107,18 @@ def scatter (mark : 𝕋 Mark := (Prim.circle 3 : Mark)) (x : String := "x") (y 
         (style * (translate ![px, py] * (rotate a * (LinearAlgebra.scale u * mark))))
     | _, _, _, _, _ => NilD
 
-/-- The line through the points `(x, y)` of the rows, in their order (`Line(data.x, data.y)`);
-rows with a missing coordinate are left out. -/
-def line (x : String := "x") (y : String := "y") (d : DataTable) : 𝕋 Mark :=
-  let pts := (List.range d.nrows).toArray.filterMap fun i =>
+/-- The points `(x, y)` of the rows, in their order (`data.x ⊗ data.y`); rows with a missing
+coordinate are left out. -/
+def points (x : String := "x") (y : String := "y") (d : DataTable) : Array Vec2 :=
+  (List.range d.nrows).toArray.filterMap fun i =>
     match (d.get? i x).bind Encodings.number?, (d.get? i y).bind Encodings.number? with
     | some px, some py => some ![px, py]
     | _, _ => none
-  (Prim.mk (.polyline pts) {} : Mark)
+
+/-- The line through the points `(x, y)` of the rows, in their order (`Line(data.x, data.y)`);
+rows with a missing coordinate are left out. -/
+def line (x : String := "x") (y : String := "y") (d : DataTable) : 𝕋 Mark :=
+  (Prim.polyline (points x y d) : Mark)
 
 /-- Blue (`:blue`), the stroke of a line plot without colors. -/
 def blue : Color := .rgb 0 0 1
@@ -176,11 +183,27 @@ def hist : GraphicExpression DataTable := ofFn fun d =>
     | _, _ => none
   (({ xs := pts.map (·.1), ys := pts.map (·.2) } : Marks.Hist) : Mark)
 
+/-- The area chart of `a` (`GraphicExpression(::Area)` of Julia): a line plot (`lineplot`)
+that draws, for each color, `a` through the points `(x, y)` of its rows, with its fill and
+its line in that color. Without a color column, Julia fails; here the whole data is one
+area, with the colors of `a` (`lineplot (detail := none)`). -/
+def areas (a : Marks.Area := {}) : GraphicExpression DataTable :=
+  let expr (d : DataTable) : 𝕋 Mark :=
+    let c := (d.get? 0 "color").bind Value.toString? |>.bind Color.of_hex?
+    (({ a with
+        pts := points "x" "y" d
+        areastyle := a.areastyle ++ { fill_color := c }
+        linestyle := a.linestyle ++ { stroke_color := c } } : Marks.Area) : Mark)
+  ofFn fun d =>
+    if d.hasColumn "color" then (lineplot (expr := expr)).eval d
+    else (lineplot (detail := none) (expr := expr)).eval d
+
 /-- The graphic of a mark (`GraphicExpression(mark)` of Julia): a line (a polyline primitive)
 gives a line plot, a line per color if the data has colors, per `detail` if it has that
-column, or one line; a `Bar` gives a bar chart (`bars`); a `Hist` a histogram (`hist`); any
-other mark gives the scatter plot of the mark. -/
+column, or one line; a `Bar` gives a bar chart (`bars`); a `Hist` a histogram (`hist`); an
+`Area` an area chart (`areas`); any other mark gives the scatter plot of the mark. -/
 def ofMark (m : Mark) : GraphicExpression DataTable :=
+  if let some a := m.get? Marks.Area then areas a else
   match m.get? Prim, m.get? Marks.Bar, m.get? Marks.Hist with
   | some { geom := .polyline _, .. }, _, _ => ofFn fun d =>
     if d.hasColumn "color" then (lineplot).eval d
