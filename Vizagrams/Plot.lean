@@ -48,6 +48,8 @@ nodes of the tree (`XAxis`, `YAxis`, `Grid`, `Legend`, `Title`), found by type.
 | `color = (field = :a, legend = (title, fmark, flag, n, pad))` | `("color", { field := "a", legend := some { title, fmark, flag, n, pad } })` |
 | `generatelegends(spec)` | `generatelegends spec` |
 | `scaledata(plt)`, `graphic(plt)` | `plt.scaledData`, `plt.graphicTree` |
+| `getscale(plt, :angle)`, `getscale(spec, :angle)` | `plt.getscale "angle"`, `spec.getscale "angle"` (an `Option`) |
+| `IdScale()` | `Scale.identity` |
 | `getmark(XAxis, plt)`, `replacemark(Frame, m, plt)`, … | `getmark XAxis plt`, `replacemark Frame m plt`, … (`Vizagrams/TreeManipulation.lean`) |
 
 A plot is cartesian when it has an `x` encoding, unless `config.coordinate` says otherwise;
@@ -155,6 +157,10 @@ deriving TypeName, Inhabited
 /-- The encoding of `channel`, if any. -/
 def Spec.encoding? (s : Spec) (channel : String) : Option Encoding :=
   (s.encodings.find? (·.1 == channel)).map (·.2)
+
+/-- The scale of `channel` (`getscale(spec, channel)`), if the specification encodes it. -/
+def Spec.getscale (s : Spec) (channel : String := "x") : Option Scale :=
+  (s.encoding? channel).map (·.scale)
 
 /-- The default style of the grid lines (`S(:opacity => 0.6, :stroke => :grey,
 :strokeDasharray => 2, :strokeWidth => 0.8)`), the `Grid`'s. -/
@@ -365,6 +371,9 @@ def config (p : Plot) : Config := p.spec.config
 
 /-- The encodings of the plot (`plt.encodings`). -/
 def encodings (p : Plot) : Array (String × Encoding) := p.spec.encodings
+
+/-- The scale of `channel` (`getscale(plt, channel)`), if the plot encodes it. -/
+def getscale (p : Plot) (channel : String := "x") : Option Scale := p.spec.getscale channel
 
 /-- The scaled data (`scaledata(plt)`, Fig. 4.12). In polar coordinates, the columns `x` and
 `y` are added, the point at radius `r` and angle `angle` (`r cos angle`, `r sin angle`); they

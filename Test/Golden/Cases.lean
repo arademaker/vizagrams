@@ -3,6 +3,7 @@ Copyright (c) 2026 Vizagrams contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Vizagrams
+import Test.Tutorials.Polar
 
 /-!
 # Golden test cases
@@ -435,7 +436,10 @@ def cases : List (String × 𝕋 Mark) := [
       ("size", { field := "e", datatype := some .quantitative })]
     (graphic := ((Prim.polyline #[![0, 0], ![1, 1]] : Mark) : 𝕋 Mark) +
       ({ opacity := some 1 } : Style) * ((Prim.circle 1 : Mark) : 𝕋 Mark))
-    (config := { figsize := (300, 300), coordinate := some .polar }))
+    (config := { figsize := (300, 300), coordinate := some .polar })),
+  -- the pie charts of tutorial 6 built from `Slice` (`Test/Tutorials/Polar.lean`)
+  ("plot_pizza_slices", ((Tutorials.Polar.slicePlt : Mark) : 𝕋 Mark)),
+  ("plot_pizza_labels", ((Tutorials.Polar.labelPlt : Mark) : 𝕋 Mark))
 ]
 
 end Test.Golden
