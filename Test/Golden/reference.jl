@@ -215,6 +215,10 @@ cases = [
         color="blue", opacity=0.6, level=-1),
     "plot_area" => Plot(data=series, x=(field=:t,), y=(field=:v,), color=(field=:s,),
         graphic=Area()),
+    # trails: a single width, and a width per point
+    "trail_default" => U(20) * Trail(pts=[[0, 0], [2, 1], [4, 0], [6, 2]], ws=0.3) +
+                       T(150, 0) * S(:fill => :steelblue) * U(20) *
+                       Trail(pts=[[0, 0], [2, 0], [3, 2], [1, 3]], ws=[0.1, 0.4, 0.2, 0.6]),
 ]
 
 dir = joinpath(@__DIR__, "ref")

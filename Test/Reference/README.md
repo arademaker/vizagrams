@@ -25,6 +25,9 @@ compare the Lean functions with its results:
   marks (in reverse, as for `TreeManipulation.lean`).
 - `Area.lean` (from `area.jl`): the primitives of `Area` marks, a polygon and a line: their
   points, fills, fill opacities, strokes and stroke widths.
+- `Trail.lean` (from `trail.jl`): the vertices of the polygons of `Trail` marks (segments
+  joined where they cross, where they cross once extended, and not joined), and
+  `Trail.intersects` on pairs of segments.
 - `TreeManipulation.lean` (from `treemanipulation.jl`, with StructArrays.jl): the guides
   that `getmark` finds in the specification of a small scatter plot, the circles that
   `getmarkpath` finds in its graphic (in reverse, since `∑` sums the rows in the other

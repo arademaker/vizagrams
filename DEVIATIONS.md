@@ -670,6 +670,19 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   `Test/Validation/Area.lean`; against Julia `Test/Reference/Area.lean` (from
   `Test/Reference/area.jl`), golden cases `area_default` and `plot_area`.
 
+### Trails (deliberate)
+- **Julia:** `Trail(pts, ws)` asserts that `ws` is one width or one width per point, and
+  fails on a trail of fewer than two points. The widths are a number or a vector.
+- **Lean:**
+  - `ws` is an array; `#[w]` is the width `w` at every point.
+  - A point without a width takes the last width.
+  - A trail of fewer than two points draws nothing.
+- As in Julia, a trail has no graphic of its own: given to a plot, it is drawn as the mark
+  of a scatter plot.
+- **Where:** `Vizagrams/Marks/Trail.lean`. Tests: `Test/Validation/Trail.lean`; against
+  Julia `Test/Reference/Trail.lean` (from `Test/Reference/trail.jl`), golden case
+  `trail_default`.
+
 ### The background of a plot (Lean-specific)
 - **Julia:** the background is `S(:stroke => 0) * framestyle * frame`, and the stroke `0` is
   written to the SVG as it is.

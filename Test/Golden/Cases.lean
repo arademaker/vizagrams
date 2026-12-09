@@ -136,6 +136,9 @@ def hist (h : Marks.Hist) : 𝕋 Mark := ((h : Mark) : 𝕋 Mark)
 /-- An area as a tree of marks. -/
 def area (a : Marks.Area) : 𝕋 Mark := ((a : Mark) : 𝕋 Mark)
 
+/-- A trail as a tree of marks. -/
+def trail (t : Marks.Trail) : 𝕋 Mark := ((t : Mark) : 𝕋 Mark)
+
 /-- A bar as a tree of marks. -/
 def bar (b : Marks.Bar) : 𝕋 Mark := ((b : Mark) : 𝕋 Mark)
 
@@ -349,7 +352,11 @@ def cases : List (String × 𝕋 Mark) := [
       level := -1 })),
   ("plot_area", plotD <| Marks.Plot.of series
     #[("x", { field := "t" }), ("y", { field := "v" }), ("color", { field := "s" })]
-    (graphic := area {}))
+    (graphic := area {})),
+  -- trails: a single width, and a width per point
+  ("trail_default", scale 20 * trail { pts := #[![0, 0], ![2, 1], ![4, 0], ![6, 2]], ws := #[0.3] } +
+    translate ![150, 0] * (({ fill_color := some steelblue } : Style) * (scale 20 * trail
+      { pts := #[![0, 0], ![2, 0], ![3, 2], ![1, 3]], ws := #[0.1, 0.4, 0.2, 0.6] })))
 ]
 
 end Test.Golden
