@@ -36,6 +36,13 @@ def plt (cols : Array (String × DataTable.Column)) (a : Area := {}) : Plot :=
 #guard (getmark Area (plt #[])).all (·.pts.size == 4)
 #guard (getmark Area (plt #[] { color := .rgb 0 0 1 })).all fun a =>
   a.areastyle.fill_color == some (.rgb 0 0 1) && a.linestyle.stroke_color == some (.rgb 0 0 1)
+-- what is drawn has the colors of the `Area` given: the line is not stroked with the blue of a
+-- line plot without colors, and the polygon, which gets that blue, has no stroke (width 0)
+def green : Sty.Color := .rgb 0 (128 / 255) 0
+#guard (flat ((GraphicExpression.areas { color := green }).eval
+    (.ofColumns! #[("x", .of #[1.0, 2, 3]), ("y", .of #[1.0, 3, 2])]))).map
+    (fun p => (p.style.fill_color, p.style.stroke_color == some green, p.style.stroke_width)) ==
+  #[(some green, false, some (.px 0)), (none, true, none)]
 -- with colors, an area per color, filled and stroked with it; the opacity of the `Area` given
 -- is kept
 def colored : Plot := plt #[("color", .of #["a", "a", "b", "b"])] { opacity := 0.7 }
