@@ -20,6 +20,9 @@ These tests check that Vizagrams in Lean draws the same pictures as
 - Julia measures bold text with the regular font, so its boxes of `legend_colorbar` and
   `legend_categorical_size`, whose widest text is the bold title, are too narrow. For them
   the right edge of Lean's box may be larger (`BOLD_RIGHT_EDGE_CASES`).
+- `legend_categorical` may differ in 2% of the pixels instead of 1% (`THRESHOLD_OVERRIDES`):
+  it is mostly small text, whose placement depends on the font metrics, and Linux renders it
+  with Nimbus Sans (1.4% there, 0.36% on macOS).
 - The grid lines are dotted in Lean and dashed with `2` in Julia, so `grid_lines` and
   `axes_plot` differ in 0.03% and 0.06% of the pixels (see `DEVIATIONS.md`, "Dashed
   strokes").

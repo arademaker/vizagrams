@@ -41,6 +41,12 @@ TEXT_BBOX_REL_TOL = 1e-3
 # font, Lean with the bold one (DEVIATIONS.md, "Text is measured with Adobe's font metrics").
 # The right edge of Lean's box may be larger than Julia's; the other edges must match.
 BOLD_RIGHT_EDGE_CASES = ("legend_colorbar", "legend_categorical_size")
+# Cases with their own pixel threshold. `legend_categorical` is mostly small text, drawn at
+# about 7.5 px per unit: its labels are placed by their ink boxes, which Lean measures with
+# Adobe's metrics and Julia with a font file, about 0.04 units apart. This moves the labels by
+# a fraction of a pixel: 0.36% of the pixels differ on macOS, 1.4% on Linux (Nimbus Sans).
+# A copy shifted by 2% still differs in about 24%.
+THRESHOLD_OVERRIDES = {"legend_categorical": 0.02}
 
 # ImageMagick 7 has one `magick` command; version 6 (Ubuntu) has `compare` and `convert`.
 IM7 = shutil.which("magick") is not None
@@ -122,9 +128,10 @@ def main():
         rasterize(set_root(lean_svg, [vb[0] + dx, vb[1] + dx, vb[2], vb[3]], w, h), c)
         diff, ctrl = diff_fraction(a, b, w, h), diff_fraction(a, c, w, h)
         blank = ink(a) == 0 or ink(b) == 0
+        threshold = THRESHOLD_OVERRIDES.get(name, THRESHOLD)
         problems = [p for p, bad in [("bbox", not bbox_ok), ("blank", blank),
-                                     ("diff", diff > THRESHOLD),
-                                     ("control passes", ctrl <= THRESHOLD)] if bad]
+                                     ("diff", diff > threshold),
+                                     ("control passes", ctrl <= threshold)] if bad]
         print(f"{name:14} {'ok' if bbox_ok else 'FAIL':5} {diff:8.2%} {ctrl:8.2%}"
               f"  {'ok' if not problems else 'FAIL: ' + ', '.join(problems)}")
         if problems:
