@@ -46,8 +46,10 @@ BOLD_RIGHT_EDGE_CASES = ("legend_colorbar", "legend_categorical_size", "plot_dia
 # about 7.5 px per unit: its labels are placed by their ink boxes, which Lean measures with
 # Adobe's metrics and Julia with a font file, about 0.04 units apart. This moves the labels by
 # a fraction of a pixel: 0.36% of the pixels differ on macOS, 1.4% on Linux (Nimbus Sans).
-# A copy shifted by 2% still differs in about 24%.
-THRESHOLD_OVERRIDES = {"legend_categorical": 0.02}
+# A copy shifted by 2% still differs in about 24%. `plot_color_quantitative` has the same small
+# text (the tick labels of its color bar): 0.23% on macOS, 1.13% on Linux; its shifted copy
+# differs in about 12%.
+THRESHOLD_OVERRIDES = {"legend_categorical": 0.02, "plot_color_quantitative": 0.02}
 
 # ImageMagick 7 has one `magick` command; version 6 (Ubuntu) has `compare` and `convert`.
 IM7 = shutil.which("magick") is not None
