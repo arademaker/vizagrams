@@ -56,8 +56,6 @@ Differences forced by types:
   below `10¹⁵` (`4.0`, `1.5e7`); other floats are written by `showoff` (see `DEVIATIONS.md`).
 -/
 
-universe u
-
 open GraphicalMark GraphicalPrimitive GeometricPrimitive FreeMonad LinearAlgebra Sty
 open DataTable (Value)
 open Encodings (Scale number?)
@@ -125,22 +123,22 @@ def get_tickvalues (scale : Scale) (nticks : Nat := 10) (tickvalues : Option (Ar
   (vs, texts)
 
 /-- The sum of the diagrams, or the empty diagram. -/
-private def sum_all (ds : Array (𝕋 Mark.{u})) : 𝕋 Mark.{u} :=
+private def sum_all (ds : Array (𝕋 Mark)) : 𝕋 Mark :=
   match ds.toList with
-  | [] => 𝕋.ulift NilD
+  | [] => NilD
   | d :: ds => ds.foldl (· + ·) d
 
-/-- A text mark as a diagram of any universe. -/
-private def text (t : Marks.TextMark) : 𝕋 Mark.{u} := 𝕋.pure (Mark.mk t).ulift
+/-- A text mark as a diagram. -/
+private def text (t : Marks.TextMark) : 𝕋 Mark := 𝕋.pure (Mark.mk t)
 
 /-- The axis line from `a` to `b`: an arrow with the default head size of 0.1. -/
-private def axis_line (a b : Vec2) : 𝕋 Mark.{u} :=
-  𝕋.pure (Mark.mk ({ pts := #[a, b] } : Marks.Arrow)).ulift
+private def axis_line (a b : Vec2) : 𝕋 Mark :=
+  𝕋.pure (Mark.mk ({ pts := #[a, b] } : Marks.Arrow))
 
 /-- The default tick mark of the x axis, `Rectangle(w = 1, h = 5)`. -/
-def default_xtick : 𝕋 Mark.{u} := 𝕋.pure (Mark.mk (Prim.rect 5 1)).ulift
+def default_xtick : 𝕋 Mark := 𝕋.pure (Mark.mk (Prim.rect 5 1))
 /-- The default tick mark of the y axis, `Rectangle(w = 4, h = 1)`. -/
-def default_ytick : 𝕋 Mark.{u} := 𝕋.pure (Mark.mk (Prim.rect 1 4)).ulift
+def default_ytick : 𝕋 Mark := 𝕋.pure (Mark.mk (Prim.rect 1 4))
 
 /-- The x axis of `scale` (`inferxaxis`): the axis line from `(0, 0)` to `(axislength, 0)`
 (by default from `(codomain.1, 0)` to `(codomain.2, 0)`, an arrow with Julia's default head
@@ -148,22 +146,22 @@ size of 0.1) or `axisarrow`; for each tick value at position `x`, `tickmark` at 
 with the label (font size `ticktextsize`, rotated by `ticktextangle`) 2 below it; and the
 title 10 below the rest, centered on it. The title is `titlemark`, or else the text `title`
 with font size `titlefontsize` rotated by `titleangle`. -/
-def inferxaxis (scale : Scale) (title : String := "x") (titlemark : Option (𝕋 Mark.{u}) := none)
+def inferxaxis (scale : Scale) (title : String := "x") (titlemark : Option (𝕋 Mark) := none)
     (nticks : Nat := 10) (tickvalues : Option (Array Value) := none)
     (ticktexts : Option (Array String) := none) (axislength : Option Float := none)
     (ticktextangle : Float := 0) (ticktextsize : Float := 7) (titlefontsize : Float := 7)
-    (axisarrow : Option (𝕋 Mark.{u}) := none) (titleangle : Float := 0)
-    (tickmark : 𝕋 Mark.{u} := default_xtick) : 𝕋 Mark.{u} :=
+    (axisarrow : Option (𝕋 Mark) := none) (titleangle : Float := 0)
+    (tickmark : 𝕋 Mark := default_xtick) : 𝕋 Mark :=
   let (vs, texts) := get_tickvalues scale nticks tickvalues ticktexts
-  let axis : 𝕋 Mark.{u} := match axisarrow, axislength, codomain_interval scale with
+  let axis : 𝕋 Mark := match axisarrow, axislength, codomain_interval scale with
     | some a, _, _ => a
     | none, some l, _ => axis_line ![0, 0] ![l, 0]
     | none, none, some (a, b) => axis_line ![a, 0] ![b, 0]
-    | none, none, none => 𝕋.ulift NilD
+    | none, none, none => NilD
   let ticks := sum_all <| (vs.zip texts).filterMap fun (v, t) => (position scale v).map fun x =>
     let label := text { text := t, fontsize := ticktextsize, angle := ticktextangle }
     translate ![x, -2] * (tickmark ↓[2] label)
-  let title : 𝕋 Mark.{u} :=
+  let title : 𝕋 Mark :=
     titlemark.getD (text { text := title, fontsize := titlefontsize, angle := titleangle })
   let d := axis + ticks
   d ↓[10] (Envelope.acenter d title * title)
@@ -171,22 +169,22 @@ def inferxaxis (scale : Scale) (title : String := "x") (titlemark : Option (𝕋
 /-- The y axis of `scale` (`inferyaxis`): as `inferxaxis`, vertically. The axis line goes
 from `(0, codomain.1)` to `(0, codomain.2)`, `tickmark` is at `(-2, y)` with the label 2 to
 its left, and the title is 10 to the left of the rest, centered on it vertically. -/
-def inferyaxis (scale : Scale) (title : String := "y") (titlemark : Option (𝕋 Mark.{u}) := none)
+def inferyaxis (scale : Scale) (title : String := "y") (titlemark : Option (𝕋 Mark) := none)
     (nticks : Nat := 10) (tickvalues : Option (Array Value) := none)
     (ticktexts : Option (Array String) := none) (axislength : Option Float := none)
     (ticktextangle : Float := 0) (ticktextsize : Float := 7) (titlefontsize : Float := 7)
-    (axisarrow : Option (𝕋 Mark.{u}) := none) (titleangle : Float := 0)
-    (tickmark : 𝕋 Mark.{u} := default_ytick) : 𝕋 Mark.{u} :=
+    (axisarrow : Option (𝕋 Mark) := none) (titleangle : Float := 0)
+    (tickmark : 𝕋 Mark := default_ytick) : 𝕋 Mark :=
   let (vs, texts) := get_tickvalues scale nticks tickvalues ticktexts
-  let axis : 𝕋 Mark.{u} := match axisarrow, axislength, codomain_interval scale with
+  let axis : 𝕋 Mark := match axisarrow, axislength, codomain_interval scale with
     | some a, _, _ => a
     | none, some l, _ => axis_line ![0, 0] ![0, l]
     | none, none, some (a, b) => axis_line ![0, a] ![0, b]
-    | none, none, none => 𝕋.ulift NilD
+    | none, none, none => NilD
   let ticks := sum_all <| (vs.zip texts).filterMap fun (v, t) => (position scale v).map fun y =>
     let label := text { text := t, fontsize := ticktextsize, angle := ticktextangle }
     translate ![-2, y] * (tickmark ←[2] label)
-  let title : 𝕋 Mark.{u} :=
+  let title : 𝕋 Mark :=
     titlemark.getD (text { text := title, fontsize := titlefontsize, angle := titleangle })
   let d := axis + ticks
   d ←[10] (Envelope.amiddle d title * title)
@@ -201,7 +199,7 @@ open Axes
 of the axis that can be replaced have their own types, as the head of `ArrowOf H`: the tick
 mark is of type `K`, the axis line of type `L` and the title of type `T`. `none` gives
 Julia's default (a 1 × 5 rectangle, an arrow along the codomain, a text mark). -/
-structure XAxisOf (K L T : Type u) where
+structure XAxisOf (K L T : Type) where
   scale : Scale
   title : String := "x"
   titlemark : Option T := none
@@ -218,7 +216,7 @@ structure XAxisOf (K L T : Type u) where
 
 /-- The y axis of a plot as a mark: the arguments of `inferyaxis`, which draws it. The title
 is `"y"` by default and the default tick mark is a 4 × 1 rectangle. -/
-structure YAxisOf (K L T : Type u) extends XAxisOf K L T where
+structure YAxisOf (K L T : Type) extends XAxisOf K L T where
   title := "y"
 
 /-- An x axis whose replaceable marks are a primitive (tick), an arrow (line) and a text
@@ -229,23 +227,23 @@ mark (title). -/
 abbrev YAxis := YAxisOf Prim Arrow TextMark
 
 /-- A mark as a diagram. -/
-private def leaf {H : Type u} [MarkInterface H] (m : H) : 𝕋 Mark.{u} := 𝕋.pure (Mark.mk m)
+private def leaf {H : Type} [MarkInterface H] (m : H) : 𝕋 Mark := 𝕋.pure (Mark.mk m)
 
-instance {K L T : Type u} [MarkInterface K] [MarkInterface L] [MarkInterface T] :
+instance {K L T : Type} [MarkInterface K] [MarkInterface L] [MarkInterface T] :
     MarkInterface (XAxisOf K L T) := .ofζ fun a =>
   inferxaxis a.scale a.title (a.titlemark.map leaf) a.nticks a.tickvalues a.ticktexts
     a.axislength a.ticktextangle a.ticktextsize a.titlefontsize (a.axisarrow.map leaf)
     a.titleangle ((a.tickmark.map leaf).getD default_xtick)
 
-instance {K L T : Type u} [MarkInterface K] [MarkInterface L] [MarkInterface T] :
+instance {K L T : Type} [MarkInterface K] [MarkInterface L] [MarkInterface T] :
     MarkInterface (YAxisOf K L T) := .ofζ fun a =>
   inferyaxis a.scale a.title (a.titlemark.map leaf) a.nticks a.tickvalues a.ticktexts
     a.axislength a.ticktextangle a.ticktextsize a.titlefontsize (a.axisarrow.map leaf)
     a.titleangle ((a.tickmark.map leaf).getD default_ytick)
 
-instance {K L T : Type u} [MarkInterface K] [MarkInterface L] [MarkInterface T] :
-    CoeOut (XAxisOf K L T) Mark.{u} := ⟨Mark.mk⟩
-instance {K L T : Type u} [MarkInterface K] [MarkInterface L] [MarkInterface T] :
-    CoeOut (YAxisOf K L T) Mark.{u} := ⟨Mark.mk⟩
+instance {K L T : Type} [MarkInterface K] [MarkInterface L] [MarkInterface T] :
+    CoeOut (XAxisOf K L T) Mark := ⟨Mark.mk⟩
+instance {K L T : Type} [MarkInterface K] [MarkInterface L] [MarkInterface T] :
+    CoeOut (YAxisOf K L T) Mark := ⟨Mark.mk⟩
 
 end Marks

@@ -42,8 +42,6 @@ Vizagrams.jl uses for size and color legends.
 scale gives a legend with no body, as in Julia.
 -/
 
-universe u
-
 open GraphicalMark GraphicalPrimitive GeometricPrimitive FreeMonad LinearAlgebra Sty Envelope
 open DataTable (Value)
 open Encodings (Scale number?)
@@ -56,11 +54,11 @@ def linspace (a b : Float) (n : Nat) : Array Float :=
   (Array.range n).map fun i =>
     if i + 1 == n then b else a + Float.ofNat i * (b - a) / Float.ofNat (n - 1)
 
-/-- A text mark as a diagram of any universe. -/
-private def text (t : Marks.TextMark) : 𝕋 Mark.{u} := 𝕋.pure (Mark.mk t).ulift
+/-- A text mark as a diagram. -/
+private def text (t : Marks.TextMark) : 𝕋 Mark := 𝕋.pure (Mark.mk t)
 
-/-- The empty diagram, in any universe. -/
-private def nil : 𝕋 Mark.{u} := 𝕋.ulift NilD
+/-- The empty diagram. -/
+private def nil : 𝕋 Mark := NilD
 
 /-- A color bar for a linear color scale (`setcolorbar(scale, h = 150, w = 20, n = 20,
 nticks = 3)`): `n` rectangles 20 wide and `h / n` high, stacked from the color of the largest
@@ -68,12 +66,12 @@ value at the top to the smallest at the bottom; to their right, 5 away, `nticks`
 the largest value at the top (`0`) to the smallest at the bottom (`-h`). As in Julia, the
 width is always 20 (`w` is not used). -/
 def setcolorbar (s : Scales.LinearColor) (h : Float := 150) (_w : Float := 20) (n : Nat := 20)
-    (nticks : Nat := 3) : 𝕋 Mark.{u} :=
+    (nticks : Nat := 3) : 𝕋 Mark :=
   let colors := (linspace s.domain.1 s.domain.2 n).reverse.map s.apply
   let cbar := colors.foldr (init := nil) fun c acc =>
-    let r : 𝕋 Mark.{u} := 𝕋.pure (Mark.mk
+    let r : 𝕋 Mark := 𝕋.pure (Mark.mk
       (Prim.rect (h / Float.ofNat n) 20 ![10, -h / (2 * Float.ofNat n)]
-        { fill_color := some c, stroke_color := some c })).ulift
+        { fill_color := some c, stroke_color := some c }))
     v_stack_down_marks r acc
   let labels := Showoff.showoff (linspace s.domain.1 s.domain.2 nticks).reverse
   let ticks := (labels.zip (linspace 0 (-h) nticks)).foldr (init := nil) fun (t, y) acc =>
@@ -84,21 +82,21 @@ def setcolorbar (s : Scales.LinearColor) (h : Float := 150) (_w : Float := 20) (
 bottom, `pad` apart. The labels start 3 to the right of the widest mark and 0.5 up. As in
 Julia, the widest mark is measured with the marks `bbox_pad` apart (5 for a categorical scale,
 whatever `pad` is). -/
-def entries (fmark : Value → 𝕋 Mark.{u}) (items : Array (String × Value)) (pad bbox_pad : Float) :
-    𝕋 Mark.{u} :=
+def entries (fmark : Value → 𝕋 Mark) (items : Array (String × Value)) (pad bbox_pad : Float) :
+    𝕋 Mark :=
   let marks_bbox := rectboundingbox <|
-    items.foldr (init := (nil : 𝕋 Mark.{u})) fun (_, v) acc => v_stack_down_marks (fmark v) acc bbox_pad
+    items.foldr (init := (nil : 𝕋 Mark)) fun (_, v) acc => v_stack_down_marks (fmark v) acc bbox_pad
   items.foldr (init := nil) fun (t, v) acc =>
-    let label : 𝕋 Mark.{u} := text { text := t, anchor := .e, fontsize := 7 }
+    let label : 𝕋 Mark := text { text := t, anchor := .e, fontsize := 7 }
     v_stack_down_marks (fmark v + bright marks_bbox label (translate ![3, 0.5]) * label) acc pad
 
 /-- The body of the legend of `scale` (`inferlegendmark`): a color bar for a linear color
 scale; for a linear scale onto numbers, the entries of `n` values evenly spaced over the
 domain, labelled by `showoff`; for a categorical scale, the entries of its categories; nothing
 for an identity or generic scale. -/
-def inferlegendmark (fmark : Value → 𝕋 Mark.{u}) (scale : Scale) (pad : Float := 5) (n : Nat := 5) :
-    𝕋 Mark.{u} :=
-  let categories (dom : Array Value) : 𝕋 Mark.{u} :=
+def inferlegendmark (fmark : Value → 𝕋 Mark) (scale : Scale) (pad : Float := 5) (n : Nat := 5) :
+    𝕋 Mark :=
+  let categories (dom : Array Value) : 𝕋 Mark :=
     entries fmark (dom.filterMap fun v => (scale v).map (Axes.julia_string v, ·)) pad 5
   match scale with
   | .linearColor s => setcolorbar s
@@ -117,7 +115,7 @@ namespace Marks
 /-- The legend of a scale: a bold title and, below it, the entries of the scale drawn with
 `fmark`, a mark of type `H` for each scaled value (or a color bar for a linear color scale).
 -/
-structure LegendOf (H : Type u) where
+structure LegendOf (H : Type) where
   title : String := ""
   /-- The anchor of the title; the title is then aligned with the left edge of the body. -/
   titleplacement : Anchor := .se
@@ -145,13 +143,13 @@ def Legend.color_circle (v : Value) : Prim :=
 
 /-- `ζ(legend)`: the title (bold Helvetica, size 8, placed by `titleplacement`) moved so that
 its left edge is the left edge of the body, and the body 15 below the origin. -/
-instance {H : Type u} [MarkInterface H] : MarkInterface (LegendOf H) := .ofζ fun l =>
+instance {H : Type} [MarkInterface H] : MarkInterface (LegendOf H) := .ofζ fun l =>
   let body := Legends.inferlegendmark (fun v => 𝕋.pure (Mark.mk (l.fmark v))) l.scale l.pad l.n
   let t : TextMark :=
     { text := l.title, anchor := l.titleplacement, fontfamily := "Helvetica", fontsize := 8 }
-  let title : 𝕋 Mark.{u} := ({ font_weight := some .bold } : Style) * 𝕋.pure (Mark.mk t).ulift
+  let title : 𝕋 Mark := ({ font_weight := some .bold } : Style) * 𝕋.pure (Mark.mk t)
   aleft body title * title + translate ![0, -15] * body
 
-instance {H : Type u} [MarkInterface H] : CoeOut (LegendOf H) Mark.{u} := ⟨Mark.mk⟩
+instance {H : Type} [MarkInterface H] : CoeOut (LegendOf H) Mark := ⟨Mark.mk⟩
 
 end Marks

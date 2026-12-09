@@ -32,19 +32,17 @@ Julia asserts that there are at least two points and that the head size is not n
 In Lean an arrow with no points is the empty diagram, one with a single point is drawn
 without its head (nothing visible), and a negative head size draws the line alone; the head
 style is a `Style` (Julia also accepts a transformation). The type of the head is a parameter
-of the arrow: a structure holding any `Mark` would live one universe up, and its arrows could
-not be added to other marks. See `DEVIATIONS.md`.
+of the arrow: a structure holding any `Mark` would live one universe up, and adding its arrows
+to other marks would lift them all (and wrap their types in `ULift`). See `DEVIATIONS.md`.
 -/
 
 open GraphicalMark GraphicalPrimitive GeometricPrimitive FreeMonad LinearAlgebra Sty
-
-universe u
 
 namespace Marks
 
 /-- A polyline through `pts` with a head mark of type `H` at its last point; with no head
 mark, a triangle of radius `headsize`. -/
-structure ArrowOf (H : Type u) where
+structure ArrowOf (H : Type) where
   pts : Array Vec2 := #[![0, 0], ![1, 1]]
   headsize : Float := 0.1
   headstyle : Style := {}
@@ -60,20 +58,20 @@ def Arrow.ofXY (x y : Array Float) (headsize : Float := 1) (headstyle : Style :=
 
 /-- `ζ` of Vizagrams.jl: the line, plus the head mark styled by `headstyle`, rotated so that
 its up direction follows the last segment, and moved half a head size past the last point. -/
-instance {H : Type u} [MarkInterface H] : MarkInterface (ArrowOf H) := .ofζ fun a =>
-  let line : 𝕋 Mark.{u} := 𝕋.pure (Mark.mk (Prim.mk (.polyline a.pts) {})).ulift
+instance {H : Type} [MarkInterface H] : MarkInterface (ArrowOf H) := .ofζ fun a =>
+  let line : 𝕋 Mark := 𝕋.pure (Mark.mk (Prim.mk (.polyline a.pts) {}))
   if h : a.pts.size ≥ 2 ∧ a.headsize > 0 then
     let last := a.pts[a.pts.size - 1]
     let v := last - a.pts[a.pts.size - 2]
     let ang := Float.atan2 v.y v.x
     let increment := (a.headsize / 2) • normalize v
-    let head : 𝕋 Mark.{u} := match a.headmark with
+    let head : 𝕋 Mark := match a.headmark with
       | some m => 𝕋.pure (Mark.mk m)
-      | none => 𝕋.pure (Mark.mk (Prim.mk (.regular_polygon 3 ![0, 0] a.headsize 0) {})).ulift
+      | none => 𝕋.pure (Mark.mk (Prim.mk (.regular_polygon 3 ![0, 0] a.headsize 0) {}))
     line + translate (last + increment) * (rotate (-π / 2 + ang) * (a.headstyle * head))
-  else if a.pts.isEmpty then 𝕋.pure (Mark.mk Nil.mk).ulift
+  else if a.pts.isEmpty then 𝕋.pure (Mark.mk Nil.mk)
   else line
 
-instance {H : Type u} [MarkInterface H] : CoeOut (ArrowOf H) Mark.{u} := ⟨Mark.mk⟩
+instance {H : Type} [MarkInterface H] : CoeOut (ArrowOf H) Mark := ⟨Mark.mk⟩
 
 end Marks

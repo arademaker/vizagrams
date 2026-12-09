@@ -239,6 +239,27 @@ instance : HMul Sty.Style Mark.{u} (𝕋 Mark.{u}) :=
 instance : HMul ℍ Mark.{u} (𝕋 Mark.{u}) :=
   ⟨fun h m => 𝕋.act h (𝕋.pure m)⟩
 
+/-! Composition. Trees of the same universe are composed as they are: their leaves keep the
+types of their marks, so that they can be found by type. Trees of different universes are
+first lifted to the larger one (`ulift` wraps the types of the lifted marks in `ULift`). The
+instances for one universe have a higher priority, so they are used whenever they apply. -/
+
+/-- Composition: `𝕋 Mark.{u} + 𝕋 Mark.{u}`. -/
+instance (priority := high) : HAdd (𝕋 Mark.{u}) (𝕋 Mark.{u}) (𝕋 Mark.{u}) where
+  hAdd m n := 𝕋.comp m n
+
+/-- Composition: `Mark.{u} + 𝕋 Mark.{u}`. -/
+instance (priority := high) : HAdd Mark.{u} (𝕋 Mark.{u}) (𝕋 Mark.{u}) where
+  hAdd m n := 𝕋.comp (𝕋.pure m) n
+
+/-- Composition: `𝕋 Mark.{u} + Mark.{u}`. -/
+instance (priority := high) : HAdd (𝕋 Mark.{u}) Mark.{u} (𝕋 Mark.{u}) where
+  hAdd m n := 𝕋.comp m (𝕋.pure n)
+
+/-- Composition: `Mark.{u} + Mark.{u}`. -/
+instance (priority := high) : HAdd Mark.{u} Mark.{u} (𝕋 Mark.{u}) where
+  hAdd m n := 𝕋.comp (𝕋.pure m) (𝕋.pure n)
+
 /-- Composition: `𝕋 Mark.{u} + 𝕋 Mark.{v}`. -/
 instance : HAdd (𝕋 Mark.{u}) (𝕋 Mark.{v}) (𝕋 Mark.{max u v}) where
   hAdd m n := 𝕋.comp (𝕋.ulift m) (𝕋.ulift n)
