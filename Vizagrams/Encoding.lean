@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Vizagrams.Scales
 import Vizagrams.Ticks
 import Vizagrams.Data
+import Vizagrams.Mark
 
 /-!
 # Encodings
@@ -23,7 +24,8 @@ rows wait for #24.
 | Vizagrams.jl | Lean |
 |---|---|
 | `:q`, `:o`, `:n` | `Measure.quantitative`, `.ordinal`, `.nominal` |
-| `(field = :a, datatype = :n, scale_domain = …, scale_codomain = …, scale_type = …, scale = …)` | `PartialEncoding` |
+| `(field = :a, datatype = :n, scale_domain = …, scale_codomain = …, scale_type = …, scale = …, legend = (…))` | `PartialEncoding` |
+| `legend = (title, fmark, flag, n, pad)` | `LegendConfig` |
 | the inferred `(field, datatype, scale)` | `Encoding` |
 | `infer_datatype`, `infer_domain`, `infer_codomain`, `infer_scaletype`, `infer_scale` | `inferDatatype`, `inferDomain`, `inferCodomain`, `inferScaleType`, `inferScale` |
 | `infer_encodings_data` | `inferEncodings` |
@@ -104,7 +106,22 @@ def Scale.apply : Scale → Value → Option Value
 
 instance : CoeFun Scale (fun _ => Value → Option Value) := ⟨Scale.apply⟩
 
-/-- What a user gives for a channel: the field and, optionally, what not to infer. -/
+/-- The options of the legend of a channel (`legend = (…)` in an encoding of Vizagrams.jl).
+The `color` and `size` channels have a legend unless `flag` is false; any other channel has
+one only if it has options. -/
+structure LegendConfig where
+  flag : Bool := true
+  /-- The title (the field by default). -/
+  title : Option String := none
+  /-- The mark of an entry (`Legend.color_circle` for colors, `Legend.size_circle` for sizes
+  and a unit circle otherwise by default). -/
+  fmark : Option (Value → FreeMonad.𝕋 GraphicalMark.Mark) := none
+  n : Nat := 5
+  pad : Float := 5
+deriving Inhabited
+
+/-- What a user gives for a channel: the field and, optionally, what not to infer, and the
+options of its legend. -/
 structure PartialEncoding where
   field : String
   datatype : Option Measure := none
@@ -112,14 +129,16 @@ structure PartialEncoding where
   domain : Option Domain := none
   codomain : Option Codomain := none
   scaleType : Option ScaleType := none
+  legend : Option LegendConfig := none
 deriving Inhabited
 
-/-- An encoding (thesis §4.7.1): the field, its level of measurement and the scale. The
-channel is the key under which it is stored. -/
+/-- An encoding (thesis §4.7.1): the field, its level of measurement and the scale, and the
+options of its legend. The channel is the key under which it is stored. -/
 structure Encoding where
   field : String
   datatype : Measure
   scale : Scale
+  legend : Option LegendConfig := none
 deriving Inhabited
 
 /-! ### Inference (`scales/inferscales.jl`) -/
@@ -263,7 +282,8 @@ def inferEncodings (data : DataTable) (channels : Array (String × PartialEncodi
     let some c := data.column? pe.field
       | throw s!"channel '{channel}': no column '{pe.field}'"
     let scale ← inferScale c channel pe framesize
-    return (channel, { field := pe.field, datatype := pe.datatype.getD (inferDatatype c), scale })
+    let datatype := pe.datatype.getD (inferDatatype c)
+    return (channel, { field := pe.field, datatype, scale, legend := pe.legend })
 
 /-- The scaled dataset (Fig. 4.12, `scaledata(spec, data)`): for each channel, in order, the
 column of its field with its scale applied, named after the channel. A value the scale does

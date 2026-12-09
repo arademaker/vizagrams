@@ -511,29 +511,20 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   functions keeps its own error messages in every other file.
 - **Where:** `Vizagrams/GraphicExpression.lean` (the `∑` macro).
 
-### `mark + Σ` and `▷` (deliberate)
-- **Julia:** `mark + Σ` turns the mark into a graphic expression with
-  `GraphicExpression(mark)`, a scatter plot of the mark. `t ▷ Σ` overrides the outer style of
-  each piece.
-- **Lean:** the same, for a tree of marks (`𝕋 Mark + Σ`, `Σ + 𝕋 Mark`, `h ▷ Σ` with `h : ℍ`).
-  A single mark is first made a tree. `▷` on trees is `ℍ.override`: as in Julia, it takes
-  over the style of the outermost action of each branch only, not of the actions under it.
-- **Where:** `Vizagrams/Graphics.lean`. Tests: `Test/Validation/Plot.lean`.
-
 ## Plots (thesis §4.7.3, §5.4)
 
 ### Plot configuration (deliberate, Lean-specific)
 - **Julia:** `config` is a free nested named tuple (`config = (title = "…", xaxis = (title =
   "…",), legends = mark, …)`), read with defaults where it is used; an option can be a value
-  or a mark (`xaxis = mark` replaces the axis). The legend options of a channel are in its
-  encoding (`color = (field = :a, legend = (title = "…",))`).
-- **Lean:** a typed `Config`: `AxisConfig` for each axis, `GridConfig` for each grid,
-  `LegendConfig` for the legend of each channel, and `Option (𝕋 Mark)` fields for the marks
+  or a mark (`xaxis = mark` replaces the axis).
+- **Lean:** a typed `Config`: `AxisConfig` for each axis, `GridConfig` for each grid, and
+  `Option (𝕋 Mark)` fields for the marks
   that replace a guide (`xaxis := { mark := some m }`, `legends := some m`, `guide := some m`).
-  The legend options are in the config (`legend := #[("color", { title := … })]`), so that
-  `Encoding` stays a description of the data; a title given as a mark is `titlemark`. The
-  figure size is a pair of natural numbers, as the size of a `Frame`.
-- **Where:** `Vizagrams/Plot.lean`. Tests: `Test/Validation/Plot.lean`.
+  A title given as a mark is `titlemark`. The figure size is a pair of natural numbers, as
+  the size of a `Frame`. The legend options of a channel stay in its encoding, as in Julia,
+  typed: `{ field := "a", legend := some { title := some "…" } }` (`LegendConfig`).
+- **Where:** `Vizagrams/Plot.lean`, `Vizagrams/Encoding.lean` (`LegendConfig`). Tests:
+  `Test/Validation/Plot.lean`.
 
 ### Building a plot can fail (deliberate)
 - **Julia:** `Plot(; data, x = (field = :a,), …)` throws if a field is not a column.
