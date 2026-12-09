@@ -26,7 +26,7 @@ left as they are otherwise.
 
 Differences from Vizagrams.jl (see `DEVIATIONS.md`, "Trails"):
 - Julia asserts that there is one width or one per point; here a point without a width
-  takes the last width.
+  takes the last width, extra widths are not used, and a trail without widths draws nothing.
 - Julia fails on a trail of fewer than two points; here it draws nothing.
 -/
 
@@ -96,7 +96,7 @@ def widths (t : Trail) : Array Float :=
 end Trail
 
 instance : MarkZeta Trail := .mk fun t =>
-  if t.pts.size < 2 then NilD else
+  if t.pts.size < 2 || t.ws.isEmpty then NilD else
   let ws := t.widths
   let angles := (List.range (t.pts.size - 1)).toArray.map fun i =>
     let v := t.pts[i + 1]! - t.pts[i]!

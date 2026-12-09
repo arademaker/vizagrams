@@ -23,6 +23,8 @@ def vertices (t : Trail) : Array Vec2 :=
 -- fewer than two points: nothing (Julia fails on the angle of the first segment)
 #guard (flat ((({ pts := #[![1, 1]] } : Trail) : Mark) : 𝕋 Mark)).size == 0
 #guard (flat ((({ pts := #[] } : Trail) : Mark) : 𝕋 Mark)).size == 0
+-- no widths: nothing
+#guard (flat ((({ ws := #[] } : Trail) : Mark) : 𝕋 Mark)).size == 0
 -- a point without a width takes the last width (Julia asserts one width or one per point)
 #guard ({ pts := #[![0, 0], ![1, 0], ![2, 0]], ws := #[0.5, 2] } : Trail).widths == #[0.5, 2, 2]
 #guard vertices { pts := #[![0, 0], ![1, 0], ![2, 1]], ws := #[0.5, 2] } ==

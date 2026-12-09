@@ -675,8 +675,9 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   fails on a trail of fewer than two points. The widths are a number or a vector.
 - **Lean:**
   - `ws` is an array; `#[w]` is the width `w` at every point.
-  - A point without a width takes the last width.
-  - A trail of fewer than two points draws nothing.
+  - A point without a width takes the last width, and widths after the last point are not
+    used.
+  - A trail of fewer than two points, or without widths, draws nothing.
 - As in Julia, a trail has no graphic of its own: given to a plot, it is drawn as the mark
   of a scatter plot.
 - **Where:** `Vizagrams/Marks/Trail.lean`. Tests: `Test/Validation/Trail.lean`; against
