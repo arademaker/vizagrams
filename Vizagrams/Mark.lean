@@ -140,17 +140,12 @@ instance : Repr Mark where
 -/
 def flat (t : 𝕋 Mark) : Array Prim := alg_θ (μ (t.map Mark.θ))
 
-/-- **𝕋 Mark is a mark**: `θ = μ ∘ 𝕋.map Mark.θ` (thesis §4.6, first property). -/
-instance : MarkInterface (𝕋 Mark) where
-  θ t := μ (t.map Mark.θ)
-
-instance_type_name% (𝕋 Mark) as FreeMonad.𝕋.GraphicalMark.Mark
-
 /--
 **MarkInterface.ofζ**: Build a mark from previously defined marks (thesis §4.6).
 
 Instead of giving `θ_A : A → 𝕋 (Array Prim)`, give `ζ_A : A → 𝕋 Mark` and derive
-`θ_A = μ ∘ 𝕋.map Mark.θ ∘ ζ_A`.
+`θ_A = μ ∘ 𝕋.map Mark.θ ∘ ζ_A`. Prefer `MarkZeta`, which also keeps `ζ_A`, so the marks of
+the tree can be searched and changed (`Vizagrams.TreeManipulation`).
 
 ```lean
 instance : MarkInterface Flower := .ofζ fun f =>
@@ -159,6 +154,34 @@ instance : MarkInterface Flower := .ofζ fun f =>
 -/
 @[reducible] def MarkInterface.ofζ {α : Type u} (ζ : α → 𝕋 Mark) : MarkInterface α where
   θ a := μ ((ζ a).map Mark.θ)
+
+/--
+**MarkZeta**: a mark built from previously defined marks, `ζ_A : A → 𝕋 Mark` (thesis §4.6,
+`ζ` of Vizagrams.jl). Its `MarkInterface` is derived, `θ_A = μ ∘ 𝕋.map Mark.θ ∘ ζ_A`, and `ζ`
+stays available: `getmark`, `applytomark` and the other functions of
+`Vizagrams.TreeManipulation` take any value with a `MarkZeta` instance (a plot, a
+specification, an axis, a tree of marks) and work on its `ζ`.
+
+```lean
+instance : MarkZeta Flower := ⟨fun f => petals f⟩
+```
+-/
+class MarkZeta (α : Type u) where
+  /-- The tree of marks that draws the value. -/
+  ζ : α → 𝕋 Mark
+
+instance (priority := low) {α : Type u} [MarkZeta α] : MarkInterface α :=
+  .ofζ MarkZeta.ζ
+
+/-- **𝕋 Mark is a mark**: `ζ = id`, so `θ = μ ∘ 𝕋.map Mark.θ` (thesis §4.6, first
+property). -/
+instance : MarkZeta (𝕋 Mark) := ⟨id⟩
+
+/-- A mark whose type is not known is its own single leaf: a `Mark` keeps its `θ` but not
+its `ζ`. -/
+instance : MarkZeta Mark := ⟨𝕋.pure⟩
+
+instance_type_name% (𝕋 Mark) as FreeMonad.𝕋.GraphicalMark.Mark
 
 /-!
 ### Fundamental Mark Instances

@@ -20,6 +20,11 @@ compare the Lean functions with its results:
   the empty diagram), and the bounding boxes of these diagrams, which check the arrow heads.
   Pairs with text are compared with an absolute tolerance of 0.3, since the text is measured
   with other font files than Julia's.
+- `TreeManipulation.lean` (from `treemanipulation.jl`, with StructArrays.jl): the guides
+  that `getmark` finds in the specification of a small scatter plot, the circles that
+  `getmarkpath` finds in its graphic (in reverse, since `∑` sums the rows in the other
+  order), and the bounding boxes of the diagrams given by `replacemark`, `insertgs`,
+  `applytomark`, `modifymark` and `getmarkpath` on `T(1, 1) * Frame() + Circle()`.
 - `CSV.lean` (from `csv.jl`, with CSV.jl): `DataTable.ofCSV` on CSV texts covering type
   inference, quoting, missing values, line ends and column names. Like the rest of the
   `DataTable` tests, it imports only `DataTable` (`CSVHelpers.lean`).

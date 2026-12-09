@@ -174,6 +174,39 @@ the first copy's gradient, so the second copy's points are ignored. Give each co
     every leaf to a type `ULift T`.
 - **Where:** `Vizagrams/Mark.lean`. Tests: `Test/Validation/Mark.lean`.
 
+### Searching and changing the marks of a tree (deliberate, Lean-specific)
+- **Julia:** `getmark`, `getmarkpath`, `applytomark`, `replacemark`, `insertgs` and
+  `modifymark` (`auxiliar/treemanipulation.jl`) take a tree or any mark, and look at the
+  leaves of its `ζ`. A mark is selected by its type (`typeof(m) <: M`); a primitive type such
+  as `Circle` stands for the mark of that primitive. A list of types searches inside the
+  marks found, one type after the other (`getmark([Spec, XAxis], plt)`).
+- **Lean:** the same functions, in `Vizagrams/TreeManipulation.lean`, with these
+  differences:
+  - They take a value with a `MarkZeta` instance, which gives its `ζ`: a tree of marks, a
+    plot, a specification, an axis, a legend and the other marks built from marks. A `Mark`
+    keeps its `θ` but not its `ζ`, so a value whose type is not known is searched as the
+    tree `𝕋.pure m`, its own single leaf. A mark defined with `MarkInterface.ofζ` and not
+    `MarkZeta` cannot be searched inside either.
+  - A type is selected by the name kept in the mark (`Mark.get?`), and `getmark` gives the
+    values of that type. All the primitives are marks of type `Prim`; Julia's
+    `getmark(Circle, d)` is `(getmark Prim d).filter (·.geom matches .circle ..)`, and
+    `getmarkBy`, `getmarkpathBy` and `applytomarkBy` take a predicate on the marks.
+  - There is no list of types: Julia's `getmark([Spec, XAxis], plt)` is
+    `(getmark Spec plt).flatMap (getmark XAxis ·)`.
+  - `applytomark A f` takes `f : A → 𝕋 Mark`, the value of the mark, and gives a tree, where
+    Julia's `f` takes the mark and gives a mark. `modifymark A f` takes `f : A → A` where
+    Julia takes a named tuple of fields (`{ f with size := (20, 30) }` for
+    `(size=(20, 30),)`).
+  - The axes of a plot are marks (see "Axes are marks, as in the thesis"), so they are leaves
+    of its specification, and their arrows and labels are one level further down. In Julia,
+    `getmark(Arrow, ζ(plt.spec))` finds the arrows of the axes, and
+    `getmark([Spec, XAxis], plt)` finds nothing.
+  - The marks of a sum `∑` are in the order of the data, the reverse of Julia's (see
+    "`∑` combines the pieces in the order of the data"); `getmark` gives them in that order.
+- **Where:** `Vizagrams/TreeManipulation.lean`, `MarkZeta` in `Vizagrams/Mark.lean`. Tests:
+  `Test/Validation/TreeManipulation.lean`, and against Julia
+  `Test/Reference/TreeManipulation.lean` (from `Test/Reference/treemanipulation.jl`).
+
 ### Arrow: no assertions (deliberate)
 - **Julia:** `Arrow` asserts at least two points and a non-negative head size. Its head mark
   is any mark, and its head style is a style, a transformation or both.

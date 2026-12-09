@@ -43,7 +43,7 @@ structure Grid where
       stroke_width := some (.px 0.8) }
 deriving TypeName
 
-instance : MarkInterface Grid := .ofζ fun g =>
+instance : MarkZeta Grid := .mk fun g =>
   let dir : Vec2 := ![Float.cos g.angle, Float.sin g.angle]
   let line (x : Vec2) : 𝕋 Mark := 𝕋.pure (Mark.mk (Prim.mk (.polyline #[x, x + g.l • dir]) {}))
   match g.positions.toList with

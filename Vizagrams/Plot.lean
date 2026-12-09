@@ -246,7 +246,7 @@ def Spec.ζ (spec : Spec) : 𝕋 Mark :=
           legends))
     frame_axes + (frame_axes ↑[10] Spec.titleMark c) + placed
 
-instance : MarkInterface Spec := .ofζ Spec.ζ
+instance : MarkZeta Spec := ⟨Spec.ζ⟩
 
 instance : Coe Spec Mark := ⟨Mark.mk⟩
 
@@ -306,7 +306,7 @@ end Plot
 /-- `ζ(plot) = spec + graphic(scaleData(data, encodings))` (thesis §4.7.3). -/
 def Plot.ζ (p : Plot) : 𝕋 Mark := ((p.spec : Mark) : 𝕋 Mark) + p.graphicTree
 
-instance : MarkInterface Plot := .ofζ Plot.ζ
+instance : MarkZeta Plot := ⟨Plot.ζ⟩
 
 instance : Coe Plot Mark := ⟨Mark.mk⟩
 

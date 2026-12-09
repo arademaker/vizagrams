@@ -40,7 +40,7 @@ def Frame.default_style : Style :=
   { fill_color := some (.rgb 1 1 1), stroke_color := some lightgray, stroke_width := some (.px 1),
     fill_opacity := some 0 }
 
-instance : MarkInterface Frame := .ofζ fun f =>
+instance : MarkZeta Frame := .mk fun f =>
   let w := Float.ofNat f.size.1
   let h := Float.ofNat f.size.2
   Frame.default_style * (f.style * 𝕋.pure (Mark.mk (Prim.rect h w ![w / 2, h / 2])))
