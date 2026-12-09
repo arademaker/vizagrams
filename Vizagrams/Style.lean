@@ -13,7 +13,8 @@ It includes:
 - `Style`: A container for optional styling attributes like stroke and fill color/width, a
   fill by a named gradient, and opacities (`opacity`, `fill_opacity`, `stroke_opacity`, the
   keys `:opacity`, `:fillOpacity` and `:strokeOpacity` of Vizagrams.jl), and the text
-  attributes `text_anchor` and `font_weight` (`:textAnchor`, `:fontWeight`).
+  attributes `text_anchor` and `font_weight` (`:textAnchor`, `:fontWeight`), and the dashes and
+  corners of strokes (`stroke_dash`, `stroke_linejoin`).
 - An `Append` instance for `Style`, allowing composition with the `++` operator.
 
 The module is backend-independent: conversion to a rendering backend (e.g. Illuminate)
@@ -95,6 +96,14 @@ inductive StrokeDash where
   | dashDot
 deriving Repr, BEq, Inhabited
 
+/-- How the segments of a stroke are joined at a corner (`:strokeLinejoin` of Vizagrams.jl,
+SVG `stroke-linejoin`): sharp (`miter`, the SVG default), rounded or cut off (`bevel`). -/
+inductive LineJoin where
+  | miter
+  | round
+  | bevel
+deriving Repr, BEq, Inhabited
+
 /-- Where a text is placed relative to its position (`:textAnchor` of Vizagrams.jl, SVG
 `text-anchor`): the position is the start, the middle or the end of the text. -/
 inductive TextAnchor where
@@ -136,6 +145,8 @@ structure Style where
   font_weight := (none : Option FontWeight)
   /-- The dash pattern of the stroke (`:strokeDasharray`); a solid line when unset. -/
   stroke_dash := (none : Option StrokeDash)
+  /-- How the stroke is joined at corners (`:strokeLinejoin`); `miter` when unset. -/
+  stroke_linejoin := (none : Option LineJoin)
 deriving Repr, Inhabited
 
 /--
@@ -161,6 +172,7 @@ instance : Append Style where
     text_anchor := s2.text_anchor.orElse fun () => s1.text_anchor
     font_weight := s2.font_weight.orElse fun () => s1.font_weight
     stroke_dash := s2.stroke_dash.orElse fun () => s1.stroke_dash
+    stroke_linejoin := s2.stroke_linejoin.orElse fun () => s1.stroke_linejoin
   }
 
 end Sty

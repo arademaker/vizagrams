@@ -631,8 +631,8 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 - **Julia:** a `Line` gives a line plot, a `Polygon` a polygon per color, a `Bar` a bar
   chart, a `Pizza` a pie chart, an `Area` an area chart, and any other mark a scatter plot.
 - **Lean:** a line (a polyline primitive) gives a line plot, a `Bar` a bar chart, a `Hist`
-  a histogram, an `Area` an area chart, a `BoxPlot` box plots, and any other mark a scatter
-  plot. Polygons and pies wait for #24, with their marks.
+  a histogram, an `Area` an area chart, a `BoxPlot` box plots, a `Pizza` a pie chart, and
+  any other mark a scatter plot. Polygons wait for #24.
 - A bar chart sorts the colors of a stack in descending order where Julia sorts them in
   ascending order: with `∑` combining in the order of the data (see "`∑` combines the
   pieces in the order of the data"), this gives Julia's tree, with the first color on top.
@@ -709,6 +709,22 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 - **Where:** `Vizagrams/Marks/Face.lean`. Tests: `Test/Validation/Face.lean`; against Julia
   `Test/Reference/Face.lean` (from `Test/Reference/face.jl`), golden case `face_default`;
   tutorial 2 (`Test/Tutorials/Custommarks.lean`).
+
+### Pizzas (deliberate)
+- **Julia:** `Pizza(; angles, colors, rmajor, rminor, …)` fails when `colors`, or `rmajor` and
+  `rminor` given as vectors, do not have one value per angle, and on a pizza without angles.
+  The radii are a number or a vector.
+- **Lean:**
+  - `rmajor` and `rminor` are arrays; `#[r]` is the radius `r` of every slice.
+  - A slice without a color is steelblue, and a slice without a radius takes the last radius.
+  - A pizza without angles draws nothing.
+- As in Julia, the graphic of a `Pizza` given to a plot draws a single pizza of the columns
+  `angle`, `r`, `rminor` and `color`, and keeps only the radii (when the data has no `r` or
+  `rminor` column) and the `angleinit` of the `Pizza` given.
+- **Where:** `Vizagrams/Marks/Pizza.lean`, `Vizagrams/Graphics.lean` (`pizzas`). Tests:
+  `Test/Validation/Pizza.lean`; against Julia `Test/Reference/Pizza.lean` (from
+  `Test/Reference/pizza.jl`), golden cases `pizza_default` and `plot_pizza` (the pie chart of
+  tutorial 6).
 
 ### The background of a plot (Lean-specific)
 - **Julia:** the background is `S(:stroke => 0) * framestyle * frame`, and the stroke `0` is

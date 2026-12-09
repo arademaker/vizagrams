@@ -33,6 +33,10 @@ compare the Lean functions with its results:
   of `BoxPlot` marks.
 - `Face.lean` (from `face.jl`): the bounding boxes, fills, strokes, opacities and stroke
   widths of the primitives of `Face` marks.
+- `Pizza.lean` (from `pizza.jl`): the bounding boxes, fills, strokes, stroke widths and line
+  joins of the slices of `Pizza` marks. The bounding boxes of annular slices are not compared,
+  since Julia's envelope of a slice includes its center (DEVIATIONS.md, "Slice envelope uses
+  the four corners").
 - `TreeManipulation.lean` (from `treemanipulation.jl`, with StructArrays.jl): the guides
   that `getmark` finds in the specification of a small scatter plot, the circles that
   `getmarkpath` finds in its graphic (in reverse, since `∑` sums the rows in the other
