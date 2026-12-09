@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Vizagrams.GraphicExpression
 import Vizagrams.Encoding
 import Vizagrams.Envelope
-import Vizagrams.Marks.Bar
+import Vizagrams.Marks.Hist
 
 /-!
 # Graphics of a scaled dataset
@@ -21,11 +21,12 @@ expressions here read those columns by name:
   and filled with `color`, at opacity 0.6;
 - `lineplot` draws a line through the points `(x, y)`, one line per color;
 - `bars b` draws a bar like `b` per row, from `0` up to `y` at `x`, with the bars of the same
-  `x` stacked by color.
+  `x` stacked by color;
+- `hist` draws the histogram of the columns `x` and `y`.
 
 A mark given as the graphic of a plot is turned into a graphic expression by `ofTree`, as
 Julia's `GraphicExpression(mark)` does: a line becomes a line plot, a `Bar` a bar chart, any
-other mark a scatter plot, and a tree is taken apart (`a + b` gives the sum of the graphics of `a` and `b`; `h * t`
+`Hist` a histogram, any other mark a scatter plot, and a tree is taken apart (`a + b` gives the sum of the graphics of `a` and `b`; `h * t`
 gives `h ▷` the graphic of `t`). A diagram used whole as the mark of a scatter is wrapped in
 `Mark.mk` first (Code 5.11, `graphic = Mark(d)`).
 
@@ -34,6 +35,7 @@ gives `h ▷` the graphic of `t`). A diagram used whole as the mark of a scatter
 | `scatter(; x, y, θ, s, color, opacity, mark, style)` | `scatter mark x y θ s color opacity style` |
 | `lineplot(; x, y, detail, orderby, style, expr)` | `lineplot x y detail orderby style expr` |
 | `GraphicExpression(bar::Bar)` | `bars bar` |
+| `GraphicExpression(hist::Hist)` | `hist` |
 | `GraphicExpression(mark)` | `GraphicExpression.ofTree t`, `ofMark m` |
 | `h ▷ d`, `h ▷ Σ` | `h ▷ d`, `h ▷ Σ` |
 | `mark + Σ`, `Σ + mark` | `mark + Σ`, `Σ + mark` |
@@ -164,18 +166,29 @@ def bars (b : Marks.Bar := {}) : GraphicExpression DataTable :=
     (∑ (i := some "color") (op := (· ↑ ·)) (orderby := some "color") (descend := true)
       (groupAll := true) (∑ bar))
 
+/-- The histogram of the columns `x` and `y` of the scaled data (`GraphicExpression(::Hist)`
+of Julia): `Hist` with `xs` and `ys` taken from them, leaving out the rows where either is
+missing. As in Julia, the parameters of the `Hist` given as the graphic are not used. -/
+def hist : GraphicExpression DataTable := ofFn fun d =>
+  let pts := (List.range d.nrows).toArray.filterMap fun i =>
+    match (d.get? i "x").bind Encodings.number?, (d.get? i "y").bind Encodings.number? with
+    | some x, some y => some (x, y)
+    | _, _ => none
+  (({ xs := pts.map (·.1), ys := pts.map (·.2) } : Marks.Hist) : Mark)
+
 /-- The graphic of a mark (`GraphicExpression(mark)` of Julia): a line (a polyline primitive)
 gives a line plot, a line per color if the data has colors, per `detail` if it has that
-column, or one line; a `Bar` gives a bar chart (`bars`); any other mark gives the scatter plot
-of the mark. -/
+column, or one line; a `Bar` gives a bar chart (`bars`); a `Hist` a histogram (`hist`); any
+other mark gives the scatter plot of the mark. -/
 def ofMark (m : Mark) : GraphicExpression DataTable :=
-  match m.get? Prim, m.get? Marks.Bar with
-  | some { geom := .polyline _, .. }, _ => ofFn fun d =>
+  match m.get? Prim, m.get? Marks.Bar, m.get? Marks.Hist with
+  | some { geom := .polyline _, .. }, _, _ => ofFn fun d =>
     if d.hasColumn "color" then (lineplot).eval d
     else if d.hasColumn "detail" then (lineplot (detail := some "detail")).eval d
     else (lineplot (detail := none)).eval d
-  | _, some b => bars b
-  | _, _ => scatter (.pure m)
+  | _, some b, _ => bars b
+  | _, _, some _ => hist
+  | _, _, _ => scatter (.pure m)
 
 /-- The graphic of a tree of marks (`GraphicExpression(::𝕋{Mark})` of Julia), taken apart:
 `a + b` gives the sum of the graphics of `a` and `b`, `h * t` gives `h ▷` the graphic of `t`,

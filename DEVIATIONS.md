@@ -607,12 +607,32 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 ### Graphics inferred from a mark (limitation)
 - **Julia:** a `Line` gives a line plot, a `Polygon` a polygon per color, a `Bar` a bar
   chart, a `Pizza` a pie chart, an `Area` an area chart, and any other mark a scatter plot.
-- **Lean:** a line (a polyline primitive) gives a line plot, a `Bar` a bar chart, and any
-  other mark a scatter plot. Polygons, pies and areas wait for #24, with their marks.
+- **Lean:** a line (a polyline primitive) gives a line plot, a `Bar` a bar chart, a `Hist`
+  a histogram, and any other mark a scatter plot. Polygons, pies and areas wait for #24,
+  with their marks.
 - A bar chart sorts the colors of a stack in descending order where Julia sorts them in
   ascending order: with `∑` combining in the order of the data (see "`∑` combines the
   pieces in the order of the data"), this gives Julia's tree, with the first color on top.
 - **Where:** `Vizagrams/Graphics.lean` (`ofMark`).
+
+### Histograms (deliberate)
+- **Julia:** `Hist(; xs, ys, style)` asserts that `xs` and `ys` have the same length, and fails
+  with fewer than two distinct pairs `(x, y)`: the width of the bars is the step between the
+  first two. Its bars are composed in reverse.
+- **Lean:**
+  - Extra values of the longer array are left out.
+  - With one pair the bar is 0.95 wide; with none there is no bar.
+  - The bars are composed in the order of `x` (see "`∑` combines the pieces in the order of
+    the data").
+- **Kept from Julia:** a value on an inner edge of the bins goes to the bin at its left in
+  `bindata` and is counted in the bin at its right by `countbin` (StatsBase.jl's bins are
+  closed on the left). A plot of `x = bindata(d)` and `y = countbin(d)` can then draw two
+  bars, of different heights, at the same `x`. Also, the graphic of a `Hist` given to a plot
+  draws `Hist(xs = x, ys = y)`, and does not use the parameters of the `Hist` given (its
+  style included), as in Julia.
+- **Where:** `Vizagrams/Marks/Hist.lean`, `Vizagrams/Graphics.lean` (`hist`). Tests:
+  `Test/Validation/Hist.lean`; against Julia `Test/Reference/Hist.lean` (from
+  `Test/Reference/hist.jl`), golden cases `hist_default` and `plot_hist`.
 
 ### The background of a plot (Lean-specific)
 - **Julia:** the background is `S(:stroke => 0) * framestyle * frame`, and the stroke `0` is

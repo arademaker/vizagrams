@@ -20,6 +20,9 @@ compare the Lean functions with its results:
   the empty diagram), and the bounding boxes of these diagrams, which check the arrow heads.
   Pairs with text are compared with an absolute tolerance of 0.3, since the text is measured
   with other font files than Julia's.
+- `Hist.lean` (from `hist.jl`): `bin_edges`, `bindata` and `countbin` on a set of arrays and
+  numbers of bins, and the heights, widths, bounding boxes and fills of the bars of `Hist`
+  marks (in reverse, as for `TreeManipulation.lean`).
 - `TreeManipulation.lean` (from `treemanipulation.jl`, with StructArrays.jl): the guides
   that `getmark` finds in the specification of a small scatter plot, the circles that
   `getmarkpath` finds in its graphic (in reverse, since `∑` sums the rows in the other
