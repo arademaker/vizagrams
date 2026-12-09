@@ -95,6 +95,14 @@ def gexprData : DataTable := .ofColumns! #[
 /-- `row -> Circle(r = row.r)`. -/
 def bubble (row : DataTable) : 𝕋 Mark := (Prim.circle (row.getFloatD 0 "r") : Mark)
 
+/-- The scales of the axis cases. -/
+def sx : Encodings.Scale := .linear { domain := (0, 10), codomain := (0, 300) }
+def sy : Encodings.Scale := .linear { domain := (10, 46), codomain := (0, 200) }
+def sc : Encodings.Scale :=
+  .categorical { domain := #[.string "USA", .string "Europe", .string "Japan"], codomain := (0, 300) }
+def lsx : Scales.Linear := { domain := (0, 10), codomain := (0, 300) }
+def lsy : Scales.Linear := { domain := (10, 46), codomain := (0, 200) }
+
 /-- `∑(op = (x, y) -> x → (T(0.5, 0), y))`: the circles of a group side by side. -/
 def sideBySide : GraphicExpression DataTable := ∑ (op := (· →[0.5] ·)) bubble
 
@@ -182,7 +190,37 @@ def cases : List (String × 𝕋 Mark) := [
     b + (aleft b c * atop b c) * c + (aright b c * atop b c) * c +
       (aleft b c * abottom b c) * c + (aright b c * abottom b c) * c +
       let sq : 𝕋 Mark := translate ![30, 15] * (Prim.square 8 : Mark)
-      (acenter b sq * amiddle b sq) * sq)
+      (acenter b sq * amiddle b sq) * sq),
+  -- guides: frames, grids and axes
+  -- (with a filled shape, so that a shifted copy fails the comparison)
+  ("frame_default", (({} : Marks.Frame) : Mark) + translate ![150, 100] * (Prim.circle 40 : Mark)),
+  ("frame_styled",
+    let st : Style := { stroke_color := some blue, stroke_width := some (.px 3) }
+    (({ size := (120, 80), style := st } : Marks.Frame) : Mark) +
+    translate ![60, 40] * (Prim.circle 20 : Mark)),
+  ("grid_lines",
+    (({ positions := #[![0, 0], ![30, 0], ![60, 0], ![90, 0]], l := 60 } : Marks.Grid) : Mark) +
+    (({ positions := #[![0, 0], ![0, 20], ![0, 40], ![0, 60]], l := 90, angle := 0 } :
+      Marks.Grid) : Mark) +
+    (({ size := (90, 60) } : Marks.Frame) : Mark) + translate ![45, 30] * (Prim.circle 12 : Mark)),
+  ("xaxis_linear", Axes.inferxaxis sx (title := "Horsepower")),
+  ("yaxis_linear", Axes.inferyaxis sy (title := "Miles_per_Gallon") (titleangle := π / 2)
+    (nticks := 5)),
+  ("xaxis_categorical", Axes.inferxaxis sc (title := "Origin")),
+  ("xaxis_custom", Axes.inferxaxis sx (title := "Acceleration")
+    (tickvalues := some #[.float 0, .float 2.5, .float 5, .float 7.5, .float 10])
+    (axislength := some 200) (ticktextangle := π / 2) (ticktextsize := 9)),
+  ("yaxis_ticktexts", Axes.inferyaxis
+    (.categorical { domain := #[.int 4, .int 6, .int 8], codomain := (0, 100) })
+    (title := "Cylinders") (ticktexts := some #["four", "six", "eight"])),
+  ("axes_plot",
+    (({ size := (300, 200) } : Marks.Frame) : Mark) +
+    (({ positions := #[0, 2.5, 5, 7.5, 10].map fun t => ![lsx t, 0], l := 200 } :
+      Marks.Grid) : Mark) +
+    (({ positions := #[10, 20, 30, 40].map fun t => ![0, lsy t], l := 300, angle := 0 } :
+      Marks.Grid) : Mark) +
+    Axes.inferxaxis sx (title := "Horsepower") (nticks := 5) +
+    Axes.inferyaxis sy (title := "Miles_per_Gallon") (titleangle := π / 2) (nticks := 5))
 ]
 
 end Test.Golden

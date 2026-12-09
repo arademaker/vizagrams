@@ -48,6 +48,7 @@ The Vizagrams library is organized into the following core modules:
 - **[Envelope](Vizagrams/Envelope.lean)** - Envelope functions and bounding box operations for layout. Provides precise positioning, alignment, and spatial composition using directional operators (`→`, `←`, `↑`, `↓`).
 - **[Align](Vizagrams/Align.lean)** - Alignment by envelopes: `aleft`, `aright`, `atop`, `abottom`, `acenter`, `amiddle` and `align_transform` give the translation that lines a diagram up with another; `centralize_graphic` centers a diagram on the origin.
 - **[Showoff](Vizagrams/Showoff.lean)** - Tick labels as Showoff.jl writes them: all the labels of an axis with the same number of decimals (`0.00, 0.25, …`), or in scientific notation (`5.0×10⁴`) for very large or small ranges.
+- **[Frame](Vizagrams/Marks/Frame.lean)** and **[Grid](Vizagrams/Marks/Grid.lean)** - Guides: the rectangle a plot is drawn in (light grey border, no fill), and parallel dotted grey lines from given positions.
 
 - **[VizBackend](Vizagrams/VizBackend.lean)** - Rendering through [Illuminate](https://github.com/leanprover/illuminate): `#diagram draw t` shows a diagram in the infoview, `to_svg`/`save_svg` produce SVG files.
 
@@ -56,6 +57,7 @@ The Vizagrams library is organized into the following core modules:
 - **[Data](Vizagrams/Data.lean)** - The `Dataset` class through which graphic expressions split (`rows`, `groupBy`), sort (`orderBy`) and read (`column?`) their data.
 
 - **[Encoding](Vizagrams/Encoding.lean)** - Encodings (thesis §4.7.1): a channel, a field and a scale. `inferEncodings` infers the scales as Vizagrams.jl does (level of measurement, domain, codomain, scale type), and `scaleData` gives the scaled dataset, one column per channel.
+- **[Axes](Vizagrams/Axes.lean)** - Axes of a scale: `get_tickvalues` (round numbers inside the codomain for a linear scale, the categories for a categorical one, with labels from `showoff`), and `inferxaxis`/`inferyaxis` (axis line, ticks with labels, centered title).
 
 - **[DataTable](DataTable.lean)** - A separate library (`lake build DataTable`) of typed data tables, independent of Vizagrams: columns of `Int`, `Float`, `String` or `Bool` with missing values, `groupBy`, `orderBy`, `unique` and CSV reading. It is the first instance of `Dataset`.
 

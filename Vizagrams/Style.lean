@@ -77,11 +77,23 @@ def Color.of_hex? (s : String) : Option Color :=
 
 /-- Represents a size unit, either in absolute coordinates or screen pixels. -/
 inductive StyleSize where
-  /-- Size in screen pixels. -/
-  | px (size : Nat)
+  /-- Size in screen pixels (a fraction of a pixel is allowed: Vizagrams.jl's grid lines are
+  0.8 px wide). -/
+  | px (size : Float)
   /-- Size in abstract coordinate units defined by a `Frame`. -/
   | abs (size : Float)
 deriving Repr, BEq
+
+/-- The dash pattern of a stroke (`:strokeDasharray` of Vizagrams.jl). Vizagrams.jl takes any
+SVG dash array; the backend (Illuminate) only draws these presets, whose dashes and gaps are
+multiples of the stroke width: `dashed` is `4w 2w`, `dotted` is `w w`, `dashDot` is
+`4w w w w` (see `DEVIATIONS.md`, "Dashed strokes"). -/
+inductive StrokeDash where
+  | solid
+  | dashed
+  | dotted
+  | dashDot
+deriving Repr, BEq, Inhabited
 
 /-- Where a text is placed relative to its position (`:textAnchor` of Vizagrams.jl, SVG
 `text-anchor`): the position is the start, the middle or the end of the text. -/
@@ -122,6 +134,8 @@ structure Style where
   text_anchor := (none : Option TextAnchor)
   /-- The weight of a text's font (`:fontWeight`); `normal` when unset. -/
   font_weight := (none : Option FontWeight)
+  /-- The dash pattern of the stroke (`:strokeDasharray`); a solid line when unset. -/
+  stroke_dash := (none : Option StrokeDash)
 deriving Repr, Inhabited
 
 /--
@@ -146,6 +160,7 @@ instance : Append Style where
     stroke_opacity := s2.stroke_opacity.orElse fun () => s1.stroke_opacity
     text_anchor := s2.text_anchor.orElse fun () => s1.text_anchor
     font_weight := s2.font_weight.orElse fun () => s1.font_weight
+    stroke_dash := s2.stroke_dash.orElse fun () => s1.stroke_dash
   }
 
 end Sty

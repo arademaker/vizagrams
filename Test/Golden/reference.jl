@@ -8,7 +8,8 @@
 #
 # Each case is a diagram of the Vizagrams.jl README, of the tutorial "Basics of Diagram
 # Drawing" (docs/src/tutorials/1_basics.md, block number in the name), or a check of the
-# default style (`default_*`), or a check of opacity, text, arrows or alignment. `Test/Golden/Cases.lean`
+# default style (`default_*`), or a check of opacity, text, arrows, alignment or guides
+# (frames, grids, axes). `Test/Golden/Cases.lean`
 # has the same diagrams in Lean. For every case this writes `ref/<name>.svg` and a line
 # `<name> xmin ymin xmax ymax` (Julia's `boundingbox`) in `ref/bboxes.tsv`.
 
@@ -32,6 +33,10 @@ gexpr_data = reverse(StructArray(r=[0.5, 1.0, 0.75, 0.25], c=["a", "a", "b", "b"
 side_by_side = ∑(op=(x, y) -> x → (T(0.5, 0), y)) do row
     Circle(r=row.r)
 end
+# the scales of the axis cases
+sx = Linear(domain=(0, 10), codomain=(0, 300))
+sy = Linear(domain=(10, 46), codomain=(0, 200))
+sc = Categorical(domain=["USA", "Europe", "Japan"], codomain=(0, 300))
 d8 = T(3, 0)Circle() + T(0, 2)RegularPolygon(n=3) + R(π / 10)U(2)Square()
 
 cases = [
@@ -117,6 +122,27 @@ cases = [
         aleft(b, c) * abottom(b, c) * c + aright(b, c) * abottom(b, c) * c +
         (s = T(30, 15) * Square(l=8); acenter(b, s) * amiddle(b, s) * s)
     end,
+    # guides: frames, grids and axes
+    # (with a filled shape, so that a shifted copy fails the comparison)
+    "frame_default" => Frame() + T(150, 100) * Circle(r=40),
+    "frame_styled" => Frame(size=(120, 80), s=S(:stroke => :blue, :strokeWidth => 3)) +
+                      T(60, 40) * Circle(r=20),
+    "grid_lines" => Grid(positions=[[0, 0], [30, 0], [60, 0], [90, 0]], l=60) +
+                    Grid(positions=[[0, 0], [0, 20], [0, 40], [0, 60]], l=90, angle=0) +
+                    Frame(size=(90, 60)) + T(45, 30) * Circle(r=12),
+    "xaxis_linear" => Vizagrams.inferxaxis(sx; title="Horsepower"),
+    "yaxis_linear" => Vizagrams.inferyaxis(sy; title="Miles_per_Gallon", titleangle=π / 2,
+        nticks=5),
+    "xaxis_categorical" => Vizagrams.inferxaxis(sc; title="Origin"),
+    "xaxis_custom" => Vizagrams.inferxaxis(sx; title="Acceleration",
+        tickvalues=[0, 2.5, 5, 7.5, 10], axislength=200, ticktextangle=π / 2, ticktextsize=9),
+    "yaxis_ticktexts" => Vizagrams.inferyaxis(Categorical(domain=[4, 6, 8], codomain=(0, 100));
+        title="Cylinders", ticktexts=["four", "six", "eight"]),
+    "axes_plot" => Frame(size=(300, 200)) +
+                   Grid(positions=[[sx(t), 0] for t in 0:2.5:10], l=200) +
+                   Grid(positions=[[0, sy(t)] for t in 10:10:40], l=300, angle=0) +
+                   Vizagrams.inferxaxis(sx; title="Horsepower", nticks=5) +
+                   Vizagrams.inferyaxis(sy; title="Miles_per_Gallon", titleangle=π / 2, nticks=5),
 ]
 
 dir = joinpath(@__DIR__, "ref")
