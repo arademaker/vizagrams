@@ -59,6 +59,8 @@ The Vizagrams library is organized into the following core modules:
 - **[Encoding](Vizagrams/Encoding.lean)** - Encodings (thesis §4.7.1): a channel, a field and a scale. `inferEncodings` infers the scales as Vizagrams.jl does (level of measurement, domain, codomain, scale type), and `scaleData` gives the scaled dataset, one column per channel.
 - **[Axes](Vizagrams/Axes.lean)** - Axes of a scale: `get_tickvalues` (round numbers inside the codomain for a linear scale, the categories for a categorical one, with labels from `showoff`), `inferxaxis`/`inferyaxis` (axis line, ticks with labels, centered title), and the marks `XAxis`/`YAxis` that draw them, as in the thesis.
 - **[Legend](Vizagrams/Legend.lean)** - The `Legend` mark: a bold title and the entries of a scale (a mark and a label per category or value) or a color bar.
+- **[Graphics](Vizagrams/Graphics.lean)** - The graphics of scaled data: `scatter` (a mark per row, moved, scaled and colored by the channels) and `lineplot` (a line per color); a mark or a tree of marks becomes one of them (`ofTree`), and `▷` overrides styles.
+- **[Plot](Vizagrams/Plot.lean)** - The `Spec` and `Plot` marks (thesis §5.4): a typed configuration, the inferred encodings, the guides (frame, grids, `XAxis`, `YAxis`, title, legends from `generatelegends`) and `ζ(plot) = spec + graphic(scaleData(data, encodings))`. `Plot.of data channels graphic config` infers the encodings.
 
 - **[DataTable](DataTable.lean)** - A separate library (`lake build DataTable`) of typed data tables, independent of Vizagrams: columns of `Int`, `Float`, `String` or `Bool` with missing values, `groupBy`, `orderBy`, `unique` and CSV reading. It is the first instance of `Dataset`.
 

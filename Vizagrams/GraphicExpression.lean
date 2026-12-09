@@ -40,9 +40,8 @@ always receives a dataset: a row is a one-row dataset.
 
 Differences from Vizagrams.jl (see `DEVIATIONS.md`): `opAlg` combines the drawings in the
 order of the data, `a op (b op (c op init))`, as the thesis writes `∑`, where Julia's
-`op_alg` gives `c op (b op (a op init))`; and a mark cannot yet be added to a graphic
-expression (`mark + Σ`), since in Julia that turns the mark into a scatter plot, which
-needs encodings.
+`op_alg` gives `c op (b op (a op init))`. `mark + Σ` and `h ▷ Σ`, which turn a mark into a
+scatter plot of the data, are in `Vizagrams/Graphics.lean`.
 -/
 
 open GraphicalMark FreeMonad LinearAlgebra

@@ -246,8 +246,7 @@ the first copy's gradient, so the second copy's points are ignored. Give each co
 - **Julia:** `Legend(; …, extra = (n, pad))` passes `extra` to `inferlegendmark`; for a
   color bar this is an error, and `setcolorbar` ignores its width argument (always 20).
 - **Lean:** `n` and `pad` are fields; a color bar ignores them (and its width is 20, as in
-  Julia). `generatelegends` (the legends of a plot, in columns of two) comes with `Spec` and
-  `Plot` (plan 5c), since it reads the plot's encodings in order.
+  Julia). `generatelegends`, the legends of a plot, is in `Vizagrams/Plot.lean`.
 - **Where:** `Vizagrams/Legend.lean`.
 
 ### Axes of scales without positions (deliberate)
@@ -512,11 +511,62 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   functions keeps its own error messages in every other file.
 - **Where:** `Vizagrams/GraphicExpression.lean` (the `∑` macro).
 
-### No `mark + Σ` and no `▷` on graphic expressions (limitation)
+### `mark + Σ` and `▷` (deliberate)
 - **Julia:** `mark + Σ` turns the mark into a graphic expression with
-  `GraphicExpression(mark)`, which is `scatter(mark = mark)`: it needs encodings. `t ▷ Σ`
-  overrides the style of each piece.
-- **Lean:** not yet. `mark + Σ` waits for encodings (port plan 4e) and the scatter mark (6);
-  `▷` waits for the style override on `𝕋 Mark`, which the port does not have yet.
-- **Where:** `Vizagrams/GraphicExpression.lean`.
+  `GraphicExpression(mark)`, a scatter plot of the mark. `t ▷ Σ` overrides the outer style of
+  each piece.
+- **Lean:** the same, for a tree of marks (`𝕋 Mark + Σ`, `Σ + 𝕋 Mark`, `h ▷ Σ` with `h : ℍ`).
+  A single mark is first made a tree. `▷` on trees is `ℍ.override`: as in Julia, it takes
+  over the style of the outermost action of each branch only, not of the actions under it.
+- **Where:** `Vizagrams/Graphics.lean`. Tests: `Test/Validation/Plot.lean`.
 
+## Plots (thesis §4.7.3, §5.4)
+
+### Plot configuration (deliberate, Lean-specific)
+- **Julia:** `config` is a free nested named tuple (`config = (title = "…", xaxis = (title =
+  "…",), legends = mark, …)`), read with defaults where it is used; an option can be a value
+  or a mark (`xaxis = mark` replaces the axis). The legend options of a channel are in its
+  encoding (`color = (field = :a, legend = (title = "…",))`).
+- **Lean:** a typed `Config`: `AxisConfig` for each axis, `GridConfig` for each grid,
+  `LegendConfig` for the legend of each channel, and `Option (𝕋 Mark)` fields for the marks
+  that replace a guide (`xaxis := { mark := some m }`, `legends := some m`, `guide := some m`).
+  The legend options are in the config (`legend := #[("color", { title := … })]`), so that
+  `Encoding` stays a description of the data; a title given as a mark is `titlemark`. The
+  figure size is a pair of natural numbers, as the size of a `Frame`.
+- **Where:** `Vizagrams/Plot.lean`. Tests: `Test/Validation/Plot.lean`.
+
+### Building a plot can fail (deliberate)
+- **Julia:** `Plot(; data, x = (field = :a,), …)` throws if a field is not a column.
+- **Lean:** `Plot.of data channels graphic config` (and `Spec.of`) return `Except String`.
+  The fields are checked there; if the data of a plot cannot be scaled anyway (a plot built
+  by hand), its ζ draws the specification alone.
+- **Where:** `Vizagrams/Plot.lean`.
+
+### Legends in the order of the encodings (deliberate)
+- **Julia:** `generatelegends` goes through the encodings in the order of a `Dict`
+  (`infer_fields_data`), which is the order of the hashes of the channel names.
+- **Lean:** in the order the channels are given. For `color` before `size`, as in the
+  thesis's Fig. 5.9, both give the same order.
+- **Where:** `Vizagrams/Plot.lean` (`generatelegends`).
+
+### Scatter plots: rows with missing values (deliberate)
+- **Julia:** a missing value in a channel of a row makes the scatter fail, or draws with it.
+- **Lean:** a row where a channel present in the scaled data is missing (a value outside a
+  categorical domain, or missing in the data) is not drawn. A channel that the data does not
+  have gets Julia's default (position 0, angle 0, scale 1, no fill). Line plots leave out the
+  rows with a missing coordinate.
+- **Where:** `Vizagrams/Graphics.lean`. Tests: `Test/Validation/Plot.lean`.
+
+### Graphics inferred from a mark (limitation)
+- **Julia:** a `Line` gives a line plot, a `Polygon` a polygon per color, a `Bar` a bar
+  chart, a `Pizza` a pie chart, an `Area` an area chart, and any other mark a scatter plot.
+- **Lean:** a line (a polyline primitive) gives a line plot and any other mark a scatter
+  plot. Polygons, bars, pies and areas wait for #24, with their marks.
+- **Where:** `Vizagrams/Graphics.lean` (`ofMark`).
+
+### The background of a plot (Lean-specific)
+- **Julia:** the background is `S(:stroke => 0) * framestyle * frame`, and the stroke `0` is
+  written to the SVG as it is.
+- **Lean:** `S(:stroke => 0)` is a transparent stroke color. It only shows where the frame has
+  no stroke of its own; the default `Frame` has one, so the frame is drawn as in Julia.
+- **Where:** `Vizagrams/Plot.lean` (`Spec.background`).

@@ -22,3 +22,5 @@ import Vizagrams.Scales
 import Vizagrams.Encoding
 import Vizagrams.Axes
 import Vizagrams.Legend
+import Vizagrams.Graphics
+import Vizagrams.Plot

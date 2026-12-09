@@ -9,7 +9,7 @@
 # Each case is a diagram of the Vizagrams.jl README, of the tutorial "Basics of Diagram
 # Drawing" (docs/src/tutorials/1_basics.md, block number in the name), or a check of the
 # default style (`default_*`), or a check of opacity, text, arrows, alignment or guides
-# (frames, grids, axes, legends). `Test/Golden/Cases.lean`
+# (frames, grids, axes, legends), or a plot of the thesis (Code 5.10–5.12). `Test/Golden/Cases.lean`
 # has the same diagrams in Lean. For every case this writes `ref/<name>.svg` and a line
 # `<name> xmin ymin xmax ymax` (Julia's `boundingbox`) in `ref/bboxes.tsv`.
 
@@ -38,6 +38,22 @@ sx = Linear(domain=(0, 10), codomain=(0, 300))
 sy = Linear(domain=(10, 46), codomain=(0, 200))
 sc = Categorical(domain=["USA", "Europe", "Japan"], codomain=(0, 300))
 d8 = T(3, 0)Circle() + T(0, 2)RegularPolygon(n=3) + R(π / 10)U(2)Square()
+
+# the data of the plot cases, rows in reverse, as for the graphic expression cases
+cars = reverse(StructArray(Horsepower=[130, 165, 95, 97, 88, 90, 113, 46, 150, 65, 75, 200],
+    Miles_per_Gallon=[18.0, 15.0, 24.0, 27.0, 27.0, 26.0, 24.0, 26.0, 16.0, 35.0, 31.0, 10.0],
+    Origin=["USA", "USA", "Japan", "Japan", "Japan", "Europe", "Europe", "Europe", "USA",
+        "Japan", "Japan", "USA"],
+    Acceleration=[12.0, 11.5, 15.0, 14.5, 14.5, 14.5, 13.5, 20.5, 12.5, 19.0, 16.5, 15.0]))
+series = StructArray(t=1:12, v=[1.0, 3.0, 2.0, 5.0, 4.0, 6.0, 2.0, 2.5, 3.5, 3.0, 4.5, 5.5],
+    s=[fill("a", 6); fill("b", 6)])
+plt = Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
+    color=(field=:Origin,), graphic=Circle(r=5))
+plot_mark = S(:fill => :white, :stroke => :black) * Circle(r=2) + Circle() + T(2, 0) * Square()
+new_plt = Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
+    color=(field=:Origin,), size=(field=:Acceleration,), graphic=Mark(plot_mark))
+viz_title = TextMark(text="Creating a New Viz", anchor=:c, fontsize=20)
+viz_frame = S(:fillOpacity => 0, :stroke => :black)T(400, 100) * Rectangle(h=370, w=1000)
 
 cases = [
     "readme_diag1" => d1,
@@ -152,6 +168,14 @@ cases = [
         title="Horsepower"),
     "legend_categorical_size" => Legend(scale=Categorical(domain=[4, 6, 8], codomain=(2, 8)),
         fmark=x -> U(x)Circle(), title="Cylinders", extra=(pad=8,)),
+    # plots: the thesis's Code 5.10, 5.11 and 5.12, a line plot and a plot with a title
+    "plot_scatter" => plt,
+    "plot_diagram_mark" => new_plt,
+    "plot_composition" => new_plt + T(470, 0)plt + viz_frame + T(400, 250) * viz_title,
+    "plot_line" => Plot(data=series, x=(field=:t,), y=(field=:v,), color=(field=:s,),
+        graphic=Line([[0, 0], [1, 1]])),
+    "plot_title" => Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
+        config=(title="Cars", figsize=(200, 150))),
 ]
 
 dir = joinpath(@__DIR__, "ref")

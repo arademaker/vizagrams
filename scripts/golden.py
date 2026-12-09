@@ -35,12 +35,12 @@ BBOX_TOL = 1e-5
 # Cases with text: Lean measures text with Adobe's AFM metrics of Helvetica, Julia with the
 # glyphs of a Helvetica font file, which differ by up to about 0.01 em. Their bounding boxes
 # are compared with a tolerance relative to the size of the box.
-TEXT_CASES = ("text_", "textmark_", "xaxis_", "yaxis_", "axes_", "legend_")
+TEXT_CASES = ("text_", "textmark_", "xaxis_", "yaxis_", "axes_", "legend_", "plot_")
 TEXT_BBOX_REL_TOL = 1e-3
 # Cases whose widest text is bold (a legend title): Julia measures bold text with the regular
 # font, Lean with the bold one (DEVIATIONS.md, "Text is measured with Adobe's font metrics").
 # The right edge of Lean's box may be larger than Julia's; the other edges must match.
-BOLD_RIGHT_EDGE_CASES = ("legend_colorbar", "legend_categorical_size")
+BOLD_RIGHT_EDGE_CASES = ("legend_colorbar", "legend_categorical_size", "plot_diagram_mark")
 # Cases with their own pixel threshold. `legend_categorical` is mostly small text, drawn at
 # about 7.5 px per unit: its labels are placed by their ink boxes, which Lean measures with
 # Adobe's metrics and Julia with a font file, about 0.04 units apart. This moves the labels by

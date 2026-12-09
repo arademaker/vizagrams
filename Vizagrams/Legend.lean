@@ -8,8 +8,8 @@ import Vizagrams.Axes
 # Legends
 
 Port of `marks/legend.jl` of Vizagrams.jl: the `Legend` mark, `inferlegendmark` and
-`setcolorbar`. (`generatelegends`, which makes the legends of a plot from its encodings, comes
-with `Spec` and `Plot`.)
+`setcolorbar`. `generatelegends`, which makes the legends of a plot from its encodings, is in
+`Vizagrams/Plot.lean`.
 
 A legend explains a scale that is not drawn as an axis, such as color or size. It has a bold
 title and, 15 below it, one of three bodies, chosen by the kind of scale:

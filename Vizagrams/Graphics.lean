@@ -1,0 +1,162 @@
+/-
+Copyright (c) 2026 Vizagrams contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import Vizagrams.GraphicExpression
+import Vizagrams.Encoding
+
+/-!
+# Graphics of a scaled dataset
+
+Port of `encoding/encoding.jl` of Vizagrams.jl: the graphic expressions that a plot uses when
+its graphic is given as a mark (thesis §5.4, Code 5.10).
+
+A plot draws its *scaled* dataset (`Encodings.scaleData`): one column per channel, named after
+the channel (`x`, `y`, `color`, `size`, …), holding positions, sizes and colors. The graphic
+expressions here read those columns by name:
+
+- `scatter mark` draws `mark` once per row, moved to `(x, y)`, turned by `θ`, scaled by `size`
+  and filled with `color`, at opacity 0.6;
+- `lineplot` draws a line through the points `(x, y)`, one line per color.
+
+A mark given as the graphic of a plot is turned into a graphic expression by `ofTree`, as
+Julia's `GraphicExpression(mark)` does: a line becomes a line plot, any other mark a scatter
+plot, and a tree is taken apart (`a + b` gives the sum of the graphics of `a` and `b`; `h * t`
+gives `h ▷` the graphic of `t`). A diagram used whole as the mark of a scatter is wrapped in
+`Mark.mk` first (Code 5.11, `graphic = Mark(d)`).
+
+| Vizagrams.jl | Lean |
+|---|---|
+| `scatter(; x, y, θ, s, color, opacity, mark, style)` | `scatter mark x y θ s color opacity style` |
+| `lineplot(; x, y, detail, orderby, style, expr)` | `lineplot x y detail orderby style expr` |
+| `GraphicExpression(mark)` | `GraphicExpression.ofTree t`, `ofMark m` |
+| `h ▷ d`, `h ▷ Σ` | `h ▷ d`, `h ▷ Σ` |
+| `mark + Σ`, `Σ + mark` | `mark + Σ`, `Σ + mark` |
+
+Differences from Vizagrams.jl (see `DEVIATIONS.md`): a row in which a channel present in the
+data is missing is not drawn; a polygon, a bar and the other marks with their own graphics in
+Julia are drawn as scatter plots for now (#24).
+-/
+
+open GraphicalMark FreeMonad LinearAlgebra GraphicalPrimitive
+open DataTable (Value)
+open Sty (Style Color)
+
+namespace GraphicalMark
+
+/-- `h ▷ d` applies `h` to `d` so that the style of `h` overrides the outer style of each
+part of `d` (`▷` of `trees/operations.jl`): an action of `d` takes `h`'s style over its own
+and `h`'s transformation after its own, a composition passes `h` to both sides, and a leaf
+gets `h` as it is. `h * d` instead keeps the styles of `d`. -/
+def ℍ.override (h : ℍ) : 𝕋 Mark → 𝕋 Mark
+  | .act h' t => .act ⟨h'.s ++ h.s, h.g ∘ₜ h'.g⟩ t
+  | .comp a b => .comp (ℍ.override h a) (ℍ.override h b)
+  | .pure m => .act h (.pure m)
+
+@[inherit_doc ℍ.override]
+infixr:75 " ▷ " => ℍ.override
+
+end GraphicalMark
+
+namespace GraphicExpression
+
+/-- `h ▷ Σ` overrides the style of the drawing of each piece with `h` (`▷` of Julia). -/
+def override (h : ℍ) (ge : GraphicExpression DataTable) : GraphicExpression DataTable :=
+  { ge with expr := fun d => h ▷ ge.expr d }
+
+@[inherit_doc GraphicExpression.override]
+infixr:75 " ▷ " => GraphicExpression.override
+
+/-- What a row gives for a channel: the default when the data has no such column, the value
+when it has one, and `none` when the value is missing (the row is then not drawn). -/
+private def channel {α : Type} (row : DataTable) (name : String) (read : Value → Option α)
+    (default : α) : Option α :=
+  if row.hasColumn name then (row.get? 0 name).bind read else some default
+
+/-- The scatter plot of `mark` (`scatter` of Julia): for each row of the scaled data,
+
+```
+S(fill = color, opacity = opacity) * style * T(x, y) * R(θ) * U(size) * mark
+```
+
+A channel the data does not have gets Julia's default: position 0, angle 0, scale 1, and no
+fill, so that the mark keeps its own. The style of the scatter goes outside the mark's own
+style, so a mark with its own fill keeps it, as in Julia. A row where a channel is missing
+is not drawn. -/
+def scatter (mark : 𝕋 Mark := (Prim.circle 3 : Mark)) (x : String := "x") (y : String := "y")
+    (θ : String := "θ") (s : String := "size") (color : String := "color")
+    (opacity : Float := 0.6) (style : Style := {}) : GraphicExpression DataTable :=
+  ∑ fun row =>
+    let fill := if row.hasColumn color then
+        ((row.get? 0 color).bind Value.toString? |>.bind Color.of_hex?).map some
+      else some none
+    match channel row x Encodings.number? 0, channel row y Encodings.number? 0,
+        channel row θ Encodings.number? 0, channel row s Encodings.number? 1, fill with
+    | some px, some py, some a, some u, some c =>
+      ({ fill_color := c, opacity := some opacity } : Style) *
+        (style * (translate ![px, py] * (rotate a * (LinearAlgebra.scale u * mark))))
+    | _, _, _, _, _ => NilD
+
+/-- The line through the points `(x, y)` of the rows, in their order (`Line(data.x, data.y)`);
+rows with a missing coordinate are left out. -/
+def line (x : String := "x") (y : String := "y") (d : DataTable) : 𝕋 Mark :=
+  let pts := (List.range d.nrows).toArray.filterMap fun i =>
+    match (d.get? i x).bind Encodings.number?, (d.get? i y).bind Encodings.number? with
+    | some px, some py => some ![px, py]
+    | _, _ => none
+  (Prim.mk (.polyline pts) {} : Mark)
+
+/-- Blue (`:blue`), the stroke of a line plot without colors. -/
+def blue : Color := .rgb 0 0 1
+
+/-- The line plot (`lineplot` of Julia), drawing each group with `expr` (a line through the
+points by default):
+
+- `detail := none`: a single blue line through all the rows;
+- `detail := some "color"` (the default): a line per color, of width 2, stroked with it;
+- `detail := some c`: a blue line of width 2 per value of column `c` (one line through all
+  the rows if there is no such column).
+
+`orderby` sorts the rows first. -/
+def lineplot (x : String := "x") (y : String := "y") (detail : Option String := some "color")
+    (orderby : Option String := none) (style : Style := {})
+    (expr : DataTable → 𝕋 Mark := line x y) : GraphicExpression DataTable :=
+  match detail with
+  | none => ofFn fun d => ({ stroke_color := some blue } : Style) * (style * expr d)
+  | some "color" => ∑ (i := some "color") (orderby := orderby) fun rows =>
+      let c := (rows.get? 0 "color").bind Value.toString? |>.bind Color.of_hex?
+      ({ stroke_color := c, stroke_width := some (.px 2) } : Style) * (style * expr rows)
+  | some c => ∑ (i := some c) (orderby := orderby) (groupAll := true) fun rows =>
+      ({ stroke_color := some blue, stroke_width := some (.px 2) } : Style) * (style * expr rows)
+
+/-- The graphic of a mark (`GraphicExpression(mark)` of Julia): a line (a polyline primitive)
+gives a line plot, a line per color if the data has colors, per `detail` if it has that
+column, or one line; any other mark gives the scatter plot of the mark. -/
+def ofMark (m : Mark) : GraphicExpression DataTable :=
+  match m.get? Prim with
+  | some { geom := .polyline _, .. } => ofFn fun d =>
+    if d.hasColumn "color" then (lineplot).eval d
+    else if d.hasColumn "detail" then (lineplot (detail := some "detail")).eval d
+    else (lineplot (detail := none)).eval d
+  | _ => scatter (.pure m)
+
+/-- The graphic of a tree of marks (`GraphicExpression(::𝕋{Mark})` of Julia), taken apart:
+`a + b` gives the sum of the graphics of `a` and `b`, `h * t` gives `h ▷` the graphic of `t`,
+and a mark gives `ofMark`. -/
+def ofTree : 𝕋 Mark → GraphicExpression DataTable
+  | .pure m => ofMark m
+  | .comp a b => ofTree a + ofTree b
+  | .act h t => h ▷ ofTree t
+
+instance : Coe Mark (GraphicExpression DataTable) := ⟨ofMark⟩
+instance : Coe (𝕋 Mark) (GraphicExpression DataTable) := ⟨ofTree⟩
+
+/-- `t + Σ` is `ofTree t + Σ`: the mark becomes a scatter plot (Julia's `mark + Σ`). -/
+instance : HAdd (𝕋 Mark) (GraphicExpression DataTable) (GraphicExpression DataTable) where
+  hAdd t ge := ofTree t + ge
+
+/-- `Σ + t` is `Σ + ofTree t`. -/
+instance : HAdd (GraphicExpression DataTable) (𝕋 Mark) (GraphicExpression DataTable) where
+  hAdd ge t := ge + ofTree t
+
+end GraphicExpression

@@ -106,6 +106,43 @@ def lsy : Scales.Linear := { domain := (10, 46), codomain := (0, 200) }
 /-- `∑(op = (x, y) -> x → (T(0.5, 0), y))`: the circles of a group side by side. -/
 def sideBySide : GraphicExpression DataTable := ∑ (op := (· →[0.5] ·)) bubble
 
+/-- A small dataset with the columns of the cars dataset of the thesis's Figs. 5.8 and 5.9. -/
+def cars : DataTable := .ofColumns! #[
+  ("Horsepower", .of #[(130 : Int), 165, 95, 97, 88, 90, 113, 46, 150, 65, 75, 200]),
+  ("Miles_per_Gallon", .of #[18.0, 15.0, 24.0, 27.0, 27.0, 26.0, 24.0, 26.0, 16.0, 35.0, 31.0, 10.0]),
+  ("Origin", .of #["USA", "USA", "Japan", "Japan", "Japan", "Europe", "Europe", "Europe", "USA",
+    "Japan", "Japan", "USA"]),
+  ("Acceleration", .of #[12.0, 11.5, 15.0, 14.5, 14.5, 14.5, 13.5, 20.5, 12.5, 19.0, 16.5, 15.0])]
+
+/-- A dataset of two series, for line plots. -/
+def series : DataTable := .ofColumns! #[
+  ("t", .of #[(1 : Int), 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]),
+  ("v", .of #[1.0, 3.0, 2.0, 5.0, 4.0, 6.0, 2.0, 2.5, 3.5, 3.0, 4.5, 5.5]),
+  ("s", .of #["a", "a", "a", "a", "a", "a", "b", "b", "b", "b", "b", "b"])]
+
+/-- The plot, or the empty diagram if it fails. -/
+def plotD (p : Except String Marks.Plot) : 𝕋 Mark :=
+  match p with
+  | .ok p => ((p : Mark) : 𝕋 Mark)
+  | .error _ => NilD
+
+/-- Code 5.10 (Fig. 5.8), with circles of radius 5. -/
+def plt : 𝕋 Mark := plotD <| Marks.Plot.of cars
+  #[("x", { field := "Horsepower" }), ("y", { field := "Miles_per_Gallon" }),
+    ("color", { field := "Origin" })]
+  (graphic := ((Prim.circle 5 : Mark) : 𝕋 Mark))
+
+/-- The diagram of Code 5.11. -/
+def plotMark : 𝕋 Mark :=
+  ({ fill_color := some white, stroke_color := some black } : Style) * (Prim.circle 2 : Mark) +
+    circle + translate ![2, 0] * square
+
+/-- Code 5.11 (Fig. 5.9): the diagram as the mark of a scatter plot (`Mark(d)`). -/
+def newPlt : 𝕋 Mark := plotD <| Marks.Plot.of cars
+  #[("x", { field := "Horsepower" }), ("y", { field := "Miles_per_Gallon" }),
+    ("color", { field := "Origin" }), ("size", { field := "Acceleration" })]
+  (graphic := Mark.mk plotMark)
+
 /-- The cases, named as in `Test/Golden/reference.jl`. -/
 def cases : List (String × 𝕋 Mark) := [
   ("readme_diag1", d1),
@@ -246,7 +283,21 @@ def cases : List (String × 𝕋 Mark) := [
       .categorical { domain := #[.int 4, .int 6, .int 8], codomain := (2, 8) }
     let l : Marks.Legend :=
       { scale := sc, fmark := Marks.Legend.size_circle, title := "Cylinders", pad := 8 }
-    (l : Mark))
+    (l : Mark)),
+  -- plots: the thesis's Code 5.10, 5.11 and 5.12, a line plot and a plot with a title
+  ("plot_scatter", plt),
+  ("plot_diagram_mark", newPlt),
+  ("plot_composition",
+    let title : Marks.TextMark := { text := "Creating a New Viz", anchor := .c, fontsize := 20 }
+    let frame : 𝕋 Mark := ({ fill_opacity := some 0, stroke_color := some black } : Style) *
+      (translate ![400, 100] * (Prim.rect 370 1000 : Mark))
+    newPlt + translate ![470, 0] * plt + frame + translate ![400, 250] * (title : Mark)),
+  ("plot_line", plotD <| Marks.Plot.of series
+    #[("x", { field := "t" }), ("y", { field := "v" }), ("color", { field := "s" })]
+    (graphic := (Prim.mk (.polyline #[![0, 0], ![1, 1]]) {} : Mark))),
+  ("plot_title", plotD <| Marks.Plot.of cars
+    #[("x", { field := "Horsepower" }), ("y", { field := "Miles_per_Gallon" })]
+    (config := { title := "Cars", figsize := (200, 150) }))
 ]
 
 end Test.Golden
