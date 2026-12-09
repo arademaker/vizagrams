@@ -35,7 +35,7 @@ BBOX_TOL = 1e-5
 # Cases with text: Lean measures text with Adobe's AFM metrics of Helvetica, Julia with the
 # glyphs of a Helvetica font file, which differ by up to about 0.01 em. Their bounding boxes
 # are compared with a tolerance relative to the size of the box.
-TEXT_CASES = ("text_", "textmark_")
+TEXT_CASES = ("text_", "textmark_", "xaxis_", "yaxis_", "axes_")
 TEXT_BBOX_REL_TOL = 1e-3
 
 # ImageMagick 7 has one `magick` command; version 6 (Ubuntu) has `compare` and `convert`.

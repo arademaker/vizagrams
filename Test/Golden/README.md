@@ -8,12 +8,16 @@ These tests check that Vizagrams in Lean draws the same pictures as
   stacking next to the empty diagram (`beside_empty_*`), of graphic expressions
   (`gexpr_*`), of opacity (`opacity_*`, `fill_stroke_opacity`, `frame_fill_opacity_0`,
   `fill_rgba`; `opacity_thesis` is Code 5.5 of the thesis without its text), of text
-  (`text_*`, `textmark_*`), of arrows (`arrow_*`) and of alignment (`align_corners`,
-  `textmark_align_title`).
-- Cases with text compare bounding boxes with a relative tolerance of 0.1%, since Lean uses
+  (`text_*`, `textmark_*`), of arrows (`arrow_*`), of alignment (`align_corners`,
+  `textmark_align_title`) and of guides (`frame_default`, `frame_styled`, `grid_lines`,
+  `xaxis_*`, `yaxis_*`, `axes_plot`).
+- Cases with text (`text_*`, `textmark_*` and the axes) compare bounding boxes with a relative tolerance of 0.1%, since Lean uses
   Adobe's AFM metrics and Julia a Helvetica font file (see `DEVIATIONS.md`). Their pixels
   match when the renderer's Helvetica is the one both sides measured; CI installs
   `fonts-urw-base35` (Nimbus Sans) for this.
+- The grid lines are dotted in Lean and dashed with `2` in Julia, so `grid_lines` and
+  `axes_plot` differ in 0.03% and 0.06% of the pixels (see `DEVIATIONS.md`, "Dashed
+  strokes").
 - `Cases.lean` holds the same diagrams in Lean, written as literally as possible.
 - `ref/` holds the reference output of `reference.jl`: one `<case>.svg` per case and
   `bboxes.tsv` (Julia's `boundingbox` of each case). These files are committed, so the tests

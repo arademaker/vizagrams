@@ -190,6 +190,35 @@ the thesis corresponds to this.
 - **Where:** `Vizagrams/Envelope.lean` (`envelope_array?`, `envelope_position*`). Tests:
   `Test/Validation/Envelope.lean`, golden cases `beside_empty_*`.
 
+## Guides
+
+### Frames and grids (deliberate)
+- **Julia:** `Frame` asserts that its size is nonnegative. A `Grid` with no positions is an
+  error (`reduce(+, [])`).
+- **Lean:** the size of a `Frame` is a pair of natural numbers. A `Grid` with no positions is
+  the empty diagram.
+- **Where:** `Vizagrams/Marks/Frame.lean`, `Vizagrams/Marks/Grid.lean`. Tests:
+  `Test/Validation/Guides.lean`.
+
+### Axes of scales without positions (deliberate)
+- **Julia:** `inferxaxis` and `inferyaxis` draw the axis line along the scale's codomain, and
+  fail for a scale that has no numeric codomain (identity, generic, or categorical onto
+  arbitrary values) unless `axislength` is given. A tick value that the scale does not map to
+  a number is an error. With no ticks at all, `mapreduce(+, [])` is an error.
+- **Lean:** such scales give no line (and no tick values unless they are given). Tick values
+  without a position are left out, and an axis with no ticks is the line and the title.
+- **Where:** `Vizagrams/Axes.lean`. Tests: `Test/Validation/Guides.lean`.
+
+### Labels of categories and given labels (deliberate)
+- **Julia:** the labels of a categorical axis are `string.(domain)`; a float category is
+  written with the shortest digits that read back as the same float (`6.5`, `4.0`).
+  `ticktexts` may be one string, repeated for every tick.
+- **Lean:** whole floats are written with `.0` (`4.0`), as Julia does. Other floats are
+  written by `showoff`, which gives the same digits for the usual values (`6.5`) but may
+  differ for floats that need many digits. `ticktexts` is an array of strings.
+- **Where:** `Vizagrams/Axes.lean` (`julia_string`, `get_tickvalues`). Tests:
+  `Test/Validation/Guides.lean`.
+
 ## Rendering
 
 ### Illuminate instead of SVG strings (deliberate)
@@ -215,7 +244,28 @@ even when the path is open.
 
 ### Pixel stroke widths are approximate (limitation)
 `StyleSize.px` is converted to diagram units assuming the drawing is shown 400 pixels wide
-(`nominal_width_px`), because Illuminate has no pixel-based stroke width.
+(`nominal_width_px`), because Illuminate has no pixel-based stroke width. A width can be a
+fraction of a pixel (`.px 0.8`, the width of Julia's grid lines).
+
+### Dashed strokes (limitation)
+- **Julia:** `:strokeDasharray` takes any SVG dash array. The grid lines use `2` (dashes and
+  gaps of 2 px).
+- **Lean:** `Style.stroke_dash` is one of Illuminate's patterns, whose dashes and gaps are
+  multiples of the stroke width `w`: `dashed` (`4w 2w`), `dotted` (`w w`) or `dashDot`
+  (`4w w w w`). The grid uses `dotted`: at 0.8 px it gives dashes and gaps of 0.8 px, the
+  same 1:1 pattern as Julia's, shorter. It is the closest in the golden tests (differing
+  pixels in `grid_lines` and `axes_plot`):
+
+  | pattern | `grid_lines` | `axes_plot` |
+  |---|---|---|
+  | `dotted` | 0.03% | 0.06% |
+  | `dashDot` | 0.04% | 0.11% |
+  | `dashed` | 0.05% | 0.13% |
+  | `solid` | 0.06% | 0.15% |
+
+  The alternative is to propose custom dash arrays to Illuminate upstream.
+- **Where:** `Vizagrams/Style.lean` (`StrokeDash`), `Vizagrams/VizBackend.lean` (`to_idash`),
+  `Vizagrams/Marks/Grid.lean`. Tests: `Test/Validation/Guides.lean`, golden cases above.
 
 ### Text baseline in the `#diagram` preview (limitation)
 - **Julia:** writes the text with its baseline at `pos` (SVG's default alphabetic baseline).

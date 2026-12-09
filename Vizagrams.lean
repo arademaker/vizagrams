@@ -10,6 +10,8 @@ import Vizagrams.Envelope
 import Vizagrams.Text
 import Vizagrams.Marks.TextMark
 import Vizagrams.Marks.Arrow
+import Vizagrams.Marks.Frame
+import Vizagrams.Marks.Grid
 import Vizagrams.Align
 import Vizagrams.Showoff
 import Vizagrams.VizBackend
@@ -18,3 +20,4 @@ import Vizagrams.Data
 import Vizagrams.Ticks
 import Vizagrams.Scales
 import Vizagrams.Encoding
+import Vizagrams.Axes

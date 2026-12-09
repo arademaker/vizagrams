@@ -105,6 +105,13 @@ def to_icolor (c : Sty.Color) (opacity : Float := 1) : Illuminate.Color :=
   let q (f : Float) : UInt8 := (Float.round (max 0 (min 1 f) * 255)).toUInt8
   { r := q c.r, g := q c.g, b := q c.b, a := max 0 (min 1 (c.a * opacity)) }
 
+/-- The Illuminate dash pattern of a stroke; solid when unset. -/
+def to_idash : Option Sty.StrokeDash → Illuminate.StrokeDash
+  | none | some .solid => .solid
+  | some .dashed => .dashed
+  | some .dotted => .dotted
+  | some .dashDot => .dashDot
+
 /-- The gradient with the alpha of its stops multiplied by `opacity` (`fill-opacity` on a
 gradient fill in SVG). -/
 def fade_gradient (opacity : Float) : Illuminate.Gradient → Illuminate.Gradient
@@ -347,10 +354,10 @@ def prim_to_diagram (unitsPerPx : Float) (p₀ : Prim)
     | none => .none
   let w : Float := match p.style.stroke_width with
     | some (.abs u) => u
-    | some (.px n) => n.toFloat * unitsPerPx
+    | some (.px n) => n * unitsPerPx
     | none => unitsPerPx
   let stroke : Illuminate.Stroke := match p.style.stroke_color with
-    | some c => { color := to_icolor c strokeOpacity, width := w }
+    | some c => { color := to_icolor c strokeOpacity, width := w, dash := to_idash p.style.stroke_dash }
     | none => { width := 0 }
   let textColor :=
     (p.style.fill_color.map (to_icolor · fillOpacity)).getD
