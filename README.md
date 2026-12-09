@@ -75,7 +75,11 @@ Learn Vizagrams through hands-on tutorials in [Test/Tutorials](Test/Tutorials/):
 
 - **[Basics.lean](Test/Tutorials/Basics.lean)** - Introduction to drawing simple diagrams, applying transformations, composition operations, and basic layout techniques.
 
-- **[Custommarks.lean](Test/Tutorials/Custommarks.lean)** - Advanced tutorial on creating custom graphical marks by implementing the `MarkInterface` typeclass. Includes examples like creating custom arrow marks.
+- **[Custommarks.lean](Test/Tutorials/Custommarks.lean)** - Advanced tutorial on creating custom graphical marks by giving their `ζ` (a `MarkZeta` instance). Includes examples like creating custom arrow marks, and the library's `Face` mark.
+
+- **[DataVisualization.lean](Test/Tutorials/DataVisualization.lean)** - Tutorial 3 of Vizagrams.jl: plots of datasets, their encodings, and line and bar charts.
+
+- **[Polar.lean](Test/Tutorials/Polar.lean)** - Tutorial 6 of Vizagrams.jl: pie charts (with the `Pizza` mark and with `Slice`s) and radar plots in polar coordinates.
 
 ## Building and Testing
 

@@ -70,6 +70,32 @@ radar = StructArray(y=[10, 10, 20, 10, 20, 30], k=["key1", "key2", "key3", "key4
     d=[1, 1, 1, 1, 0, 0], e=[1, 3, 2, 3, 2, 3])
 slices = StructArray(x=[1, 2, 3, 5, 1, 2], y=[10, 10, 20, 10, 20, 30],
     k=["key1", "key2", "key3", "key4", "key5", "key6"])
+# the pie charts of tutorial 6 built from `Slice`; their graphics read the scale of the plot
+# they belong to, as in the tutorial
+pie_encodings = (color=(field=:k, datatype=:n),
+    angle=(field=:x, datatype=:q, scale_domain=(0, sum(slices.x)), scale_range=(0, 2π)),
+    r=(field=:y, scale_range=(80, 120)))
+pie_slices = Plot(figsize=(300, 250), data=slices, encodings=pie_encodings,
+    graphic=data -> begin
+        acc = cumsum(vcat(0, getscale(pie_slices, :angle)(slices.x)[begin:end-1]))
+        data = hconcat(data, acc=acc)
+        ∑() do row
+            S(:fill => row.color)Slice(rmajor=row.r, ang=row.angle, θ=row.acc, rminor=20)
+        end(data)
+    end)
+pie_labels = Plot(figsize=(300, 250), data=slices,
+    encodings=(; pie_encodings..., text=(field=:y, scale=IdScale())),
+    graphic=data -> begin
+        acc = cumsum(vcat(0, getscale(pie_labels, :angle)(slices.x)[begin:end-1]))
+        data = hconcat(data, acc=acc)
+        ∑() do row
+            r = row.r + 15
+            x = r * cos(row.acc - π / 2 + row.angle / 2)
+            y = r * sin(row.acc - π / 2 + row.angle / 2)
+            S(:fill => row.color, :stroke => :white)Slice(rmajor=row.r, ang=row.angle, θ=row.acc, rminor=20) +
+            S(:fill => row.color)T(x, y)TextMark(text=row.text, fontsize=8)
+        end(data)
+    end)
 sales = StructArray(k=["a", "a", "b", "b", "b", "c", "d", "d"],
     s=["p", "q", "p", "q", "r", "q", "p", "r"], v=[3.0, 5.0, 2.0, 4.0, 6.0, 7.0, 1.0, 8.0])
 plt = Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
@@ -257,6 +283,8 @@ cases = [
                 scale_range=collect(range(0, 2π, length=7))[begin:end-1]),
             color=(field=:d, datatype=:n), size=(field=:e, datatype=:q)),
         graphic=Line() + S(:opacity => 1)Circle()),
+    "plot_pizza_slices" => pie_slices,
+    "plot_pizza_labels" => pie_labels,
 ]
 
 dir = joinpath(@__DIR__, "ref")

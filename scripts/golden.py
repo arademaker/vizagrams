@@ -49,7 +49,12 @@ BOLD_RIGHT_EDGE_CASES = ("legend_colorbar", "legend_categorical_size", "plot_dia
 # A copy shifted by 2% still differs in about 24%. `plot_color_quantitative` has the same small
 # text (the tick labels of its color bar): 0.23% on macOS, 1.13% on Linux; its shifted copy
 # differs in about 12%.
-THRESHOLD_OVERRIDES = {"legend_categorical": 0.02, "plot_color_quantitative": 0.02}
+# `plot_pizza_slices` draws `Slice`s without a stroke: Julia gives them a black one by
+# default and Lean does not (DEVIATIONS.md, "Default style of Slice and CBezierPolygon"), so
+# the thin outlines differ: 0.85% on macOS, 1.8% on Linux. Its shifted copy differs in about
+# 4% (macOS) and 11% (Linux).
+THRESHOLD_OVERRIDES = {"legend_categorical": 0.02, "plot_color_quantitative": 0.02,
+                       "plot_pizza_slices": 0.025}
 
 # ImageMagick 7 has one `magick` command; version 6 (Ubuntu) has `compare` and `convert`.
 IM7 = shutil.which("magick") is not None

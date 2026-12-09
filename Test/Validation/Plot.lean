@@ -198,3 +198,11 @@ def scaled (rows : Array (String × DataTable.Column)) : DataTable := .ofColumns
   | .error _ => false
 -- columns of different lengths
 #guard (plot #[("x", .of #[1.0, 2.0]), ("y", .of #[1.0])]).toOption.isNone
+
+/-! ## `getscale` -/
+
+-- the scale of a channel, applied to a value of its field (`getscale(plt, :x)(a)`); none for a
+-- channel the plot does not encode
+#guard ((p₀.getscale "x").bind fun s => (s (.float 1)).bind Encodings.number?) ==
+  ((p₀.scaledData.toOption.bind (·.get? 0 "x")).bind Encodings.number?)
+#guard (p₀.getscale "angle").isNone
