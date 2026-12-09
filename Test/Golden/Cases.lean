@@ -174,7 +174,7 @@ def cases : List (String × 𝕋 Mark) := [
   ("arrow_xy", scale 20 * arrow (Marks.Arrow.ofXY #[0, 1, 2, 4] #[0, 2, 1, 1])),
   ("arrow_nohead", arrow { pts := #[![0, 0], ![60, 0]], headsize := 0 } + scale 5 * circle),
   ("arrow_circle_head", scale 30 * arrow
-    { pts := #[![0, 0], ![2, 2]], headsize := 0.4, headmark := (Prim.circle 0.2 : Mark).θ }),
+    { pts := #[![0, 0], ![2, 2]], headsize := 0.4, headmark := some (Prim.circle 0.2) }),
   -- circles aligned with the corners and the center of a rectangle
   ("align_corners",
     let b : 𝕋 Mark := scale 20 * rectangle 2 4
