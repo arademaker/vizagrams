@@ -76,10 +76,13 @@ CI runs the same commands after `lake build`.
    an environment with the new Vizagrams.jl:
 
    ```
-   julia --project=/tmp/vizagrams-env -e 'using Pkg; Pkg.add(["Vizagrams", "StructArrays"])'
+   julia --project=/tmp/vizagrams-env -e 'using Pkg; Pkg.add(["Vizagrams", "StructArrays", "StatsBase", "DataFrames"])'
    ```
 
-   (StructArrays holds the data of the graphic expression cases.)
+   (StructArrays holds the data of the graphic expression cases; StatsBase and DataFrames
+   are used by the gallery cases, as in the gallery of Vizagrams.jl. The gallery's CSV files
+   are read without CSV.jl, and the random data of its PCA page is read from
+   `Test/Gallery/data/pca.csv`, so Distributions.jl and MultivariateStats.jl are not needed.)
 
    Use `Pkg.develop(path="<clone of Vizagrams.jl>")` instead to test a specific commit.
 2. Regenerate the references:
