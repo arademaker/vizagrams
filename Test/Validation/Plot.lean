@@ -71,6 +71,13 @@ def p₀ : Plot := plot! (Plot.of data channels)
   let p := plot! (Plot.of data #[("color", { field := "k" })])
   p.config.coordinate.isNone &&
     !(leafNames p.spec.ζ).any (· ∈ [``Marks.XAxis, ``Marks.YAxis, ``Marks.Grid, ``Marks.Frame])
+-- `noAxes` (Julia's `coordinate = nothing`): no axes, grids or frame, even with an `x`
+-- encoding; the background is a transparent rectangle
+#guard
+  let p := plot! (Plot.of data #[("x", { field := "a" }), ("y", { field := "b" })]
+    (config := { coordinate := some .noAxes }))
+  p.config.coordinate == some .noAxes &&
+    !(leafNames p.spec.ζ).any (· ∈ [``Marks.XAxis, ``Marks.YAxis, ``Marks.Grid, ``Marks.Frame])
 -- a field that is not a column fails
 #guard match Plot.of data #[("x", { field := "z" })] with | .error _ => true | .ok _ => false
 

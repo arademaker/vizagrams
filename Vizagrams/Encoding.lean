@@ -42,11 +42,14 @@ open Sty (Color)
 
 namespace Encodings
 
-/-- The coordinate system of a plot (`config.coordinate`): cartesian (`x`, `y`) or polar
-(`r`, `angle`). -/
+/-- The coordinate system of a plot (`config.coordinate`): cartesian (`x`, `y`), polar
+(`r`, `angle`), or none at all (`noAxes`, Julia's `coordinate = nothing`): no axes, no grid,
+and a transparent frame, whatever the encodings. Unset (`config.coordinate = none`), it is
+inferred: cartesian when there is an `x` encoding. -/
 inductive Coordinate where
   | cartesian
   | polar
+  | noAxes
 deriving BEq, Repr, Inhabited
 
 /-- The level of measurement of a field (Bertin's nominal, ordinal and quantitative; `:n`,
