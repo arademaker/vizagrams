@@ -294,7 +294,7 @@ accept = rand([0,0,1],100);
 df = DataFrame(:toefl=>toefl,:rating=>rating,:score=>score,:accept=>accept);
 -/
 def admissions : DataTable :=
-  (DataTable.ofCSV (include_str "data/admissions.csv")).toOption.getD {}
+  (DataTable.ofCSV (include_str "../../docs/Docs/Tutorials/data/admissions.csv")).toOption.getD {}
 
 def toefl : Array Float := nums admissions "toefl"
 def rating : Array Float := nums admissions "rating"

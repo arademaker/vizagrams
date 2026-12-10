@@ -77,7 +77,7 @@ Learn Vizagrams through hands-on tutorials in [Test/Tutorials](Test/Tutorials/):
 
 - **[CustomMarks.lean](docs/Docs/Tutorials/CustomMarks.lean)** (a page of the documentation site) - Tutorial 2 of Vizagrams.jl: the library's marks (`Arrow`, `Face`) and custom marks, given by their `ζ` (a `MarkZeta` instance), such as a tree and a forest of trees.
 
-- **[DataVisualization.lean](Test/Tutorials/DataVisualization.lean)** - Tutorial 3 of Vizagrams.jl: plots of datasets, their encodings, and line and bar charts.
+- **[DataVisualization.lean](docs/Docs/Tutorials/DataVisualization.lean)** (a page of the documentation site) - Tutorial 3 of Vizagrams.jl: plots of datasets, their encodings, and line and bar charts.
 
 - **[Expressiveness.lean](Test/Tutorials/Expressiveness.lean)** - Tutorial 4 of Vizagrams.jl: graphic expressions, from scatter and line plots to stacked bars with labels.
 

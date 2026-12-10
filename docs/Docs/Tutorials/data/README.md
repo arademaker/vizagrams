@@ -1,7 +1,7 @@
 # Data of the tutorials
 
-The data files read by the tutorials in `Test/Tutorials/` (with `include_str`, when they are
-compiled).
+The data files read by the tutorial pages in `docs/Docs/Tutorials/` (with `include_str`, when
+they are compiled), and by the tutorials still in `Test/Tutorials/`.
 
 - `cars.csv`: the `cars` dataset as VegaDatasets.jl gives it to the tutorials of Vizagrams.jl
   (`dataset("cars")`), `data/cars.json` of https://github.com/vega/vega-datasets (commit

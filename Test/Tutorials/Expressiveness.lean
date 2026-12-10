@@ -14,7 +14,7 @@ with `↑`, `→`, …). `∑ (i := "color") f` groups the data by the column `c
 group with `f` and adds the drawings; `∑ f` draws each row.
 
 - Julia reads the `cars` dataset with VegaDatasets.jl and drops the rows with a missing
-  value. Here `data/cars.csv` is that dataset, without those rows (392 of 406 cars; see
+  value. Here `docs/Docs/Tutorials/data/cars.csv` is that dataset, without those rows (392 of 406 cars; see
   `data/README.md`). The year of a car is the text `1970-01-01`, as in Julia.
 - Julia's `combine(groupby(df, cols), …)` keeps the groups in the order in which their
   values first appear; `groups` does the same.
@@ -62,7 +62,8 @@ def str (x : Float) : String := Axes.julia_string (.float x)
 df = DataFrame(dataset("cars"));
 df = dropmissing(df);
 -/
-def df : DataTable := (DataTable.ofCSV (include_str "data/cars.csv")).toOption.getD {}
+def df : DataTable :=
+  (DataTable.ofCSV (include_str "../../docs/Docs/Tutorials/data/cars.csv")).toOption.getD {}
 
 /-- The rows of `t` grouped by the values of the columns `cs`, in the order in which each
 combination of values first appears (`groupby(df, cs)` of DataFrames.jl). -/
