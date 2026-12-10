@@ -23,6 +23,8 @@ compare the drawings with Vizagrams.jl; the CI runs them after building the site
 - `Docs/Tutorials/*.lean`: the tutorials of Vizagrams.jl.
 - `Docs/Viz.lean`: `fig d (height := h)`, the counterpart of Vizagrams.jl's
   `draw(d, height = h)`.
+- `Docs/Bib.lean`: the bibliography, cited with Verso's `{citep Docs.Bib.…}[]`.
+- `Docs/Theme.lean`: light gray code blocks, with line numbers (a small script).
 - `Docs/VizBlock.lean`: the `viz` code block, which shows the code of a figure, highlighted,
   and renders the figure below it as inline SVG, one diagram unit per CSS pixel.
 
