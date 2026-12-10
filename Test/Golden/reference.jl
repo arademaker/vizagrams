@@ -281,6 +281,92 @@ nightingale_d = let
     title = maintitle ↓ (T(0,-5),subtitle)
     d + T(0,150)acenter(d,title)*title
 end
+# the histograms of the gallery (`docs/src/gallery/histogram.md`)
+using Random, StatsBase
+Random.seed!(4)
+hist_data = StructArray(x=rand(100),)
+gallery_hist = Plot(
+    data=hist_data,
+    x=bindata(hist_data.x),
+    y=countbin(hist_data.x),
+    graphic=Hist()
+)
+gallery_hist_text = Plot(
+    data=hist_data,
+    x=bindata(hist_data.x),
+    y=countbin(hist_data.x),
+    h=(value=countbin(hist_data.x),scale=IdScale()),
+    graphic= Hist() + ∑(i=:x) do row
+        T(row.x[1],row.y[1]+10)TextMark(text=row.h[1],fontsize=8)
+    end
+)
+gallery_hist_bars = Plot(
+    data = hist_data,
+    config=(;
+        grid=NilD(),
+        xaxis=(;title="Histogram"),
+        yaxis=(;title="Count"),
+    ),
+    encodings=(
+        x=(value=bindata(hist_data.x,nbins=5),),
+        y=(value=countbin(hist_data.x,nbins=5),datatype=:q),
+    ),
+    graphic = data-> begin
+        w = let
+            u = sort(unique(data.x))
+            u[2]-u[1]-1
+        end
+        ∑(i=:x) do row
+                S(:fillOpacity=>0.9,:fill=>:steelblue)*
+                T(row.x[1],0)Bar(w=w,h=row.y[1],orientation=:v)
+        end(data)
+    end
+)
+Random.seed!(4)
+hist_h = fit(Histogram, rand(100), nbins=10)
+hist_edges = hist_h.edges[1]
+hist_centers = (hist_edges[1:end-1] .+ hist_edges[2:end]) ./ 2
+hist_data2 = StructArray(x=hist_centers, h=hist_h.weights)
+gallery_hist_manual = Plot(
+    data = hist_data2,
+    config=(;xaxis=(;tickvalues=collect(hist_h.edges[1])),),
+    encodings=(
+        x=(field=:x,datatype=:q,guide=(tickvalues=collect(hist_h.edges[1]),)),
+        y=(field=:h,datatype=:q),
+    ),
+    graphic = data->begin
+        bar_width = (data.x[2] - data.x[1])*0.95
+        ∑() do row
+            T(row[:x],0)*
+            S(:fillOpacity=>0.9,:fill=>:steelblue)*
+            Bar(w=bar_width,h=row[:y])
+        end(data)
+    end
+)
+gallery_hist2 = Plot(
+    config =(
+        frame=NilD(),
+        yaxis=NilD(),
+        grid=NilD(),
+    ),
+    data = hist_data2,
+    encodings=(
+        x=(field=:x,datatype=:q),
+        y=(field=:h,datatype=:q),
+        h=(field=:h,datatype=:q,scale=IdScale(),),
+    ),
+    graphic = sdata->begin
+        w = (sdata.x[2] - sdata.x[1])*0.95
+        ∑() do row
+            T(row[:x],0)*
+            S(:fillOpacity=>0.9,:fill=>:steelblue)*
+            (
+                Bar(w=w,h=row[:y]) ↑
+                (T(0,4),TextMark(fontsize=14,text=row[:h]))
+            )
+        end(sdata)
+    end
+)
 sales = StructArray(k=["a", "a", "b", "b", "b", "c", "d", "d"],
     s=["p", "q", "p", "q", "r", "q", "p", "r"], v=[3.0, 5.0, 2.0, 4.0, 6.0, 7.0, 1.0, 8.0])
 plt = Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
@@ -477,6 +563,11 @@ cases = [
     "gallery_nightingale_polar" => nightingale_plt,
     "gallery_nightingale_roses" => roses,
     "gallery_nightingale" => nightingale_d,
+    "gallery_hist" => gallery_hist,
+    "gallery_hist_text" => gallery_hist_text,
+    "gallery_hist_bars" => gallery_hist_bars,
+    "gallery_hist_manual" => gallery_hist_manual,
+    "gallery_hist2" => gallery_hist2,
 ]
 
 dir = joinpath(@__DIR__, "ref")
