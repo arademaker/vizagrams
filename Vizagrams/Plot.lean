@@ -76,6 +76,8 @@ not of the axis marks: 5 ticks, a 1 × 4 tick for the x axis and 4 × 1 for the 
 as long as the figure, the field as title, and a y title turned by π/2. -/
 structure AxisConfig where
   title : Option String := none
+  /-- A mark that replaces the title (`config.xaxis.title = mark` in Vizagrams.jl). -/
+  titlemark : Option (𝕋 Mark) := none
   titleangle : Option Float := none
   tickvalues : Option (Array Value) := none
   ticktexts : Option (Array String) := none
@@ -179,7 +181,8 @@ def cartesianAxesGrid (c : Config) (encodings : Array (String × Encoding)) :
   let (w, h) := (Float.ofNat c.figsize.1, Float.ofNat c.figsize.2)
   let enc (ch : String) := (encodings.find? (·.1 == ch)).map (·.2)
   let axis (a : AxisConfig) (e : Encoding) : XAxis :=
-    { scale := e.scale, title := a.title.getD e.field, nticks := a.nticks,
+    { scale := e.scale, title := a.title.getD e.field, titlemark := a.titlemark,
+      nticks := a.nticks,
       tickvalues := a.tickvalues, ticktexts := a.ticktexts, ticktextangle := a.ticktextangle,
       axisarrow := a.axisarrow }
   let ticks (a : AxisConfig) (e : Encoding) : Array Float :=

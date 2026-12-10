@@ -229,7 +229,7 @@ def text_baseline_shift : Float := 0.27
 With `gradient` (in diagram units), the shape is filled with it instead of `fill`. -/
 def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Stroke)
     (textColor : Illuminate.Color) (gradient : Option Illuminate.Gradient := none)
-    (textAnchor : Sty.TextAnchor := .start) (bold : Bool := false)
+    (textAnchor : Sty.TextAnchor := .start) (bold : Bool := false) (italic : Bool := false)
     (baselineShift : Float := text_baseline_shift) :
     Illuminate.Diagram Illuminate.SVG :=
   -- Illuminate reads gradient coordinates in the frame of the enclosing transform, so shapes
@@ -287,7 +287,8 @@ def geom_to_diagram (g : Geom) (fill : Illuminate.Fill) (stroke : Illuminate.Str
       | .end => .end
     .transform (Illuminate.Matrix.translate p.x p.y * Illuminate.Matrix.rotate θ *
         Illuminate.Matrix.translate 0 (baselineShift * px))
-      (.prim (.text s { fontFamily := ff, fontSize := px, bold, anchor, color := textColor }))
+      (.prim (.text s
+        { fontFamily := ff, fontSize := px, bold, italic, anchor, color := textColor }))
   | .arc rx ry c rot i f =>
     -- Built unrotated around the origin, then rotated and translated: Illuminate's
     -- `arcTo` rotation parameter is not used (its units are inconsistent upstream).
@@ -376,7 +377,8 @@ def prim_to_diagram (unitsPerPx : Float) (p₀ : Prim)
   let gradient := (p.style.fill_gradient.bind gradients.get?).map
     fun gr => if fillOpacity < 1 then fade_gradient fillOpacity gr else gr
   let d := geom_to_diagram p.geom fill stroke textColor gradient
-    (p.style.text_anchor.getD .start) (p.style.font_weight == some .bold) baselineShift
+    (p.style.text_anchor.getD .start) (p.style.font_weight == some .bold)
+    (p.style.font_style == some .italic) baselineShift
   let d := match p.style.opacity with
     | some α => .cellophane α d
     | none => d
