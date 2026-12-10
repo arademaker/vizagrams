@@ -367,6 +367,99 @@ gallery_hist2 = Plot(
         end(sdata)
     end
 )
+# the box plots and penguins of the gallery (`docs/src/gallery/boxplot.md`, `penguins.md`), with
+# the penguins of Test/Gallery/data/penguins.csv (the rows with missing values left out). The
+# page's own `BoxPlot` mark is called `GalleryBoxPlot` here, since this file also uses
+# Vizagrams' `BoxPlot`.
+penguins = readcsv(joinpath(@__DIR__, "..", "Gallery", "data", "penguins.csv"))
+struct GalleryBoxPlot <: Mark
+    data
+    box_width::Real
+end
+GalleryBoxPlot(;data=[-3,-1,0,1,4],box_width=1) = GalleryBoxPlot(data,box_width)
+function Vizagrams.ζ(boxplot::GalleryBoxPlot)
+    (;data, box_width) = boxplot
+    m = median(data)
+    q1=quantile(data,0.25)
+    q3=quantile(data,0.75)
+    iqr = q3 - q1
+    li = max(q1 - 1.5*iqr,minimum(data))
+    ls = min(q3 + 1.5*iqr,maximum(data))
+    boxbottom = T(0,m)T(0,-(m-q1)/2)Rectangle(h=m-q1,w=box_width)
+    boxtop = T(0,m)T(0,(q3-m)/2)Rectangle(h=q3-m,w=box_width)
+    linetop    = S(:strokeWidth=>1)*Line([[0,q3],[0,ls]])
+    linebottom = S(:strokeWidth=>1)*Line([[0,q1],[0,li]])
+    linem = S(:strokeWidth=>2,:stroke=>:white)*Line([[-box_width/2,m],[box_width/2,m]])
+    return boxtop + boxbottom + linem + linetop + linebottom
+end
+gallery_boxplot = plot(penguins,x=:species,color=:species,y=:body_mass_g,
+    graphic=∑(i=:x) do rows
+        S(:fill=>rows.color[1])T(rows.x[1],0)GalleryBoxPlot(data=rows.y,box_width=40)
+    end
+)
+gallery_boxplot_mark = plot(penguins,x=:species,color=:species,y=:body_mass_g,
+    graphic=BoxPlot()
+)
+gallery_boxplot_h = plot(penguins,y=:species,color=:species,x=:body_mass_g,
+    graphic=∑(i=:y) do rows
+        S(:fill=>rows.color[1])T(0,rows.y[1])R(-π/2)GalleryBoxPlot(data=rows.x,box_width=40)
+    end
+)
+struct PenguinBill <: Mark
+    bill_length::Real
+    bill_depth::Real
+end
+PenguinBill(;bill_length=40, bill_depth=20) = PenguinBill(bill_length, bill_depth)
+function Vizagrams.ζ(p::PenguinBill)::TMark
+    (;bill_depth, bill_length) = p
+    bill = R(-π/2)U(1/30)Polygon([[-bill_depth,0],[0,bill_length],[bill_depth,0]])
+    bill = S(:fill=>:orange)T(0.5,0)*bill
+    splash = T(-0.2,0)*QBezierPolygon([[0.2,0],[1,0]],[[1.,1],[0.5,-1]])
+    splash = R(π/4)T(-0.1,0.1)S(:fill=>:white)*splash
+    eye = T(0.3,0.3)S(:fill=>:orange)Circle(r=0.1) + T(0.3,0.3)Circle(r=0.05)
+    return bill + Circle() + splash + eye
+end
+penguins_1 = plot(penguins,x=:island,y=:species,graphic = PenguinBill())
+penguins_2 = plot(penguins;
+    x=:island,
+    y=:species,
+    graphic=Mark(
+        U(20)S(:opacity => 1)PenguinBill())
+)
+penguins_3 = plot(penguins,
+    x=:island,
+    y=:species,
+    color=:species,
+    bill_length= (field=:bill_length_mm,scale=IdScale()),
+    bill_depth= (field=:bill_depth_mm,scale=IdScale()),
+    graphic= ∑(i=:x, ∑(i=:y) do row
+        T(row.x[1],row.y[1])U(20)*
+        S(:fill=>row.color[1])*
+        PenguinBill(
+            bill_length=median(row.bill_length),
+            bill_depth=median(row.bill_depth)
+        )
+    end)
+)
+penguins_4 = plot(penguins,
+    x=:island,
+    y=:species,
+    sex=(field=:sex,scale=IdScale()),
+    color=:species,
+    bill_length= (field=:bill_length_mm,scale_range=[10,100],),
+    bill_depth= (field=:bill_depth_mm,scale_range=[10,30]),
+    graphic= ∑(i=:x, ∑(i=:y,orderby=:sex, descend=true, ∑(i=:sex,op=↑) do row
+                T(0,-10)*
+                T(row.x[1],row.y[1])U(10)*
+                S(:fill=>row.color[1])*
+                (
+                    PenguinBill(bill_length=median(row.bill_length),bill_depth=median(row.bill_depth))
+                    ←
+                    (T(-0.5,0),S(:fill=>:grey)TextMark(text=row.sex[1],fontsize=0.7,fontfamily="monospace"))
+                )
+    end
+    ))
+)
 sales = StructArray(k=["a", "a", "b", "b", "b", "c", "d", "d"],
     s=["p", "q", "p", "q", "r", "q", "p", "r"], v=[3.0, 5.0, 2.0, 4.0, 6.0, 7.0, 1.0, 8.0])
 plt = Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
@@ -568,6 +661,14 @@ cases = [
     "gallery_hist_bars" => gallery_hist_bars,
     "gallery_hist_manual" => gallery_hist_manual,
     "gallery_hist2" => gallery_hist2,
+    "gallery_boxplot" => gallery_boxplot,
+    "gallery_boxplot_mark" => gallery_boxplot_mark,
+    "gallery_boxplot_h" => gallery_boxplot_h,
+    "gallery_penguin" => PenguinBill(),
+    "gallery_penguins_1" => penguins_1,
+    "gallery_penguins_2" => penguins_2,
+    "gallery_penguins_3" => penguins_3,
+    "gallery_penguins_4" => penguins_4,
 ]
 
 dir = joinpath(@__DIR__, "ref")
