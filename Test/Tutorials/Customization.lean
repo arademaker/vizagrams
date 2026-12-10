@@ -112,7 +112,8 @@ def legendMarks : 𝕋 Mark :=
     (h := translate ![2, 0]) (g := translate ![2, 0])
   beside first right ![1, 0]
 
-def legend : 𝕋 Mark := beside legendTitle (scale 8 * legendMarks) ![0, -1] (g := translate ![0, -10])
+def legend : 𝕋 Mark :=
+  beside legendTitle (scale 8 * legendMarks) ![0, -1] (g := translate ![0, -10])
 
 def customLegend : 𝕋 Mark :=
   let w := match facePlot with

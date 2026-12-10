@@ -70,7 +70,8 @@ plt = Plot(
 draw(plt)
 -/
 def plt : Except String Plot :=
-  plot #[("x", "category"), ("y", "value"), ("color", { source := "group", datatype := some .nominal })]
+  plot #[("x", "category"), ("y", "value"),
+      ("color", { source := "group", datatype := some .nominal })]
     df
     (graphic :=
       ∑ (i := "x") (op := (· + ·))
@@ -78,7 +79,8 @@ def plt : Except String Plot :=
           let w := 20
           let bars := (∑ fun row =>
             ({ fill_color := row.getColor? 0 "color" } : Style) *
-              ((({ h := num row "y", c := ![num row "x", 0], w } : Bar) : Mark) : 𝕋 Mark)).eval data
+              ((({ h := num row "y", c := ![num row "x", 0], w } : Bar) : Mark) :
+                𝕋 Mark)).eval data
           let totalWidth := (boundingSize bars).1
           translate ![-totalWidth / 2 - w / 2, 0] * bars))
 
@@ -110,7 +112,8 @@ plt = Plot(
 draw(plt)
 -/
 def pltH : Except String Plot :=
-  plot #[("x", "value"), ("y", "category"), ("color", { source := "group", datatype := some .nominal })]
+  plot #[("x", "value"), ("y", "category"),
+      ("color", { source := "group", datatype := some .nominal })]
     df
     (graphic :=
       ∑ (i := "y") (op := (· + ·))
