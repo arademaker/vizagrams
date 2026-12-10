@@ -43,6 +43,10 @@ TEXT_BBOX_REL_TOL = 1e-3
 BOLD_RIGHT_EDGE_CASES = ("legend_colorbar", "legend_categorical_size", "plot_diagram_mark",
                          "plot_color_quantitative", "plot_color_ordinal", "gallery_groupedbar",
                          "gallery_groupedbar_h")
+# Cases with rotated text: Julia's envelope of a text looks at two of its corners only, so the
+# box of a text rotated by an angle that is not a multiple of 90° is too small
+# (DEVIATIONS.md, "Text envelopes use the four corners"). Lean's box must contain Julia's.
+CONTAINING_BBOX_CASES = ("gallery_nightingale_roses", "gallery_nightingale")
 # Cases with their own pixel threshold. `legend_categorical` is mostly small text, drawn at
 # about 7.5 px per unit: its labels are placed by their ink boxes, which Lean measures with
 # Adobe's metrics and Julia with a font file, about 0.04 units apart. This moves the labels by
@@ -58,8 +62,12 @@ BOLD_RIGHT_EDGE_CASES = ("legend_colorbar", "legend_categorical_size", "plot_dia
 # both: the text and the thin lines are drawn a little differently on Linux, as in every plot
 # (0.84% for `plot_line`), and here they add up to 1.1% (0.22% on macOS). Its shifted copy
 # differs in about 4% (macOS) and 9% (Linux).
+# The rose diagrams of `gallery_nightingale_roses` and `gallery_nightingale` are made of
+# `Slice`s too, so their outlines differ in the same way: 2.1% and 2.8% on macOS. Their shifted
+# copies differ in about 5.4% and 6.1%.
 THRESHOLD_OVERRIDES = {"legend_categorical": 0.02, "plot_color_quantitative": 0.02,
-                       "plot_pizza_slices": 0.025, "plot_replot": 0.02}
+                       "plot_pizza_slices": 0.025, "plot_replot": 0.02,
+                       "gallery_nightingale_roses": 0.03, "gallery_nightingale": 0.035}
 
 # ImageMagick 7 has one `magick` command; version 6 (Ubuntu) has `compare` and `convert`.
 IM7 = shutil.which("magick") is not None
@@ -124,7 +132,10 @@ def main():
         tol = BBOX_TOL
         if name.startswith(TEXT_CASES):
             tol = max(tol, TEXT_BBOX_REL_TOL * max(rb[2] - rb[0], rb[3] - rb[1]))
-        if name in BOLD_RIGHT_EDGE_CASES:
+        if name in CONTAINING_BBOX_CASES:
+            bbox_ok = lb is not None and lb[0] <= rb[0] + tol and lb[1] <= rb[1] + tol \
+                and lb[2] >= rb[2] - tol and lb[3] >= rb[3] - tol
+        elif name in BOLD_RIGHT_EDGE_CASES:
             bbox_ok = lb is not None and all(abs(rb[i] - lb[i]) < tol for i in (0, 1, 3)) \
                 and lb[2] >= rb[2] - tol
         else:

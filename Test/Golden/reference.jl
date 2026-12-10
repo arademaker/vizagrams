@@ -171,6 +171,116 @@ groupedbar_h = Plot(
             )
         )
 )
+# Nightingale's rose diagrams of the gallery (`docs/src/gallery/nightingale.md`). The CSV files
+# (copied to Test/Gallery/data) have no quotes; they are read with `split` in place of CSV.jl.
+function readcsv(path)
+    lines = filter(!isempty, readlines(path))
+    header = Symbol.(split(lines[1], ","))
+    rows = [split(l, ",") for l in lines[2:end]]
+    parsecol(c) = all(x -> tryparse(Int, x) !== nothing, c) ? parse.(Int, c) :
+        all(x -> tryparse(Float64, x) !== nothing, c) ? parse.(Float64, c) : String.(c)
+    return StructArray(NamedTuple{Tuple(header)}(Tuple(parsecol([r[j] for r in rows])
+        for j in eachindex(header))))
+end
+using Dates
+night_df1 = readcsv(joinpath(@__DIR__, "..", "Gallery", "data", "nightingale1.csv"))
+night_df2 = readcsv(joinpath(@__DIR__, "..", "Gallery", "data", "nightingale2.csv"))
+night_colors = ["#93bee2ff","#f2a4abff","#808080ff"]
+nightingale_plt = Plot(
+    data=night_df1,
+    config=(
+        raxis=(angle=3π/4,tickvalues=[0,20,40,60,80,100]),
+        coordinate=:polar,
+        figsize=(300,300),
+        ),
+    encodings=(
+        r = (
+            field=:countsqr,
+            datatype=:q,
+            scale_domain =(0,100),),
+        angle = (
+            field=:month,
+            datatype=:n,
+            scale_domain = Dates.LOCALES["english"].months,
+            ),
+        cause=(field=:order,scale=IdScale()),
+        color = (field=:cause,scale_range=night_colors),
+        date = (field=:datetime,scale=IdScale()),
+    ),
+    graphic = ∑(i=:date,orderby=:cause,descend=false) do rows
+        rmaj = cumsum(rows.r)
+        rmin = vcat(0,rmaj[begin:end-1])
+        ∑() do row
+            S(:fill=>row.color,:opacity=>1.0)*
+            Slice(rmajor=row.rmaj,rminor=row.rmin,θ=row.angle+π/2-π/12,ang=π/6)
+        end(hconcat(rows,rmaj=rmaj,rmin=rmin))
+    end
+);
+function roseplot(data; title="",legends=true, legend_transform=T(0,0))
+    if legends == false
+        legends = NilD()
+    else
+        legends = (;transform=legend_transform)
+    end
+    return Plot(
+        data=data,
+        title=T(0,100)TextMark(text=title, fontsize=8),
+        config=(
+            coordinate=:polar,
+            frame=NilD(),
+            grid=NilD(),
+            axes=NilD(),
+            legends=legends,
+            ),
+        encodings=(
+            r = (
+                field=:countsqr,
+                datatype=:q,
+                scale_domain =(0,100), scale_range=(1,150)),
+            angle = (
+                field=:month,
+                datatype=:n,
+                scale_domain = Dates.LOCALES["english"].months,
+                scale_range = collect(range(0, -2π; length=12 + 1))[begin:(end-1)]
+                ),
+            month=(field=:month, datatype=:n,scale=IdScale()),
+            cause=(field=:order,scale=IdScale()),
+            color = (field=:cause,scale_range=night_colors),
+            date = (field=:datetime,scale=IdScale()),
+        ),
+        graphic = data->
+        R(-π/2)*∑(i=:date,orderby=:cause,descend=false) do rows
+            rmaj = cumsum(rows.r)
+            rmin = vcat(0,rmaj[begin:end-1])
+            slices = ∑() do row
+                S(:fill=>row.color,:opacity=>1.0)*
+                Slice(rmajor=row.rmaj,rminor=row.rmin,θ=row.angle-1.5π-π/12,ang=π/6)
+            end(hconcat(rows,rmaj=rmaj,rmin=rmin))
+
+            r_text = max(rmaj[end]+5,50)
+            x = cos(rows.angle[1]) * r_text
+            y = sin(rows.angle[1]) * r_text
+            return slices +
+                   T(x,y)TextMark(text=rows.month[1],angle=rows.angle[1]-π/2,fontsize=4)
+        end(data)
+    );
+end
+rose1 = roseplot(night_df1, title="April 1854 to March 1855",legends=false)
+rose2 = roseplot(night_df2, title="April 1855 to March 1856",
+                legends=true,legend_transform=T(-50,-90)U(0.7))
+roses = rose2 + T(300,0)rose1
+nightingale_d = let
+    ang = -π/2 + π/12 + getscale(rose1,:angle)("April")
+    posrose1 = T(300,0)([cos(ang)*90, sin(ang)*90])
+    ang = -π/2 + π/12 + getscale(rose2,:angle)("April")
+    posrose2 = [cos(ang)*60, sin(ang)*60]
+    l = S(:strokeDasharray=>5)Line([posrose1,[100,-50],posrose2])
+    d = rose2 + T(300,0)rose1 + l
+    maintitle = TextMark(text="Diagram of the Causes of Mortality",fontfamily="monospace")
+    subtitle = TextMark(text="in the Army in the East",fontfamily="monospace")
+    title = maintitle ↓ (T(0,-5),subtitle)
+    d + T(0,150)acenter(d,title)*title
+end
 sales = StructArray(k=["a", "a", "b", "b", "b", "c", "d", "d"],
     s=["p", "q", "p", "q", "r", "q", "p", "r"], v=[3.0, 5.0, 2.0, 4.0, 6.0, 7.0, 1.0, 8.0])
 plt = Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
@@ -364,6 +474,9 @@ cases = [
     "gallery_floatingbar" => floatingbar,
     "gallery_groupedbar" => groupedbar,
     "gallery_groupedbar_h" => groupedbar_h,
+    "gallery_nightingale_polar" => nightingale_plt,
+    "gallery_nightingale_roses" => roses,
+    "gallery_nightingale" => nightingale_d,
 ]
 
 dir = joinpath(@__DIR__, "ref")
