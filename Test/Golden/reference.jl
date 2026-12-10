@@ -950,6 +950,160 @@ t5_subtitle = S(:fontStyle => :italic)TextMark(text="Subtitle", anchor=:e, fonts
 t5_title = t5_maintitle ↓ (T(0, -5), t5_subtitle)
 t5_titled = t5_titled_plt ↑ t5_title
 
+# Tutorial 7 (`docs/src/tutorials/7_composite.md`), with the cars of tutorial 4, the year as a
+# number. `sort(countmap(…))` needs OrderedCollections, which defines it as
+# `OrderedDict(sort!(collect(d)))`: the sorted pairs are used here. `x=(field=:Cylinders)` is
+# `x=:Cylinders`. The random data of section 3 is read from Test/Tutorials/data/admissions.csv,
+# written by the tutorial's code.
+t7_df = copy(t_cars)
+t7_df[!, :Year] = map(x -> parse(Int, x[3:4]), t7_df.Year)
+t7_facet = ∑(i=:Origin, op=→) do gdf
+    Plot(
+        title=gdf.Origin[1],
+        config=(; legends=NilD()),
+        data=gdf,
+        x=(field=:Horsepower, scale_domain=(40, 250)),
+        y=(field=:Miles_per_Gallon, scale_domain=(0, 50)),
+    )
+end(t7_df)
+t7_colorscale = infer_scale(data=t7_df.Origin, variable=:color)
+t7_colored_facet = ∑(i=:Origin, op=→) do gdf
+    Plot(
+        title=gdf.Origin[1],
+        config=(; legends=NilD()),
+        data=gdf,
+        x=(field=:Horsepower, scale_domain=(40, 250)),
+        y=(field=:Miles_per_Gallon, scale_domain=(0, 50)),
+        color=(value=row -> t7_colorscale(row.Origin), scale=IdScale()),
+    )
+end(t7_df)
+t7_spec_facet = Plot(
+    config=(
+        figsize=(300, 200),
+        coordinate=nothing,
+        frame=NilD(),
+        legends=(; transform=T(1030, 200)),
+    ),
+    data=t7_df,
+    x=(field=:Horsepower, scale=IdScale()),
+    y=(field=:Miles_per_Gallon, scale=IdScale()),
+    color=(field=:Origin,),
+    origin=(field=:Origin, scale=IdScale()),
+    graphic=data -> begin
+        ∑(i=:color, op=(x, y) -> x → (T(10, 0), y)) do gdf
+            Plot(
+                title=gdf.origin[1],
+                config=(legends=NilD(), xaxis=(; title="")),
+                data=gdf,
+                x=(field=:x, scale_domain=(0, 250)),
+                y=(field=:y, scale_domain=(0, 50)),
+                color=(field=:color, scale=IdScale()))
+        end(data) ↓ (T(0, -10), TextMark(text="Horsepower", pos=[150, 0]))
+    end
+)
+t7_pies = Plot(
+    data=t7_df,
+    figsize=(500, 300),
+    x=(field=:Year, scale_domain=(68, 84)),
+    y=:Cylinders,
+    color=(field=:Origin, datatype=:n,),
+    angle=(field=:Origin, scale=IdScale()),
+    size=(field=:Acceleration, scale_range=(2.0, 20)),
+    graphic=∑(i=:x, ∑(i=:y) do rows
+        acc = mean(rows.size)
+        countvalues = sort(collect(countmap(rows.color)))
+        colors = first.(countvalues)
+        angles = 2π .* last.(countvalues) ./ length(rows.angle)
+        T(rows.x[1], rows.y[1])U(acc) *
+        Pizza(angles=angles, colors=colors, style=S(:strokeWidth => 0.5))
+    end)
+)
+t7_nested = Plot(
+    config=(;
+        figsize=(400, 170),
+        frame=NilD(),
+        xaxis=(; axisarrow=NilD(), tickmark=NilD()),
+        yaxis=(; axisarrow=NilD(), tickmark=S(:opacity => 0)Circle(r=2), ticktextangle=π / 2),
+        xgrid=NilD(),
+        ygrid=(; style=S(:strokeWidth => 48, :vectorEffect => "none", :strokeOpacity => 0.03)),
+        legends=(; transform=T(420, 120)U(0.5))
+    ),
+    data=t7_df,
+    x=:Cylinders,
+    y=:Origin,
+    color=(field=:Acceleration,),
+    horsepower=(field=:Horsepower, scale=IdScale()),
+    miles=(field=:Miles_per_Gallon, scale=IdScale()),
+    cylinder=(field=:Cylinders, scale=IdScale(), datatype=:o),
+    origin=(field=:Origin, scale=IdScale()),
+    graphic=∑(i=:cylinder, orderby=:cylinder, descend=true,
+        ∑(i=:origin, orderby=:origin,) do gdf
+            T(gdf.x[1], gdf.y[1]) *
+            centralize_graphic(U(0.19) *
+                               Plot(
+                config=(
+                    frame_style=S(:fill => :white, :fillOpacity => 1.0,),
+                    legends=NilD(),
+                    yaxis=(; title=""),
+                    xaxis=(; title="")),
+                data=gdf,
+                x=(field=:horsepower, scale_domain=(0, 250)),
+                y=(field=:miles, scale_domain=(0, 50)),
+                color=(field=:color, scale=IdScale())
+            ))
+        end
+    )
+)
+t7_adm = DataFrame(readcsv(joinpath(@__DIR__, "..", "Tutorials", "data", "admissions.csv")))
+t7_plt_accept = Plot(
+    title="Acceptance",
+    config=(; grid=NilD(),
+        xaxis=(; title="count"),
+        yaxis=(; title=""),
+    ),
+    data=t7_adm,
+    x=(value=row -> sum(t7_adm.accept .== row.accept), scale_domain=(0, 70)),
+    y=:accept,
+    graphic=∑(i=:y) do rows
+        S(:fill => :steelblue)T(0, rows.y[1])Bar(w=rows.x[1], h=50, orientation=:h)
+    end
+)
+function tohist(data, title)
+    Plot(
+        title=title,
+        config=(;
+            grid=NilD(),
+            xaxis=(; title="count"),
+            yaxis=(; tickvalues=bin_edges(data), title=""),
+        ),
+        y=bindata(data),
+        x=(value=countbin(data), scale_domain=(0, maximum(countbin(data)) + 2)),
+        graphic=data -> begin
+            w = let
+                u = sort(unique(data.y))
+                u[2] - u[1] - 1
+            end
+            ∑(i=:y) do row
+                S(:fillOpacity => 0.9, :fill => :steelblue) *
+                T(0, row.y[1])Bar(h=w, w=row.x[1], orientation=:h)
+            end(data)
+        end
+    )
+end
+t7_plts = map(x -> tohist(x[1], x[2]),
+    zip([t7_adm.toefl, t7_adm.rating, t7_adm.score], ["TOEFL", "RATING", "SCORE"]))
+t7_plts = vcat(t7_plts, t7_plt_accept)
+t7_plt = reduce((x, y) -> x → (T(10, 0), y), t7_plts)
+t7_gs = getmarkpath(Plot, t7_plt, G)
+t7_lines = mapreduce(+, 1:10) do i
+    pts = map(zip(t7_plts, [:toefl, :rating, :score, :accept], t7_gs)) do row
+        y = getscale(row[1], :y)(t7_adm[i, row[2]])
+        pos = row[3]([0.0, y])
+    end
+    S(:stroke => :orange)Line(pts)
+end
+t7_d = t7_plt + t7_lines
+
 cases = [
     "readme_diag1" => d1,
     "readme_diag2" => S(:fill => :white, :stroke => :black) * Circle(r=2) + d1,
@@ -1176,6 +1330,14 @@ cases = [
     "tutorial5_custom_legend" => t5_custom_legend,
     "tutorial5_frames_axes" => t5_frames_axes,
     "tutorial5_titled" => t5_titled,
+    "tutorial7_facet" => t7_facet,
+    "tutorial7_colored_facet" => t7_colored_facet,
+    "tutorial7_spec_facet" => t7_spec_facet,
+    "tutorial7_pies" => t7_pies,
+    "tutorial7_nested" => t7_nested,
+    "tutorial7_accept" => t7_plt_accept,
+    "tutorial7_hists" => t7_plt,
+    "tutorial7_integrated" => t7_d,
 ]
 
 dir = joinpath(@__DIR__, "ref")

@@ -15,6 +15,7 @@ import Test.Gallery.Moritz
 import Test.Gallery.Pca
 import Test.Tutorials.Expressiveness
 import Test.Tutorials.Customization
+import Test.Tutorials.Composite
 
 /-!
 # Golden test cases
@@ -511,7 +512,15 @@ def cases : List (String × 𝕋 Mark) := [
   ("tutorial5_face_legend", Tutorials.Customization.faceLegend),
   ("tutorial5_custom_legend", Tutorials.Customization.customLegend),
   ("tutorial5_frames_axes", Tutorials.Customization.framesAxes),
-  ("tutorial5_titled", Tutorials.Customization.titled)
+  ("tutorial5_titled", Tutorials.Customization.titled),
+  ("tutorial7_facet", Tutorials.Composite.facet),
+  ("tutorial7_colored_facet", Tutorials.Composite.coloredFacet),
+  ("tutorial7_spec_facet", Tutorials.Composite.specFacet),
+  ("tutorial7_pies", Tutorials.Composite.pies),
+  ("tutorial7_nested", Tutorials.Composite.nested),
+  ("tutorial7_accept", Tutorials.Expressiveness.plotD Tutorials.Composite.pltAccept),
+  ("tutorial7_hists", Tutorials.Composite.plt),
+  ("tutorial7_integrated", Tutorials.Composite.d)
 ]
 
 end Test.Golden

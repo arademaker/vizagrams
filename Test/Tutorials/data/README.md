@@ -10,3 +10,7 @@ compiled).
   data comes from the StatLib Datasets Archive (http://lib.stat.cmu.edu/datasets/), where it
   was distributed in 1982 for educational and scientific purposes; vega-datasets is under the
   BSD-3-Clause license.
+- `admissions.csv`: the random data of section 3 of tutorial 7, drawn by the tutorial's own
+  Julia code (`Random.seed!(4)`, then `toefl = 10randn(100) .+ 300`,
+  `rating = 10randn(100) .+ 100`, `score = 5rand(100) .+ 5`, `accept = rand([0,0,1],100)`),
+  with every number written out in full by `repr`.

@@ -45,7 +45,8 @@ BOLD_RIGHT_EDGE_CASES = ("legend_colorbar", "legend_categorical_size", "plot_dia
                          "gallery_groupedbar_h", "gallery_minard_march", "gallery_minard",
                          "gallery_moritz_scatter", "gallery_moritz_flowers",
                          "gallery_moritz_plants", "tutorial4_stacked_widths",
-                         "tutorial5_face_legend", "tutorial5_frames_axes", "tutorial5_titled")
+                         "tutorial5_face_legend", "tutorial5_frames_axes", "tutorial5_titled",
+                         "tutorial7_pies", "tutorial7_nested")
 # Cases with rotated text: Julia's envelope of a text looks at two of its corners only, so the
 # box of a text rotated by an angle that is not a multiple of 90° is too small
 # (DEVIATIONS.md, "Text envelopes use the four corners"). Lean's box must contain Julia's.
