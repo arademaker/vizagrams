@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Vizagrams
 import Test.Tutorials.Polar
+import Test.Gallery.FloatingBar
 
 /-!
 # Golden test cases
@@ -455,7 +456,8 @@ def cases : List (String × 𝕋 Mark) := [
   ("plot_pizza_labels", ((Tutorials.Polar.labelPlt : Mark) : 𝕋 Mark)),
   ("plot_replot", match replot1, replot2 with
     | .ok p1, .ok p2 => Marks.Plot.replot p1 p2
-    | _, _ => NilD)
+    | _, _ => NilD),
+  ("gallery_floatingbar", plotD Gallery.FloatingBar.plt)
 ]
 
 end Test.Golden
