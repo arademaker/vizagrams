@@ -26,7 +26,7 @@ namespace Test.BoxPlot
 /-! ## The plot of box plots -/
 
 /-- The box plots of `v` by `g`, with the columns `cols` too. -/
-def plt (cols : Array (String × DataTable.Column)) : Plot :=
+def plt (cols : Array (String × Channel)) : Plot :=
   match plot (#[("x", .of #["a", "a", "a", "b", "b", "b"]),
       ("y", .of #[1.0, 2, 3, 5, 6, 9])] ++ cols) (graphic := (({} : BoxPlot) : Mark)) with
   | .ok p => p
