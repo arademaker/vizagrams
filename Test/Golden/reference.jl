@@ -100,6 +100,28 @@ pie_labels = Plot(figsize=(300, 250), data=slices,
 rx = collect(0:0.5:10)
 replot1 = Plot(; x=rx, y=sin.(rx), graphic=Line())
 replot2 = Plot(; x=rx, y=cos.(sqrt.(rx)), color=cos.(sqrt.(rx)), graphic=Circle(; r=1))
+# the floating bars of the gallery (`docs/src/gallery/floatingbar.md`): the rows of
+# `weather.csv`, reshaped as by its DataFrames code (`stack`, then consecutive pairs by location)
+weather_labels = ["winter mean low", "annual mean low", "annual mean", "annual mean high",
+    "summer mean high"]
+weather = [("Ontario", [-9, 3, 8, 13, 27]), ("England", [3, 8, 12, 16, 24]),
+    ("Kentucky", [-3, 8, 14, 20, 30])]
+pairwise(l) = [(l[i], l[i + 1]) for i in 1:length(l)-1]
+weather_rows = [(location=loc, low_temp=t[1], high_temp=t[2], label_temp=l[1] * " | " * l[2])
+    for (loc, ts) in weather for (l, t) in zip(pairwise(weather_labels), pairwise(ts))]
+floatingbar = Plot(
+    config = (;yaxis=(;title="Temperature (°C)")),
+    data=StructArray(weather_rows),
+    x = :location,
+    y = (field=:high_temp,scale_domain=(-10,40), scale_range=(0,200)),
+    low_y = (field=:low_temp,scale_domain=(-10,40), scale_range=(0,200)),
+    color = (field=:label_temp,scale_range=["#F28E2B","#4E79A7","#FFBE7D","#A0CBE8"]),
+    graphic =
+        ∑() do row
+            S(:fill=>row.color,:stroke=>:white)*
+            Trail([[row.x,row.low_y],[row.x,row.y]],20)
+        end
+)
 sales = StructArray(k=["a", "a", "b", "b", "b", "c", "d", "d"],
     s=["p", "q", "p", "q", "r", "q", "p", "r"], v=[3.0, 5.0, 2.0, 4.0, 6.0, 7.0, 1.0, 8.0])
 plt = Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
@@ -290,6 +312,7 @@ cases = [
     "plot_pizza_slices" => pie_slices,
     "plot_pizza_labels" => pie_labels,
     "plot_replot" => replot(replot1, replot2),
+    "gallery_floatingbar" => floatingbar,
 ]
 
 dir = joinpath(@__DIR__, "ref")
