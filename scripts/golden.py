@@ -81,12 +81,24 @@ THRESHOLD_OVERRIDES = {"legend_categorical": 0.02, "plot_color_quantitative": 0.
 # floatingbar 0.64 / 1.90 (18.5); nightingale_polar 0.72 / 1.44 (12.2); nightingale_roses
 # 2.12 / 4.06 (16.0); nightingale 2.78 / 4.89 (15.8); hist_manual 0.20 / 1.08 (17.5);
 # minard_march 0.31 / 1.49 (21.9); minard 0.27 / 1.32 (21.2); moritz_scatter 0.56 / 2.93
-# (23.5); moritz_flowers 0.60 / 2.91 (24.1).
+# (23.5); moritz_flowers 0.60 / 2.91 (24.1). The tutorials (plots of the 392 cars, many
+# small circles and faces): tutorial4_scatter 0.24 / 1.08 (16.1); tutorial4_lines 0.22 / 1.06
+# (16.7); tutorial4_faces 0.60 / 3.16 (20.3); tutorial4_arrows 0.22 / 1.07 (15.6);
+# tutorial5_face_legend 0.62 / 3.27 (21.2); tutorial5_custom_legend 0.56 / 3.00 (21.0);
+# tutorial5_titled 0.17 / 1.13 (22.3); tutorial7_facet 0.44 / 2.10 (24.7);
+# tutorial7_colored_facet 0.44 / 2.10 (24.1); tutorial7_spec_facet 0.36 / 1.76 (21.9);
+# tutorial7_pies 0.41 / 1.67 (19.9).
 LINUX_THRESHOLD_OVERRIDES = {"gallery_floatingbar": 0.025, "gallery_nightingale_polar": 0.02,
                              "gallery_nightingale_roses": 0.05, "gallery_nightingale": 0.06,
                              "gallery_hist_manual": 0.015, "gallery_minard_march": 0.02,
                              "gallery_minard": 0.02, "gallery_moritz_scatter": 0.035,
-                             "gallery_moritz_flowers": 0.035}
+                             "gallery_moritz_flowers": 0.035,
+                             "tutorial4_scatter": 0.015, "tutorial4_lines": 0.015,
+                             "tutorial4_faces": 0.045, "tutorial4_arrows": 0.015,
+                             "tutorial5_face_legend": 0.045, "tutorial5_custom_legend": 0.04,
+                             "tutorial5_titled": 0.015, "tutorial7_facet": 0.03,
+                             "tutorial7_colored_facet": 0.03, "tutorial7_spec_facet": 0.025,
+                             "tutorial7_pies": 0.025}
 if sys.platform.startswith("linux"):
     THRESHOLD_OVERRIDES = {**THRESHOLD_OVERRIDES, **LINUX_THRESHOLD_OVERRIDES}
 
