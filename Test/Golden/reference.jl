@@ -122,6 +122,55 @@ floatingbar = Plot(
             Trail([[row.x,row.low_y],[row.x,row.y]],20)
         end
 )
+# the grouped bars of the gallery (`docs/src/gallery/groupedbar.md`), with a StructArray in
+# place of its DataFrame
+grouped_df = StructArray(
+    category = ["A", "A", "A", "B", "B", "B", "C", "C", "C"],
+    group = ["x", "y", "z", "x", "y", "z", "x", "y", "z"],
+    value = [0.1, 0.6, 0.9, 0.7, 0.2, 1.1, 0.6, 0.1, 0.2])
+groupedbar = Plot(
+    data=grouped_df,
+    encodings=(
+        x=(field=:category,),
+        y=(field=:value,),
+        color=(field=:group,datatype=:n),
+    ),
+    graphic =
+        ∑(i=:x,op=+,
+            ∑(i=:color,op=→,orderby=:color, descend=false,
+                data-> begin
+                w = 20
+                bars = ∑() do row
+                    S(:fill=>row[:color])Bar(h=row[:y],c=[row[:x],0], w = w)
+                end(data)
+                total_width = boundingwidth(bars)
+                T(-total_width/2-w/2,0)bars
+            end
+            )
+        )
+)
+groupedbar_h = Plot(
+    data=grouped_df,
+    figsize=(400,300),
+    encodings=(
+        x=(field=:value,),
+        y=(field=:category,),
+        color=(field=:group,datatype=:n),
+    ),
+    graphic =
+        ∑(i=:y,op=+,
+            ∑(i=:color,op=↑,orderby=:color, descend=false,
+                data-> begin
+                w = 20
+                bars = ∑() do row
+                    S(:fill=>row[:color])T(0,row[:y])R(-π/2)Bar(h=row[:x], w = w)
+                end(data)
+                total_height = boundingheight(bars)
+                T(0,-total_height/2-w/2)bars
+            end
+            )
+        )
+)
 sales = StructArray(k=["a", "a", "b", "b", "b", "c", "d", "d"],
     s=["p", "q", "p", "q", "r", "q", "p", "r"], v=[3.0, 5.0, 2.0, 4.0, 6.0, 7.0, 1.0, 8.0])
 plt = Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
@@ -313,6 +362,8 @@ cases = [
     "plot_pizza_labels" => pie_labels,
     "plot_replot" => replot(replot1, replot2),
     "gallery_floatingbar" => floatingbar,
+    "gallery_groupedbar" => groupedbar,
+    "gallery_groupedbar_h" => groupedbar_h,
 ]
 
 dir = joinpath(@__DIR__, "ref")

@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Vizagrams
 import Test.Tutorials.Polar
 import Test.Gallery.FloatingBar
+import Test.Gallery.GroupedBar
 
 /-!
 # Golden test cases
@@ -457,7 +458,9 @@ def cases : List (String × 𝕋 Mark) := [
   ("plot_replot", match replot1, replot2 with
     | .ok p1, .ok p2 => Marks.Plot.replot p1 p2
     | _, _ => NilD),
-  ("gallery_floatingbar", plotD Gallery.FloatingBar.plt)
+  ("gallery_floatingbar", plotD Gallery.FloatingBar.plt),
+  ("gallery_groupedbar", plotD Gallery.GroupedBar.plt),
+  ("gallery_groupedbar_h", plotD Gallery.GroupedBar.pltH)
 ]
 
 end Test.Golden
