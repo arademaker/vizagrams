@@ -780,7 +780,7 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   Julia, and the channels are read in order, so a function sees the columns added before it,
   as in Julia. Differences:
   - The options of a channel are fields of a structure, so their order does not matter
-    (fixes a Julia bug).
+    (fixes a Julia bug, reported upstream in Vizagrams.jl#112).
   - A range is an array (`.of #[1, 2, 3]`).
   - The function gets the row as a table of one row (as the rows of `∑`), and gives a value
     of one type for every row. A function computed from the whole table is
