@@ -198,4 +198,4 @@ tag := "tutorials"
 
 The tutorials go step by step from the basics of diagramming to more complex visualizations.
 
-{include 1 Docs.Tutorials.Basics}
+{include 2 Docs.Tutorials.Basics}

@@ -5,7 +5,7 @@ open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
 open Docs
 
-#doc (Manual) "1 - Diagramming Basics" =>
+#doc (Manual) "Diagramming Basics" =>
 %%%
 tag := "tutorial-basics"
 htmlSplit := .never
