@@ -92,9 +92,10 @@ def gdf : DataTable := .ofColumns! #[
 
 -- the table of DataFrames.jl: 36 groups, the first and the last
 #guard gdf.nrows == 36
-#guard firstStrs #[gdf] "Origin" == #["USA"] ∧ (num gdf "Horsepower_mean" - 166.95454545454547).abs < 1e-9
-#guard (gdf.get? 35 "Origin") == some (.string "Europe") ∧
-  ((gdf.get? 35 "Miles_per_Gallon_mean").bind number? |>.map (· - 34.36) |>.map Float.abs |>.getD 1) < 1e-9
+#guard firstStrs #[gdf] "Origin" == #["USA"]
+#guard (num gdf "Horsepower_mean" - 166.95454545454547).abs < 1e-9
+#guard (gdf.get? 35 "Origin") == some (.string "Europe")
+#guard ((nums gdf "Miles_per_Gallon_mean")[35]! - 34.36).abs < 1e-9
 
 /-- The encodings of the plots of `gdf`. -/
 def yearly : Array (String × PartialEncoding) :=
@@ -273,7 +274,8 @@ def totalBars : 𝕋 Mark := plotD <| Plot.of totals
   (∑ fun row =>
     let bar := ({ fill_color := some steelblue } : Style) *
       ((({ h := num row "y", c := ![num row "x", 0], w := 40 } : Bar) : Mark) : 𝕋 Mark)
-    let text : 𝕋 Mark := (({ text := toString (num row "text").round.toInt64 } : TextMark) : Mark)
+    let text : 𝕋 Mark :=
+      (({ text := toString (num row "text").round.toInt64 } : TextMark) : Mark)
     upBy bar (translate ![num row "x", 5]) text)
   {}
 
@@ -359,7 +361,8 @@ draw(plt; height=400)
 def white : Color := .rgb 1 1 1
 
 /-- White text. -/
-def whiteText (t : TextMark) : 𝕋 Mark := ({ fill_color := some white } : Style) * ((t : Mark) : 𝕋 Mark)
+def whiteText (t : TextMark) : 𝕋 Mark :=
+  ({ fill_color := some white } : Style) * ((t : Mark) : 𝕋 Mark)
 
 def stackedText : 𝕋 Mark := plotD <| Plot.of gdf₂
   (stackedEncodings.push ("text", { field := "Miles_per_Gallon_mean", scale := some .identity }))
