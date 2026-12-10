@@ -172,11 +172,13 @@ groupedbar_h = Plot(
         )
 )
 # Nightingale's rose diagrams of the gallery (`docs/src/gallery/nightingale.md`). The CSV files
-# (copied to Test/Gallery/data) have no quotes; they are read with `split` in place of CSV.jl.
+# (copied to Test/Gallery/data) have no commas inside fields; they are read with `split` in
+# place of CSV.jl.
 function readcsv(path)
     lines = filter(!isempty, readlines(path))
-    header = Symbol.(split(lines[1], ","))
-    rows = [split(l, ",") for l in lines[2:end]]
+    unquote(x) = strip(x, '"')
+    header = Symbol.(unquote.(split(lines[1], ",")))
+    rows = [unquote.(split(l, ",")) for l in lines[2:end]]
     parsecol(c) = all(x -> tryparse(Int, x) !== nothing, c) ? parse.(Int, c) :
         all(x -> tryparse(Float64, x) !== nothing, c) ? parse.(Float64, c) : String.(c)
     return StructArray(NamedTuple{Tuple(header)}(Tuple(parsecol([r[j] for r in rows])
@@ -460,6 +462,48 @@ penguins_4 = plot(penguins,
     end
     ))
 )
+# Minard's chart of the gallery (`docs/src/gallery/minard.md`), with the HistData tables of
+# Test/Gallery/data in place of RDatasets.jl
+minard_dir = joinpath(@__DIR__, "..", "Gallery", "data")
+troops = readcsv(joinpath(minard_dir, "Minard.troops.csv"))
+minard_temp = readcsv(joinpath(minard_dir, "Minard.temp.csv"))
+cities = readcsv(joinpath(minard_dir, "Minard.cities.csv"))
+minard_plt = Plot(
+    title="Minard",
+    config=(
+        xaxis=NilD(),
+        yaxis=(titleangle=π/2,),
+    ),
+    figsize=(1000,300),
+    data=troops,
+    encodings=(
+        x = (field = :Long,),
+        y = (field = :Lat,scale_domain=(53.8,56)),
+        color = (field = :Direction, datatype=:n, scale_range=["#bd9e39",:gray]),
+        detail = (field = :Group, datatype=:n),
+        size = (field=:Survivors, scale_range=(1,10)),
+    ),
+    graphic = ∑(i=:detail,∑(i=:color) do row
+        S(:fill=>row.color[1])Trail(pts=row.x ⊗ row.y,ws=row.size)
+    end)
+)
+cities_graphic = ∑() do row
+    T(minard_plt(row,:Long,:x),minard_plt(row,:Lat,:y))*TextMark(text=row.City)
+end(cities);
+plt_temp = Plot(
+    figsize=(1000,100),
+    config = (
+        ygrid=NilD(),
+        xaxis=(title="Logitude",),
+        yaxis=(title="Temperature",titleangle=π/2),
+        ),
+    data=minard_temp,
+    encodings=(
+        x = (field = :Long,scale = getscale(minard_plt,:x)),
+        y = (field = :Temp,),
+    ),
+    graphic = S(:stroke=>:black)Line() + S(:fill=>:black, :opacity=>1)Square(l=10)
+)
 sales = StructArray(k=["a", "a", "b", "b", "b", "c", "d", "d"],
     s=["p", "q", "p", "q", "r", "q", "p", "r"], v=[3.0, 5.0, 2.0, 4.0, 6.0, 7.0, 1.0, 8.0])
 plt = Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
@@ -669,6 +713,9 @@ cases = [
     "gallery_penguins_2" => penguins_2,
     "gallery_penguins_3" => penguins_3,
     "gallery_penguins_4" => penguins_4,
+    "gallery_minard_march" => minard_plt + cities_graphic,
+    "gallery_minard_temp" => plt_temp,
+    "gallery_minard" => (minard_plt + cities_graphic) ↓ plt_temp,
 ]
 
 dir = joinpath(@__DIR__, "ref")

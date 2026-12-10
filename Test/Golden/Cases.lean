@@ -10,6 +10,7 @@ import Test.Gallery.Nightingale
 import Test.Gallery.Histogram
 import Test.Gallery.BoxPlot
 import Test.Gallery.Penguins
+import Test.Gallery.Minard
 
 /-!
 # Golden test cases
@@ -480,7 +481,10 @@ def cases : List (String × 𝕋 Mark) := [
   ("gallery_penguins_1", plotD Gallery.Penguins.plt1),
   ("gallery_penguins_2", plotD Gallery.Penguins.plt2),
   ("gallery_penguins_3", plotD Gallery.Penguins.plt3),
-  ("gallery_penguins_4", plotD Gallery.Penguins.plt4)
+  ("gallery_penguins_4", plotD Gallery.Penguins.plt4),
+  ("gallery_minard_march", Gallery.Minard.march),
+  ("gallery_minard_temp", plotD Gallery.Minard.pltTemp),
+  ("gallery_minard", Gallery.Minard.full)
 ]
 
 end Test.Golden

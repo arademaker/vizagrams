@@ -12,3 +12,9 @@ are compiled).
   gallery's `dropmissing(df)`: 333 of the 344 rows remain. Horst AM, Hill AP, Gorman KB
   (2020). palmerpenguins: Palmer Archipelago (Antarctica) penguin data. Data originally
   published in Gorman KB, Williams TD, Fraser WR (2014), PLoS ONE 9(3):e90081.
+- `Minard.troops.csv`, `Minard.temp.csv`, `Minard.cities.csv`: the data of Minard's 1869 chart
+  of Napoleon's march on Russia (troops, temperatures and cities), as the gallery reads them
+  with `RDatasets.dataset("HistData", …)`: the tables of the R package HistData (Michael
+  Friendly), from `data/HistData/` of https://github.com/JuliaStats/RDatasets.jl.
+  `Minard.temp` and `Minard.cities` are its CSV files, uncompressed; `Minard.troops` is
+  stored there only as an R data file, written out as CSV with R's `write.csv`.
