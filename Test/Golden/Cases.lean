@@ -14,6 +14,7 @@ import Test.Gallery.Minard
 import Test.Gallery.Moritz
 import Test.Gallery.Pca
 import Test.Tutorials.Expressiveness
+import Test.Tutorials.Customization
 
 /-!
 # Golden test cases
@@ -506,7 +507,11 @@ def cases : List (String × 𝕋 Mark) := [
   ("tutorial4_total_bars", Tutorials.Expressiveness.totalBars),
   ("tutorial4_stacked", Tutorials.Expressiveness.stackedBars),
   ("tutorial4_stacked_text", Tutorials.Expressiveness.stackedText),
-  ("tutorial4_stacked_widths", Tutorials.Expressiveness.stackedWidths)
+  ("tutorial4_stacked_widths", Tutorials.Expressiveness.stackedWidths),
+  ("tutorial5_face_legend", Tutorials.Customization.faceLegend),
+  ("tutorial5_custom_legend", Tutorials.Customization.customLegend),
+  ("tutorial5_frames_axes", Tutorials.Customization.framesAxes),
+  ("tutorial5_titled", Tutorials.Customization.titled)
 ]
 
 end Test.Golden
