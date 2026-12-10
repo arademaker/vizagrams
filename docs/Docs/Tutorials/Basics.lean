@@ -47,13 +47,6 @@ pass another height in order to get either a smaller or larger figure.
 fig d₁ (height := 100)
 ```
 
-:::vizagramsJl
-```
-d = Circle()
-draw(d)
-draw(d, height=100, pad=20)
-```
-:::
 
 # Applying Transformations
 
@@ -92,14 +85,6 @@ fig (redBlue * square) (height := 100)
 fig (redBlue * (rotate (π / 4) * square)) (height := 100)
 ```
 
-:::vizagramsJl
-```
-d = Square()
-d = R(π/4)*Square()
-d = S(:fill=>:red,:stroke=>:blue,:strokeWidth=>2)*Square()
-d = S(:fill=>:red,:stroke=>:blue,:strokeWidth=>2)R(π/4)*Square()
-```
-:::
 
 # Combining Marks for more complex Diagrams
 
@@ -146,14 +131,6 @@ def line : 𝕋 Mark := (Prim.polyline #[![0, 0], ![3, 0], ![3, 3]] : Mark)
 fig (fill (.rgb 0 0 1) * shapes + translate ![2, -2] * (redLine * line)) (height := 100)
 ```
 
-:::vizagramsJl
-```
-d = S(:fill=>:blue)Circle() + S(:fill=>:red)RegularPolygon(n=3) + S(:fill=>:green)Square()
-d = T(3,0)Circle() + T(0,2)RegularPolygon(n=3) + R(π/10)U(2)Square()
-d = S(:fill=>:blue)*(T(3,0)Circle() + T(0,2)RegularPolygon(n=3) + R(π/10)U(2)Square()) +
-    T(2,-2)S(:stroke=>:red,:strokeWidth=>5)Line([[0,0],[3,0],[3,3]])
-```
-:::
 
 # Combining Diagrams
 
@@ -169,13 +146,6 @@ def e₂ : 𝕋 Mark := fill (.rgb 0 0 1) * shapes
 fig (e₁ + translate ![5, 0] * (rotate (π / 5) * e₂)) (height := 100)
 ```
 
-:::vizagramsJl
-```
-d1 = Circle() + T(2,0)*Circle()
-d2 = S(:fill=>:blue)*(T(3,0)Circle() + T(0,2)RegularPolygon(n=3) + R(π/10)U(2)Square())
-d  = d1 + T(5,0)R(π/5)*d2
-```
-:::
 
 # Stacking Diagrams
 
@@ -202,13 +172,6 @@ reduce the clutter. For example, let us stack several circles side by side with 
 fig ((List.replicate 4 circle).foldr (fun c d => c →[0.5] d) circle) (height := 100)
 ```
 
-:::vizagramsJl
-```
-d = Circle() → Circle() ↑ Square()
-d = Circle() → (T(0.5,0),Circle() → (T(0.5,0),Circle()))
-d = mapreduce(c->Circle(), (x,y)-> x → (T(0.5,0),y), 1:5)
-```
-:::
 
 # Text
 
@@ -243,19 +206,9 @@ def anchored (a : Anchor × String) : 𝕋 Mark := cross + text a.2 a.1
 fig ((anchors.map anchored).foldr (fun c d => c →[0.5] d) NilD) (height := 80)
 ```
 
-Vizagrams.jl can also write LaTeX formulas, with `TextMark(text=L"...")`. The Lean library does
-not have this yet: it would need a TeX math layout engine.
+LaTeX formulas, which Vizagrams.jl draws as text marks, are not supported yet: they need a
+TeX math layout engine.
 
-:::vizagramsJl
-```
-d = S(:fontFamily=>"Futura")TextMark(text="My Text",anchor=:c,fontsize=1)
-
-cross = Line([[-3,0],[3,0]]) + R(π/2)Line([[-3,0],[3,0]])
-anchors = [:c, :s, :n, :e, :w, :se, :sw, :ne, :nw]
-d = mapreduce(a ->cross + TextMark(text=uppercase("$a"),anchor=a,fontsize=1),
-    (x,y)-> x → (T(0.5,0),y),anchors)
-```
-:::
 
 # A Final Example
 
@@ -274,19 +227,6 @@ def sierpinski : Nat → 𝕋 Mark
 fig (sierpinski 5)
 ```
 
-:::vizagramsJl
-```
-function sierpinski(n)
-    if n == 0
-        return Polygon([(1,0), (0,0), (1/2, 1)])
-    else
-        t = sierpinski(n - 1)
-        return U(0.5) * (T(-1/2,0)t + T(0,1)t + T(1/2,0)t)
-    end
-end
-d = sierpinski(5)
-```
-:::
 
 ```lean -show
 end Docs.Tutorials.Basics

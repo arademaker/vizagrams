@@ -20,12 +20,11 @@ GitHub Pages on pushes to `main`.
 - `Docs/Tutorials/*.lean`: the tutorials of Vizagrams.jl.
 - `Docs/Viz.lean`: `fig d (height := h)`, the counterpart of Vizagrams.jl's
   `draw(d, height = h)`.
-- `Docs/VizBlock.lean`: the `viz` code block, which renders a figure as inline SVG, one
-  diagram unit per CSS pixel, and the `vizagramsJl` directive, which shows the Julia code of
-  the examples in a collapsed block.
+- `Docs/VizBlock.lean`: the `viz` code block, which shows the code of a figure, highlighted,
+  and renders the figure below it as inline SVG, one diagram unit per CSS pixel.
 
 A page is a `#doc (Manual)` module. Its `lean` code blocks are elaborated when the site is
-built, and a `viz` block evaluates a figure:
+built, and a `viz` block shows and evaluates a figure:
 
 ````
 ```lean
@@ -35,10 +34,4 @@ def square : 𝕋 Mark := (Prim.square 1 : Mark)
 ```viz
 fig (rotate (π / 4) * square) (height := 100)
 ```
-
-:::vizagramsJl
-```
-draw(R(π/4)*Square(), height=100)
-```
-:::
 ````
