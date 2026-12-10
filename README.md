@@ -79,13 +79,13 @@ Learn Vizagrams through hands-on tutorials in [Test/Tutorials](Test/Tutorials/):
 
 - **[DataVisualization.lean](docs/Docs/Tutorials/DataVisualization.lean)** (a page of the documentation site) - Tutorial 3 of Vizagrams.jl: plots of datasets, their encodings, and line and bar charts.
 
-- **[Expressiveness.lean](Test/Tutorials/Expressiveness.lean)** - Tutorial 4 of Vizagrams.jl: graphic expressions, from scatter and line plots to stacked bars with labels.
+- **[Expressiveness.lean](docs/Docs/Tutorials/Expressiveness.lean)** (a page of the documentation site) - Tutorial 4 of Vizagrams.jl: graphic expressions, from scatter and line plots to stacked bars with labels.
 
-- **[Customization.lean](Test/Tutorials/Customization.lean)** - Tutorial 5 of Vizagrams.jl: custom legends, frames, axes and titles.
+- **[Customization.lean](docs/Docs/Tutorials/Customization.lean)** (a page of the documentation site) - Tutorial 5 of Vizagrams.jl: custom legends, frames, axes and titles.
 
 - **[Polar.lean](Test/Tutorials/Polar.lean)** - Tutorial 6 of Vizagrams.jl: pie charts (with the `Pizza` mark and with `Slice`s) and radar plots in polar coordinates.
 
-- **[Composite.lean](Test/Tutorials/Composite.lean)** - Tutorial 7 of Vizagrams.jl: facets, plots inside plots, and plots joined by lines across their axes.
+- **[Composite.lean](docs/Docs/Tutorials/Composite.lean)** (a page of the documentation site) - Tutorial 7 of Vizagrams.jl: facets, plots inside plots, and plots joined by lines across their axes.
 
 ### Gallery
 

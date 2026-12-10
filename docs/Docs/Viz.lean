@@ -22,11 +22,13 @@ side and sizes it in `em` or in `%`, and Vizagrams diagrams are often only a few
 
 namespace Docs
 
-/-- The diagram `d`, drawn and scaled to be `height` units (pixels in a `viz` block) tall. -/
-def fig (d : FreeMonad.𝕋 GraphicalMark.Mark) (height : Float := 500) :
-    Illuminate.Diagram Illuminate.SVG :=
+/-- The diagram `d`, drawn and scaled to be `height` units (pixels in a `viz` block) tall, or
+`width` units wide when a width is given (Vizagrams.jl's `draw(d, width = w)`). -/
+def fig (d : FreeMonad.𝕋 GraphicalMark.Mark) (height : Float := 500)
+    (width : Option Float := none) : Illuminate.Diagram Illuminate.SVG :=
   let D := VizBackend.draw d
-  let h := D.height
-  if h > 0 then D.scale (height / h) else D
+  match width with
+  | some w => if D.width > 0 then D.scale (w / D.width) else D
+  | none => if D.height > 0 then D.scale (height / D.height) else D
 
 end Docs

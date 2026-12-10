@@ -13,11 +13,9 @@ import Test.Gallery.Penguins
 import Test.Gallery.Minard
 import Test.Gallery.Moritz
 import Test.Gallery.Pca
-import Test.Tutorials.Expressiveness
-import Test.Tutorials.Customization
-import Test.Tutorials.Composite
 import Docs.Tutorials.CustomMarks
 import Docs.Tutorials.DataVisualization
+import Docs.Tutorials.Composite
 
 /-!
 # Golden test cases
@@ -519,27 +517,27 @@ def cases : List (String × 𝕋 Mark) := [
   ("tutorial3_bars", Docs.Tutorials.DataVisualization.bars),
   ("tutorial3_stacked", Docs.Tutorials.DataVisualization.stackedBars),
   ("tutorial3_disasters", Docs.Tutorials.DataVisualization.disastersPlot),
-  ("tutorial4_scatter", Tutorials.Expressiveness.scatter),
-  ("tutorial4_lines", Tutorials.Expressiveness.lines),
-  ("tutorial4_faces", Tutorials.Expressiveness.faces),
-  ("tutorial4_arrows", Tutorials.Expressiveness.arrows),
-  ("tutorial4_areas", Tutorials.Expressiveness.areas),
-  ("tutorial4_total_bars", Tutorials.Expressiveness.totalBars),
-  ("tutorial4_stacked", Tutorials.Expressiveness.stackedBars),
-  ("tutorial4_stacked_text", Tutorials.Expressiveness.stackedText),
-  ("tutorial4_stacked_widths", Tutorials.Expressiveness.stackedWidths),
-  ("tutorial5_face_legend", Tutorials.Customization.faceLegend),
-  ("tutorial5_custom_legend", Tutorials.Customization.customLegend),
-  ("tutorial5_frames_axes", Tutorials.Customization.framesAxes),
-  ("tutorial5_titled", Tutorials.Customization.titled),
-  ("tutorial7_facet", Tutorials.Composite.facet),
-  ("tutorial7_colored_facet", Tutorials.Composite.coloredFacet),
-  ("tutorial7_spec_facet", Tutorials.Composite.specFacet),
-  ("tutorial7_pies", Tutorials.Composite.pies),
-  ("tutorial7_nested", Tutorials.Composite.nested),
-  ("tutorial7_accept", Tutorials.Expressiveness.plotD Tutorials.Composite.pltAccept),
-  ("tutorial7_hists", Tutorials.Composite.plt),
-  ("tutorial7_integrated", Tutorials.Composite.d)
+  ("tutorial4_scatter", Docs.Tutorials.Expressiveness.scatter),
+  ("tutorial4_lines", Docs.Tutorials.Expressiveness.lines),
+  ("tutorial4_faces", Docs.Tutorials.Expressiveness.faces),
+  ("tutorial4_arrows", Docs.Tutorials.Expressiveness.arrows),
+  ("tutorial4_areas", Docs.Tutorials.Expressiveness.areas),
+  ("tutorial4_total_bars", Docs.Tutorials.Expressiveness.totalBars),
+  ("tutorial4_stacked", Docs.Tutorials.Expressiveness.stackedBars),
+  ("tutorial4_stacked_text", Docs.Tutorials.Expressiveness.stackedText),
+  ("tutorial4_stacked_widths", Docs.Tutorials.Expressiveness.stackedWidths),
+  ("tutorial5_face_legend", Docs.Tutorials.Customization.faceLegend),
+  ("tutorial5_custom_legend", Docs.Tutorials.Customization.customLegend),
+  ("tutorial5_frames_axes", Docs.Tutorials.Customization.framesAxes),
+  ("tutorial5_titled", Docs.Tutorials.Customization.titled),
+  ("tutorial7_facet", Docs.Tutorials.Composite.facet),
+  ("tutorial7_colored_facet", Docs.Tutorials.Composite.coloredFacet),
+  ("tutorial7_spec_facet", Docs.Tutorials.Composite.specFacet),
+  ("tutorial7_pies", Docs.Tutorials.Composite.pies),
+  ("tutorial7_nested", Docs.Tutorials.Composite.nested),
+  ("tutorial7_accept", Docs.Tutorials.DataVisualization.plotD Docs.Tutorials.Composite.pltAccept),
+  ("tutorial7_hists", Docs.Tutorials.Composite.plt),
+  ("tutorial7_integrated", Docs.Tutorials.Composite.d)
 ]
 
 end Golden
