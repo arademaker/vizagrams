@@ -3,7 +3,7 @@ import Docs.Viz
 import Docs.Bib
 import Docs.Tutorials.Basics
 import Docs.Tutorials.CustomMarks
-import Test.Tutorials.DataVisualization
+import Docs.Tutorials.DataVisualization
 
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
@@ -102,7 +102,7 @@ htmlSplit := .never
 namespace Docs.Home
 open GraphicalMark GraphicalPrimitive FreeMonad LinearAlgebra Envelope Sty
 open Marks Plots Encodings
-open Tutorials.DataVisualization (cars plotD)
+open Docs.Tutorials.DataVisualization (cars plotD)
 ```
 
 Let us do some simple examples to illustrate how to use Vizagrams. We start with a simple
@@ -133,8 +133,9 @@ fig d'
 ```
 
 For plotting, we use the visualization grammar. If you have used
-[Vega-Lite](https://vega.github.io/vega-lite/), this might look familiar. `cars` is a table
-with a subset of the cars dataset of vega-datasets:
+[Vega-Lite](https://vega.github.io/vega-lite/), this might look familiar. `cars` is the table
+of the cars dataset of vega-datasets, read in {ref "tutorial-data-visualization"}[the tutorial on
+data visualization]:
 
 ```lean
 def plt : 𝕋 Mark := plotD <| Plot.of cars
@@ -197,3 +198,5 @@ The tutorials go step by step from the basics of diagramming to more complex vis
 {include 2 Docs.Tutorials.Basics}
 
 {include 2 Docs.Tutorials.CustomMarks}
+
+{include 2 Docs.Tutorials.DataVisualization}

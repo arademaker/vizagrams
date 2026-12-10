@@ -567,20 +567,22 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 ### Tutorial datasets: made-up `disasters` (limitation, to be revisited)
 - **Julia:** the tutorial "3 - Basics of Data Visualization" reads the `cars` and
   `disasters` datasets with VegaDatasets.jl, whole.
-- **Lean:** the datasets are written in the tutorial, since the build cannot download them.
-  - `cars` is a subset of vega-datasets' copy, two cars for each year and origin. Its source,
-    the StatLib Datasets Archive, distributed it for educational and scientific purposes.
+- **Lean:** the build cannot download the datasets.
+  - `cars` is vega-datasets' copy without its rows with a missing value
+    (`docs/Docs/Tutorials/data/cars.csv`, see the README there). Its source, the StatLib
+    Datasets Archive, distributed it for educational and scientific purposes.
   - `disasters` is replaced by made-up numbers of the same shape (a kind of disaster, a year,
     a number of deaths). Its source is EM-DAT (CRED, UCLouvain), processed by Our World in
     Data: vega-datasets lists EM-DAT's terms of use, which restrict redistribution, and
     Our World in Data's CC-BY-4.0. So the "Disasters" plot of the tutorial does not look
     like the one of Julia's documentation.
   - With the real rows of the years that are multiples of 10, the drawing was checked
-    against Vizagrams.jl's on the same rows, and matched.
+    against Vizagrams.jl's on the same rows, and matched. The golden case
+    `tutorial3_disasters` checks it against Vizagrams.jl on the made-up numbers.
 - **To decide:** keep the made-up numbers, add the real dataset to the repository with its
   attribution if its terms allow it, or read a CSV downloaded by whoever builds the
   tutorial.
-- **Where:** `Test/Tutorials/DataVisualization.lean` (`disasters`).
+- **Where:** `docs/Docs/Tutorials/DataVisualization.lean` (`cars`, `disasters`).
 
 ## Graphic expressions (thesis §4.7.2)
 

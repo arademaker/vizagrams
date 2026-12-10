@@ -44,7 +44,8 @@ BOLD_RIGHT_EDGE_CASES = ("legend_colorbar", "legend_categorical_size", "plot_dia
                          "plot_color_quantitative", "plot_color_ordinal", "gallery_groupedbar",
                          "gallery_groupedbar_h", "gallery_minard_march", "gallery_minard",
                          "gallery_moritz_scatter", "gallery_moritz_flowers",
-                         "gallery_moritz_plants", "tutorial4_stacked_widths",
+                         "gallery_moritz_plants", "tutorial3_spec", "tutorial3_disasters",
+                         "tutorial4_stacked_widths",
                          "tutorial5_face_legend", "tutorial5_frames_axes", "tutorial5_titled",
                          "tutorial7_pies", "tutorial7_nested")
 # Cases with rotated text: Julia's envelope of a text looks at two of its corners only, so the
@@ -82,7 +83,9 @@ THRESHOLD_OVERRIDES = {"legend_categorical": 0.02, "plot_color_quantitative": 0.
 # 2.12 / 4.06 (16.0); nightingale 2.78 / 4.89 (15.8); hist_manual 0.20 / 1.08 (17.5);
 # minard_march 0.31 / 1.49 (21.9); minard 0.27 / 1.32 (21.2); moritz_scatter 0.56 / 2.93
 # (23.5); moritz_flowers 0.60 / 2.91 (24.1). The tutorials (plots of the 392 cars, many
-# small circles and faces): tutorial4_scatter 0.24 / 1.08 (16.1); tutorial4_lines 0.22 / 1.06
+# small circles and faces): tutorial3_scatter 0.30 / 2.22 (19.9); tutorial3_spec 0.41 / 3.23
+# (23.8); tutorial3_lines 0.23 / 1.08 (17.8); tutorial3_lines_squares 0.27 / 1.16 (20.1);
+# tutorial4_scatter 0.24 / 1.08 (16.1); tutorial4_lines 0.22 / 1.06
 # (16.7); tutorial4_faces 0.60 / 3.16 (20.3); tutorial4_arrows 0.22 / 1.07 (15.6);
 # tutorial5_face_legend 0.62 / 3.27 (21.2); tutorial5_custom_legend 0.56 / 3.00 (21.0);
 # tutorial5_titled 0.17 / 1.13 (22.3); tutorial7_facet 0.44 / 2.10 (24.7);
@@ -93,6 +96,8 @@ LINUX_THRESHOLD_OVERRIDES = {"gallery_floatingbar": 0.025, "gallery_nightingale_
                              "gallery_hist_manual": 0.015, "gallery_minard_march": 0.02,
                              "gallery_minard": 0.02, "gallery_moritz_scatter": 0.035,
                              "gallery_moritz_flowers": 0.035,
+                             "tutorial3_scatter": 0.03, "tutorial3_spec": 0.04,
+                             "tutorial3_lines": 0.015, "tutorial3_lines_squares": 0.015,
                              "tutorial4_scatter": 0.015, "tutorial4_lines": 0.015,
                              "tutorial4_faces": 0.045, "tutorial4_arrows": 0.015,
                              "tutorial5_face_legend": 0.045, "tutorial5_custom_legend": 0.04,

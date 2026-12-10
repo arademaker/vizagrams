@@ -17,6 +17,7 @@ import Test.Tutorials.Expressiveness
 import Test.Tutorials.Customization
 import Test.Tutorials.Composite
 import Docs.Tutorials.CustomMarks
+import Docs.Tutorials.DataVisualization
 
 /-!
 # Golden test cases
@@ -507,6 +508,17 @@ def cases : List (String × 𝕋 Mark) := [
   ("tutorial2_combined", Docs.Tutorials.CustomMarks.combined),
   ("tutorial2_trees", Docs.Tutorials.CustomMarks.tree 2 → Docs.Tutorials.CustomMarks.tree 4),
   ("tutorial2_forest", ((({ n := 50 } : Docs.Tutorials.CustomMarks.Forest) : Mark) : 𝕋 Mark)),
+  -- tutorial 3, from its page (`Docs/Tutorials/DataVisualization.lean`)
+  ("tutorial3_random", Docs.Tutorials.DataVisualization.plt),
+  -- not `d`: its plots are placed by the width of the bold titles, which Julia measures with
+  -- the regular font (DEVIATIONS.md, "Text is measured with Adobe's font metrics")
+  ("tutorial3_scatter", Docs.Tutorials.DataVisualization.plt₂),
+  ("tutorial3_spec", Docs.Tutorials.DataVisualization.p),
+  ("tutorial3_lines", Docs.Tutorials.DataVisualization.lines),
+  ("tutorial3_lines_squares", Docs.Tutorials.DataVisualization.linesSquares),
+  ("tutorial3_bars", Docs.Tutorials.DataVisualization.bars),
+  ("tutorial3_stacked", Docs.Tutorials.DataVisualization.stackedBars),
+  ("tutorial3_disasters", Docs.Tutorials.DataVisualization.disastersPlot),
   ("tutorial4_scatter", Tutorials.Expressiveness.scatter),
   ("tutorial4_lines", Tutorials.Expressiveness.lines),
   ("tutorial4_faces", Tutorials.Expressiveness.faces),

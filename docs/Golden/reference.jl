@@ -712,8 +712,8 @@ pca_py = getscale(pca_plt, :y)(pcaeq(2.5))
 pca_viz = pca_plt_line + T(pca_px, pca_py)R(-π / 2 + pca_ang)U(pca_rel)T(-pca_hbb, 0)pca_hist
 
 # Tutorial 4 (`docs/src/tutorials/4_expressiveness.md`), with the cars dataset of VegaDatasets.jl
-# without its rows with missing values, as Test/Tutorials/data/cars.csv.
-t_cars = DataFrame(readcsv(joinpath(@__DIR__, "..", "..", "Test", "Tutorials", "data", "cars.csv")))
+# without its rows with missing values, as docs/Docs/Tutorials/data/cars.csv.
+t_cars = DataFrame(readcsv(joinpath(@__DIR__, "..", "Docs", "Tutorials", "data", "cars.csv")))
 t4_gdf = combine(groupby(t_cars, [:Year, :Origin]), :Horsepower => mean, :Miles_per_Gallon => mean)
 t4_scatter = Plot(
     config=(xaxis=(ticktextangle=π / 2,),),
@@ -953,7 +953,7 @@ t5_titled = t5_titled_plt ↑ t5_title
 # Tutorial 7 (`docs/src/tutorials/7_composite.md`), with the cars of tutorial 4, the year as a
 # number. `sort(countmap(…))` needs OrderedCollections, which defines it as
 # `OrderedDict(sort!(collect(d)))`: the sorted pairs are used here. `x=(field=:Cylinders)` is
-# `x=:Cylinders`. The random data of section 3 is read from Test/Tutorials/data/admissions.csv,
+# `x=:Cylinders`. The random data of section 3 is read from docs/Docs/Tutorials/data/admissions.csv,
 # written by the tutorial's code.
 t7_df = copy(t_cars)
 t7_df[!, :Year] = map(x -> parse(Int, x[3:4]), t7_df.Year)
@@ -1054,7 +1054,7 @@ t7_nested = Plot(
         end
     )
 )
-t7_adm = DataFrame(readcsv(joinpath(@__DIR__, "..", "..", "Test", "Tutorials", "data", "admissions.csv")))
+t7_adm = DataFrame(readcsv(joinpath(@__DIR__, "..", "Docs", "Tutorials", "data", "admissions.csv")))
 t7_plt_accept = Plot(
     title="Acceptance",
     config=(; grid=NilD(),
@@ -1140,6 +1140,101 @@ t2_faces = Face() →
 t2_combined = Face(smile=0.5) +
     mapreduce(a -> R(a)Arrow(pts=[[1, 0], [2, 0]], headsize=a / 10), +, 0:π/10:π) +
     S(:fill => :grey)T(0, -1.5) * Rectangle(h=1, w=2)
+
+# tutorial 3, "Basics of Data Visualization" (docs/src/tutorials/3_datavisualization.md),
+# with the cars dataset of tutorial 4 (`t_cars`, `t4_gdf`); the `disasters` dataset is
+# replaced by the made-up numbers of the page `docs/Docs/Tutorials/DataVisualization.lean`
+Random.seed!(4)
+t3_plt = plot(x=rand(10), y=rand(10))
+t3_d1 = t3_plt↑S(:fontWeight => :bold)TextMark(; text="This is my plot", anchor=:e, fontsize=14)
+t3_d2 =
+    R(π / 5) * (
+        t3_plt↑(
+            S(:fontWeight => :bold) *
+            TextMark(; text="This is my plot rotated", anchor=:e, fontsize=14)
+        )
+    )
+t3_d = t3_d1 → (T(50, 0), t3_d2)
+# `t3_d` is not a case: its plots are placed by the width of the bold titles, which Julia
+# measures with the regular font (DEVIATIONS.md, "Text is measured with Adobe's font
+# metrics"), so the rotated plot is about 8 units to the left of where Lean puts it.
+t3_scatter = Plot(
+    data=t_cars,
+    encodings=(
+        x=(field=:Horsepower,),
+        y=(field=:Miles_per_Gallon,),
+        color=(field=:Origin,)
+    ),
+    graphic=Circle(r=5)
+)
+t3_spec = Plot(
+    title="Plot",
+    figsize=(500, 300),
+    config=(
+        xgrid=(flag=true,),
+        ygrid=(flag=true,)
+    ),
+    data=t_cars,
+    encodings=(
+        x=(field=:Horsepower, datatype=:q),
+        y=(field=:Miles_per_Gallon,),
+        color=(field=:Acceleration, scale_range=(:red, :blue)),
+        size=(field=:Cylinders, datatype=:o, scale_range=(1, 3)),
+    ),
+    graphic=S(:stroke => :black)Circle(r=3)
+)
+t3_yearly(graphic) = Plot(
+    config=(xaxis=(ticktextangle=π / 2,),),
+    data=t4_gdf,
+    encodings=(
+        x=(field=:Year,),
+        y=(field=:Horsepower_mean,),
+        color=(field=:Origin,),
+    ),
+    graphic=graphic
+)
+t3_lines = t3_yearly(S(:strokeWidth => 4)Line())
+t3_lines_squares = t3_yearly(S(:strokeWidth => 4)Line() + S(:opacity => 1)Square(l=10))
+t3_bars = Plot(
+    config=(xaxis=(ticktextangle=π / 2,),),
+    data=t4_gdf,
+    encodings=(
+        x=(field=:Year,),
+        y=(field=:Horsepower_mean,),
+    ),
+    graphic=S(:fill => :steelblue)Bar(w=20)
+)
+t3_stacked = Plot(
+    config=(xaxis=(ticktextangle=π / 2,),),
+    data=t4_gdf,
+    encodings=(
+        x=(field=:Year,),
+        y=(field=:Horsepower_mean, scale_domain=(0, 400)),
+        color=(field=:Origin,),
+    ),
+    graphic=S(:stroke => :black)Bar(w=20)
+)
+t3_kinds = ["Drought", "Earthquake", "Epidemic", "Extreme temperature", "Extreme weather",
+    "Flood", "Landslide", "Mass movement (dry)", "Volcanic activity", "Wildfire"]
+t3_rows = [(t3_kinds[i+1], 1900 + 10j, ((i * 7 + j * 13) % 10 + 1)^3 * 1000)
+           for i in 0:9 for j in 0:11 if (i + j) % 3 != 0]
+disasters = DataFrame(Entity=first.(t3_rows), Year=getindex.(t3_rows, 2),
+    Deaths=last.(t3_rows))
+t3_disasters = Plot(
+    title="Disasters",
+    config=(
+        grid=NilD(),
+    ),
+    figsize=(500, 400),
+    data=disasters,
+    encodings=(
+        x=(field=:Year, datatype=:q, scale_domain=(1900, 2017)),
+        y=(field=:Entity, datatype=:n, scale_domain=unique(sort(disasters.Entity, rev=true))),
+        color=(field=:Entity, legend=(flag=false,)),
+        size=(field=:Deaths, datatype=:q, scale_domain=(0, maximum(disasters.Deaths)), scale_range=(2, 30))
+    ),
+    graphic=S(:stroke => :black, :opacity => 0.8)Circle()
+)
 
 cases = [
     "readme_diag1" => d1,
@@ -1359,6 +1454,14 @@ cases = [
     "tutorial2_combined" => t2_combined,
     "tutorial2_trees" => Tree(h=2) → Tree(h=4),
     "tutorial2_forest" => Forest(50),
+    "tutorial3_random" => t3_plt,
+    "tutorial3_scatter" => t3_scatter,
+    "tutorial3_spec" => t3_spec,
+    "tutorial3_lines" => t3_lines,
+    "tutorial3_lines_squares" => t3_lines_squares,
+    "tutorial3_bars" => t3_bars,
+    "tutorial3_stacked" => t3_stacked,
+    "tutorial3_disasters" => t3_disasters,
     "tutorial4_scatter" => t4_scatter,
     "tutorial4_lines" => t4_lines,
     "tutorial4_faces" => t4_faces,
