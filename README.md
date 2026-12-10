@@ -75,7 +75,7 @@ Learn Vizagrams through hands-on tutorials in [Test/Tutorials](Test/Tutorials/):
 
 - **[Basics.lean](docs/Docs/Tutorials/Basics.lean)** (a page of the documentation site) - Introduction to drawing simple diagrams, applying transformations, composition operations, and basic layout techniques.
 
-- **[Custommarks.lean](Test/Tutorials/Custommarks.lean)** - Advanced tutorial on creating custom graphical marks by giving their `ζ` (a `MarkZeta` instance). Includes examples like creating custom arrow marks, and the library's `Face` mark.
+- **[CustomMarks.lean](docs/Docs/Tutorials/CustomMarks.lean)** (a page of the documentation site) - Tutorial 2 of Vizagrams.jl: the library's marks (`Arrow`, `Face`) and custom marks, given by their `ζ` (a `MarkZeta` instance), such as a tree and a forest of trees.
 
 - **[DataVisualization.lean](Test/Tutorials/DataVisualization.lean)** - Tutorial 3 of Vizagrams.jl: plots of datasets, their encodings, and line and bar charts.
 

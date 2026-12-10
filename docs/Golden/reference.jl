@@ -1104,6 +1104,43 @@ t7_lines = mapreduce(+, 1:10) do i
 end
 t7_d = t7_plt + t7_lines
 
+# tutorial 2, "Working with Graphical Marks" (docs/src/tutorials/2_custommarks.md)
+import Vizagrams: ζ
+struct Tree <: Mark
+    h
+end
+Tree(; h=2) = Tree(h)
+function ζ(tree::Tree)
+    height = tree.h
+    trunk = S(:fill => :brown)T(0, height / 2) * Rectangle(h=height, w=0.5)
+    angles = collect(0:0.7:2π)
+    leaves = S(:fill => :green) * (
+        Circle(r=0.5) +
+        mapreduce(x -> T(cos(x) * (0.5), sin(x) * (0.5))Circle(r=0.3), +, angles)
+    )
+    return trunk + T(0, height)leaves
+end
+struct Forest <: Mark
+    n
+end
+Forest(; n=2) = Forest(n)
+function ζ(m::Forest)
+    Random.seed!(4)
+    n = m.n
+    pos = 2 .* rand(n, 2) .- 1
+    pos = pos[sortperm(pos[:, 2], rev=true), :]
+    trees = mapreduce(x -> T(x...)U(0.1) * Tree(), +, eachrow(pos))
+    return trees + S(:fillOpacity => 0.1) * (Square(l=2.5))
+end
+t2_faces = Face() →
+    Face(eyestyle=S(:fill => :red)) →
+    Face(smile=1) →
+    Face(smilestyle=S(:strokeDasharray => 2), smile=-1) →
+    Face(headstyle=S(:fill => :grey))
+t2_combined = Face(smile=0.5) +
+    mapreduce(a -> R(a)Arrow(pts=[[1, 0], [2, 0]], headsize=a / 10), +, 0:π/10:π) +
+    S(:fill => :grey)T(0, -1.5) * Rectangle(h=1, w=2)
+
 cases = [
     "readme_diag1" => d1,
     "readme_diag2" => S(:fill => :white, :stroke => :black) * Circle(r=2) + d1,
@@ -1317,6 +1354,11 @@ cases = [
     "gallery_pca_line" => pca_plt_line,
     "gallery_pca_hist" => pca_hist,
     "gallery_pca" => pca_viz,
+    "tutorial2_arrow" => Arrow(),
+    "tutorial2_faces" => t2_faces,
+    "tutorial2_combined" => t2_combined,
+    "tutorial2_trees" => Tree(h=2) → Tree(h=4),
+    "tutorial2_forest" => Forest(50),
     "tutorial4_scatter" => t4_scatter,
     "tutorial4_lines" => t4_lines,
     "tutorial4_faces" => t4_faces,

@@ -767,7 +767,7 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
     off it, as `"none"` does in Julia.
 - **Where:** `Vizagrams/Marks/Face.lean`. Tests: `Test/Validation/Face.lean`; against Julia
   `Test/Reference/Face.lean` (from `Test/Reference/face.jl`), golden case `face_default`;
-  tutorial 2 (`Test/Tutorials/Custommarks.lean`).
+  tutorial 2 (`docs/Docs/Tutorials/CustomMarks.lean`), golden case `tutorial2_faces`.
 
 ### Pizzas (deliberate)
 - **Julia:** `Pizza(; angles, colors, rmajor, rminor, …)` fails when `colors`, or `rmajor` and
