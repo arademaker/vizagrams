@@ -81,6 +81,22 @@ Learn Vizagrams through hands-on tutorials in [Test/Tutorials](Test/Tutorials/):
 
 - **[Polar.lean](Test/Tutorials/Polar.lean)** - Tutorial 6 of Vizagrams.jl: pie charts (with the `Pizza` mark and with `Slice`s) and radar plots in polar coordinates.
 
+### Gallery
+
+[Test/Gallery](Test/Gallery/) ports the gallery of Vizagrams.jl, one file per page, each with
+the Julia code it follows in comments. The data they read, and its sources and licenses, are in
+[Test/Gallery/data](Test/Gallery/data/README.md).
+
+- **[FloatingBar.lean](Test/Gallery/FloatingBar.lean)** - Floating bars of temperature ranges, drawn with `Trail`s.
+- **[GroupedBar.lean](Test/Gallery/GroupedBar.lean)** - Grouped bar charts, vertical and horizontal, by nesting graphic expressions.
+- **[Nightingale.lean](Test/Gallery/Nightingale.lean)** - Florence Nightingale's rose diagrams in polar coordinates.
+- **[Histogram.lean](Test/Gallery/Histogram.lean)** - Histograms: the `Hist` mark, bar charts of binned data, and counts on the bars.
+- **[BoxPlot.lean](Test/Gallery/BoxPlot.lean)** - Box plots, with a custom mark and the library's `BoxPlot`.
+- **[Penguins.lean](Test/Gallery/Penguins.lean)** - The Palmer penguins, with a custom penguin bill mark.
+- **[Minard.lean](Test/Gallery/Minard.lean)** - Minard's chart of Napoleon's march on Russia.
+- **[Moritz.lean](Test/Gallery/Moritz.lean)** - The OECD Better Life Index as flowers (after Moritz Stefaner), with petal, flower, stem and plant marks.
+- **[Pca.lean](Test/Gallery/Pca.lean)** - A scatter plot with its principal component and the histogram of the errors, rotated onto the line.
+
 ## Building and Testing
 
 The only dependency is [Illuminate](https://github.com/leanprover/illuminate). The
@@ -89,7 +105,7 @@ repository defines three lake libraries, all built by default:
 - `Vizagrams` (`Vizagrams/`) — the library itself; it contains no tests.
 - `VizagramsTest` (`Test/`) — the test suite. `Test/Validation/` holds one file per
   library module with `#guard` assertions; a failing `#guard` is a compile error.
-  `Test/Tutorials/` holds the tutorials. `Test/Golden/` compares the rendering with
+  `Test/Tutorials/` holds the tutorials and `Test/Gallery/` the gallery. `Test/Golden/` compares the rendering with
   Vizagrams.jl (see [Test/Golden/README.md](Test/Golden/README.md)), and `Test/Reference/`
   holds `#guard`s generated from Vizagrams.jl for numeric code such as ticks (see
   [Test/Reference/README.md](Test/Reference/README.md)).

@@ -70,6 +70,23 @@ CONTAINING_BBOX_CASES = ("gallery_nightingale_roses", "gallery_nightingale")
 THRESHOLD_OVERRIDES = {"legend_categorical": 0.02, "plot_color_quantitative": 0.02,
                        "plot_pizza_slices": 0.025, "plot_replot": 0.02,
                        "gallery_nightingale_roses": 0.03, "gallery_nightingale": 0.035}
+# Thresholds used on Linux only (the CI runner, `scripts/golden-linux.sh`), for gallery plots
+# whose thin lines (grid lines of 0.8 px, dotted on the dashed grid of `gallery_floatingbar`),
+# small or rotated text and many small circles are drawn differently by the Linux librsvg and
+# Nimbus Sans: more pixels differ than on macOS, where the thresholds above stay strict
+# (a single threshold for both would let the shifted copy of the roses, 5.4% on macOS, pass).
+# Percentages of differing pixels on macOS / Linux, and of the shifted copy on Linux:
+# floatingbar 0.64 / 1.90 (18.5); nightingale_polar 0.72 / 1.44 (12.2); nightingale_roses
+# 2.12 / 4.06 (16.0); nightingale 2.78 / 4.89 (15.8); hist_manual 0.20 / 1.08 (17.5);
+# minard_march 0.31 / 1.49 (21.9); minard 0.27 / 1.32 (21.2); moritz_scatter 0.56 / 2.93
+# (23.5); moritz_flowers 0.60 / 2.91 (24.1).
+LINUX_THRESHOLD_OVERRIDES = {"gallery_floatingbar": 0.025, "gallery_nightingale_polar": 0.02,
+                             "gallery_nightingale_roses": 0.05, "gallery_nightingale": 0.06,
+                             "gallery_hist_manual": 0.015, "gallery_minard_march": 0.02,
+                             "gallery_minard": 0.02, "gallery_moritz_scatter": 0.035,
+                             "gallery_moritz_flowers": 0.035}
+if sys.platform.startswith("linux"):
+    THRESHOLD_OVERRIDES = {**THRESHOLD_OVERRIDES, **LINUX_THRESHOLD_OVERRIDES}
 
 # ImageMagick 7 has one `magick` command; version 6 (Ubuntu) has `compare` and `convert`.
 IM7 = shutil.which("magick") is not None
