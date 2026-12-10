@@ -4,6 +4,9 @@ import Docs.Bib
 import Docs.Tutorials.Basics
 import Docs.Tutorials.CustomMarks
 import Docs.Tutorials.DataVisualization
+import Docs.Tutorials.Expressiveness
+import Docs.Tutorials.Customization
+import Docs.Tutorials.Composite
 
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
@@ -200,3 +203,9 @@ The tutorials go step by step from the basics of diagramming to more complex vis
 {include 2 Docs.Tutorials.CustomMarks}
 
 {include 2 Docs.Tutorials.DataVisualization}
+
+{include 2 Docs.Tutorials.Expressiveness}
+
+{include 2 Docs.Tutorials.Customization}
+
+{include 2 Docs.Tutorials.Composite}

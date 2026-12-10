@@ -252,7 +252,7 @@ the first copy's gradient, so the second copy's points are ignored. Give each co
 - **Lean:** the four operators have one precedence and group to the right, so
   `a ↓ b → c` is `a ↓ (b → c)`: write the parentheses. There is no pair form; the tutorials
   write `beside(d1, d2, v; h, g)` with `envelope_position_marks`
-  (`Test/Tutorials/Customization.lean`, `beside`).
+  (`docs/Docs/Tutorials/Customization.lean`, `beside`).
 - **Where:** `Vizagrams/Envelope.lean`. Tests: golden case `tutorial5_custom_legend`.
 
 ## Guides

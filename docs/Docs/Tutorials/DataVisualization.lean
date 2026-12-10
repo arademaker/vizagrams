@@ -251,9 +251,6 @@ fig linesSquares
 Vizagrams also has default behavior for marks such as bars.
 
 ```lean
-/-- CSS `steelblue`, `rgb(70, 130, 180)`. -/
-def steelblue : Color := .rgb (70 / 255) (130 / 255) (180 / 255)
-
 def bar (b : Bar) : 𝕋 Mark := ((b : Mark) : 𝕋 Mark)
 
 def bars : 𝕋 Mark := plotD <| Plot.of gdf
