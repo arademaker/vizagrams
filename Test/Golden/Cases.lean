@@ -6,6 +6,7 @@ import Vizagrams
 import Test.Tutorials.Polar
 import Test.Gallery.FloatingBar
 import Test.Gallery.GroupedBar
+import Test.Gallery.Nightingale
 
 /-!
 # Golden test cases
@@ -460,7 +461,10 @@ def cases : List (String × 𝕋 Mark) := [
     | _, _ => NilD),
   ("gallery_floatingbar", plotD Gallery.FloatingBar.plt),
   ("gallery_groupedbar", plotD Gallery.GroupedBar.plt),
-  ("gallery_groupedbar_h", plotD Gallery.GroupedBar.pltH)
+  ("gallery_groupedbar_h", plotD Gallery.GroupedBar.pltH),
+  ("gallery_nightingale_polar", plotD Gallery.Nightingale.plt),
+  ("gallery_nightingale_roses", Gallery.Nightingale.roses),
+  ("gallery_nightingale", Gallery.Nightingale.d)
 ]
 
 end Test.Golden
