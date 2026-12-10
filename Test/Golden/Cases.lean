@@ -8,6 +8,8 @@ import Test.Gallery.FloatingBar
 import Test.Gallery.GroupedBar
 import Test.Gallery.Nightingale
 import Test.Gallery.Histogram
+import Test.Gallery.BoxPlot
+import Test.Gallery.Penguins
 
 /-!
 # Golden test cases
@@ -470,7 +472,15 @@ def cases : List (String × 𝕋 Mark) := [
   ("gallery_hist_text", plotD Gallery.Histogram.histText),
   ("gallery_hist_bars", plotD Gallery.Histogram.histBars),
   ("gallery_hist_manual", plotD Gallery.Histogram.histManual),
-  ("gallery_hist2", plotD Gallery.Histogram.hist2)
+  ("gallery_hist2", plotD Gallery.Histogram.hist2),
+  ("gallery_boxplot", plotD Gallery.BoxPlot.plt),
+  ("gallery_boxplot_mark", plotD Gallery.BoxPlot.pltMark),
+  ("gallery_boxplot_h", plotD Gallery.BoxPlot.pltH),
+  ("gallery_penguin", Gallery.Penguins.penguin),
+  ("gallery_penguins_1", plotD Gallery.Penguins.plt1),
+  ("gallery_penguins_2", plotD Gallery.Penguins.plt2),
+  ("gallery_penguins_3", plotD Gallery.Penguins.plt3),
+  ("gallery_penguins_4", plotD Gallery.Penguins.plt4)
 ]
 
 end Test.Golden
