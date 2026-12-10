@@ -711,6 +711,163 @@ pca_px = getscale(pca_plt, :x)(2.5)
 pca_py = getscale(pca_plt, :y)(pcaeq(2.5))
 pca_viz = pca_plt_line + T(pca_px, pca_py)R(-π / 2 + pca_ang)U(pca_rel)T(-pca_hbb, 0)pca_hist
 
+# Tutorial 4 (`docs/src/tutorials/4_expressiveness.md`), with the cars dataset of VegaDatasets.jl
+# without its rows with missing values, as Test/Tutorials/data/cars.csv.
+t_cars = DataFrame(readcsv(joinpath(@__DIR__, "..", "Tutorials", "data", "cars.csv")))
+t4_gdf = combine(groupby(t_cars, [:Year, :Origin]), :Horsepower => mean, :Miles_per_Gallon => mean)
+t4_scatter = Plot(
+    config=(xaxis=(ticktextangle=π / 2,),),
+    data=t4_gdf,
+    encodings=(
+        x=(field=:Year,),
+        y=(field=:Horsepower_mean,),
+        color=(field=:Origin,),
+    ),
+    graphic=∑() do row
+        S(:fill => row.color)Circle(r=5, c=[row.x, row.y])
+    end
+)
+t4_lines = Plot(
+    config=(xaxis=(ticktextangle=π / 2,),),
+    data=t4_gdf,
+    encodings=(
+        x=(field=:Year,),
+        y=(field=:Horsepower_mean,),
+        color=(field=:Origin,),
+    ),
+    graphic=∑(i=:color) do rows
+        S(:stroke => rows.color[1], :strokeWidth => 3)Line(rows.x, rows.y)
+    end
+)
+t4_faces = Plot(
+    title="MyPlot",
+    data=t_cars,
+    encodings=(
+        x=(field=:Horsepower,),
+        y=(field=:Displacement,),
+        color=(field=:Origin, scale_range=:tableau_superfishel_stone),
+        smile=(field=:Cylinders, scale_range=(-1, 1),),
+    ),
+    graphic=∑() do row
+        T(row[:x], row[:y])U(5)Face(headstyle=S(:fill => row[:color]), smile=row[:smile])
+    end
+)
+t4_arrows = Plot(
+    config=(xaxis=(ticktextangle=π / 2,),),
+    data=t4_gdf,
+    encodings=(
+        x=(field=:Year,),
+        y=(field=:Horsepower_mean,),
+        color=(field=:Origin,),
+    ),
+    graphic=∑(i=:color) do rows
+        S(:stroke => rows.color[1], :strokeWidth => 2) *
+        Arrow(rows.x, rows.y, headsize=5, headstyle=S(:fill => rows.color[1]))
+    end
+)
+t4_areas = Plot(
+    title="MyPlot",
+    config=(
+        xaxis=(ticktextangle=π / 2,),
+        yaxis=(ticktextangle=0, ticktextanchor=:c),
+    ),
+    data=sort(t4_gdf, :Year),
+    encodings=(
+        x=(field=:Year,),
+        y=(field=:Horsepower_mean,),
+        color=(field=:Origin,),
+    ),
+    graphic=∑(i=:color, orderby=:color, descend=false) do row
+        S(:strokeWidth => 5)Area(pts=row.x ⊗ row.y, color=row.color[1])
+    end
+)
+t4_totals = rename(combine(groupby(t_cars, [:Origin]), nrow,), :nrow => :Total_Cars)
+t4_total_bars = Plot(
+    data=t4_totals,
+    encodings=(
+        x=(field=:Origin,),
+        y=(field=:Total_Cars,),
+        text=(field=:Total_Cars, scale=IdScale()),
+    ),
+    graphic=∑() do row
+        bar = S(:fill => :steelblue) * Bar(h=row[:y], c=[row[:x], 0], w=40)
+        text = TextMark(text=row[:text])
+        return bar ↑ (T(row[:x], 5), text)
+    end
+)
+t4_gdf2 = combine(groupby(t_cars, [:Origin, :Cylinders]), :Miles_per_Gallon => mean,
+    :Horsepower => mean)
+t4_stacked = Plot(
+    data=t4_gdf2,
+    encodings=(
+        x=(field=:Cylinders,),
+        y=(field=:Miles_per_Gallon_mean, scale_domain=(0, 100)),
+        color=(field=:Origin, datatype=:n),
+    ),
+    graphic=∑(i=:x, op=+,
+        ∑(i=:color, op=↑, orderby=:color, descend=false,
+            ∑() do row
+                S(:fill => row[:color])Bar(h=row[:y], c=[row[:x], 0], w=40)
+            end
+        )
+    )
+)
+t4_stacked_text = Plot(;
+    data=t4_gdf2,
+    encodings=(
+        x=(field=:Cylinders,),
+        y=(field=:Miles_per_Gallon_mean, scale_domain=(0, 100)),
+        color=(field=:Origin, datatype=:n),
+        text=(field=:Miles_per_Gallon_mean, scale=x -> x),
+    ),
+    graphic=∑(i=:x, op=+,
+        ∑(i=:color, op=↑, orderby=:color, descend=false,
+            ∑() do row
+                S(:fill => row[:color])Bar(; h=row[:y], c=[row[:x], 0], w=40) +
+                S(:fill => :white) * TextMark(;
+                    text=round(row[:text]; digits=1), pos=[row[:x], row[:y] / 2], fontsize=7
+                )
+            end,
+        ),
+    ),
+)
+t4_stacked_widths = Plot(;
+    data=t4_gdf2,
+    encodings=(
+        x=(field=:Cylinders,),
+        y=(field=:Miles_per_Gallon_mean, scale_domain=(0, 100)),
+        color=(field=:Origin, datatype=:n),
+        text=(field=:Miles_per_Gallon_mean, scale=IdScale()),
+        w=(
+            field=:Horsepower_mean,
+            scale_domain=(75, 160),
+            scale_range=(20, 50),
+            legend=(fmark=x -> Bar(; h=1, w=x),),
+        ),
+        textw=(field=:Horsepower_mean, scale=IdScale()),
+    ),
+    graphic=∑(i=:x, op=+,
+        ∑(i=:color, op=↑, orderby=:color, descend=false,
+            ∑() do row
+                S(:fill => row[:color])Bar(; h=row[:y], c=[row[:x], 0], w=row[:w]) +
+                S(:fill => :white) * TextMark(;
+                    text=round(row[:text]; digits=1),
+                    pos=[row[:x] + row[:w] / 2 - 2, row[:y] / 2],
+                    fontsize=5,
+                    angle=π / 2,
+                    anchor=:s,
+                ) +
+                S(:fill => :white) * TextMark(;
+                    text=round(row[:textw]; digits=1),
+                    pos=[row[:x], 2],
+                    fontsize=5,
+                    anchor=:s,
+                )
+            end,
+        ),
+    ),
+)
+
 cases = [
     "readme_diag1" => d1,
     "readme_diag2" => S(:fill => :white, :stroke => :black) * Circle(r=2) + d1,
@@ -924,6 +1081,15 @@ cases = [
     "gallery_pca_line" => pca_plt_line,
     "gallery_pca_hist" => pca_hist,
     "gallery_pca" => pca_viz,
+    "tutorial4_scatter" => t4_scatter,
+    "tutorial4_lines" => t4_lines,
+    "tutorial4_faces" => t4_faces,
+    "tutorial4_arrows" => t4_arrows,
+    "tutorial4_areas" => t4_areas,
+    "tutorial4_total_bars" => t4_total_bars,
+    "tutorial4_stacked" => t4_stacked,
+    "tutorial4_stacked_text" => t4_stacked_text,
+    "tutorial4_stacked_widths" => t4_stacked_widths,
 ]
 
 dir = joinpath(@__DIR__, "ref")

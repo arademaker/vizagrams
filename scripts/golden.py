@@ -35,7 +35,7 @@ BBOX_TOL = 1e-5
 # Cases with text: Lean measures text with Adobe's AFM metrics of Helvetica, Julia with the
 # glyphs of a Helvetica font file, which differ by up to about 0.01 em. Their bounding boxes
 # are compared with a tolerance relative to the size of the box.
-TEXT_CASES = ("text_", "textmark_", "xaxis_", "yaxis_", "axes_", "legend_", "plot_", "gallery_")
+TEXT_CASES = ("text_", "textmark_", "xaxis_", "yaxis_", "axes_", "legend_", "plot_", "gallery_", "tutorial")
 TEXT_BBOX_REL_TOL = 1e-3
 # Cases whose widest text is bold (a legend title): Julia measures bold text with the regular
 # font, Lean with the bold one (DEVIATIONS.md, "Text is measured with Adobe's font metrics").
@@ -44,7 +44,7 @@ BOLD_RIGHT_EDGE_CASES = ("legend_colorbar", "legend_categorical_size", "plot_dia
                          "plot_color_quantitative", "plot_color_ordinal", "gallery_groupedbar",
                          "gallery_groupedbar_h", "gallery_minard_march", "gallery_minard",
                          "gallery_moritz_scatter", "gallery_moritz_flowers",
-                         "gallery_moritz_plants")
+                         "gallery_moritz_plants", "tutorial4_stacked_widths")
 # Cases with rotated text: Julia's envelope of a text looks at two of its corners only, so the
 # box of a text rotated by an angle that is not a multiple of 90° is too small
 # (DEVIATIONS.md, "Text envelopes use the four corners"). Lean's box must contain Julia's.
