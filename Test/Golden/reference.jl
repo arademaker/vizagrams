@@ -868,6 +868,88 @@ t4_stacked_widths = Plot(;
     ),
 )
 
+# Tutorial 5 (`docs/src/tutorials/5_customization.md`), with the cars of tutorial 4.
+t5_face_legend = Plot(
+    title="MyPlot",
+    data=t_cars,
+    encodings=(
+        x=(field=:Horsepower,),
+        y=(field=:Displacement,),
+        color=(field=:Origin, scale_range=:tableau_superfishel_stone),
+        smile=(field=:Cylinders, scale_range=(-1, 1), legend=(fmark=x -> Face(size=7, smile=x),)),
+    ),
+    graphic=∑() do row
+        T(row[:x], row[:y])U(5)Face(headstyle=S(:fill => row[:color]), smile=row[:smile])
+    end
+)
+t5_plt = Plot(
+    title="MyPlot",
+    data=t_cars,
+    encodings=(
+        x=(field=:Horsepower,),
+        y=(field=:Displacement,),
+        color=(field=:Origin, scale_range=:tableau_superfishel_stone),
+        smile=(field=:Cylinders, scale_range=(-1, 1)),
+    ),
+    graphic=∑() do row
+        T(row[:x], row[:y])U(5)Face(headstyle=S(:fill => row[:color]), smile=row[:smile])
+    end
+)
+t5_legend_title = S(:fontWeight => "bold")TextMark(fontfamily="Helvetica", text="Smile", fontsize=8)
+t5_legend_marks =
+    Face(smile=-1) ↓
+    (T(0, -0.4), TextMark(text="Cylinders = 3", fontsize=0.6)) →
+    (T(2, 0), TextMark(text="...", fontsize=1)) →
+    (T(2, 0), Face(smile=1) ↓
+              (T(0, -0.4), TextMark(text="Cylinders = 3", fontsize=0.6)))
+t5_legend = t5_legend_title ↓ (T(0, -10), U(8)t5_legend_marks)
+t5_custom_legend = t5_plt + T(t5_plt.config.figsize[1] + 30, 130)t5_legend
+t5_gdf = sort(combine(groupby(t_cars, [:Year, :Origin]), :Horsepower => mean,
+        :Miles_per_Gallon => mean, :Cylinders => median), :Year)
+t5_frames_axes = Plot(
+    config=(
+        frame_style=S(:stroke => :white),
+        xgrid=(; style=S(:strokeWidth => 30, :strokeOpacity => 0.05)),
+        xaxis=(
+            title="years",
+            titleangle=π / 2,
+            titlefontsize=8,
+            ticktextangle=π / 2,
+            ticktexts=collect(1970:1982),
+            axisarrow=S(:stroke => :red, :fill => :red)Arrow(pts=[[0, 0], [300, 0]], headsize=5),
+        ),
+        ygrid=NilD(),
+        yaxis=(
+            title=TextMark(text="Mean Horsepower", fontsize=7, style=S(:fontWeight => :bold),
+                angle=π / 2),
+            ticktextangle=π / 2,
+            tickmark=T(2, 0)Square(l=6),
+        ),
+    ),
+    data=t5_gdf,
+    encodings=(
+        x=(field=:Year,),
+        y=(field=:Horsepower_mean,),
+        color=(field=:Origin,),
+        size=(field=:Cylinders_median,),
+    ),
+    graphic=S(:opacity => 0.5, :stroke => :black)Circle()
+)
+t5_titled_plt = Plot(
+    data=t_cars,
+    encodings=(
+        x=(field=:Horsepower,),
+        y=(field=:Displacement,),
+        size=(field=:Cylinders,),
+    ),
+    graphic=S(:fill => :steelblue, :opacity => 0.2, :stroke => :black)Circle()
+)
+t5_maintitle = S(:fontWeight => :bold)TextMark(text="Main Title", anchor=:e, fontfamily="monospace")
+t5_subtitle = S(:fontStyle => :italic)TextMark(text="Subtitle", anchor=:e, fontsize=8,
+    fontfamily="monospace")
+t5_title = t5_maintitle ↓ (T(0, -5), t5_subtitle)
+t5_titled = t5_titled_plt ↑ t5_title
+
 cases = [
     "readme_diag1" => d1,
     "readme_diag2" => S(:fill => :white, :stroke => :black) * Circle(r=2) + d1,
@@ -1090,6 +1172,10 @@ cases = [
     "tutorial4_stacked" => t4_stacked,
     "tutorial4_stacked_text" => t4_stacked_text,
     "tutorial4_stacked_widths" => t4_stacked_widths,
+    "tutorial5_face_legend" => t5_face_legend,
+    "tutorial5_custom_legend" => t5_custom_legend,
+    "tutorial5_frames_axes" => t5_frames_axes,
+    "tutorial5_titled" => t5_titled,
 ]
 
 dir = joinpath(@__DIR__, "ref")

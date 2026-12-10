@@ -245,6 +245,16 @@ the first copy's gradient, so the second copy's points are ignored. Give each co
   `beside_marks`). Tests:
   `Test/Validation/Envelope.lean`, golden cases `beside_empty_*`.
 
+### Precedence of the stacking operators (Lean notation)
+- **Julia:** `↑` and `↓` have the precedence of `^`, and `→` and `←` that of the arrows,
+  lower and grouping to the right: `a ↓ b → c` is `(a ↓ b) → c`. A pair `(g, d)` on either
+  side moves that side by `g` (`beside(d1, d2, v; h, g)`).
+- **Lean:** the four operators have one precedence and group to the right, so
+  `a ↓ b → c` is `a ↓ (b → c)`: write the parentheses. There is no pair form; the tutorials
+  write `beside(d1, d2, v; h, g)` with `envelope_position_marks`
+  (`Test/Tutorials/Customization.lean`, `beside`).
+- **Where:** `Vizagrams/Envelope.lean`. Tests: golden case `tutorial5_custom_legend`.
+
 ## Guides
 
 ### Frames and grids (deliberate)
