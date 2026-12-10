@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Golden tests: compare the Lean rendering of each case with Vizagrams.jl.
 
-    lake exe golden .lake/golden && python3 scripts/golden.py .lake/golden
+    (cd docs && lake exe golden .lake/golden) && python3 scripts/golden.py docs/.lake/golden
 
-For each case of `Test/Golden/Cases.lean`:
+For each case of `docs/Golden/Cases.lean`:
 
 1. The bounding box written by `lake exe golden` must match Julia's (`ref/bboxes.tsv`).
 2. Both SVGs are drawn in Julia's viewBox at the same pixel size, on white, with
@@ -27,7 +27,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-REF = Path(__file__).resolve().parent.parent / "Test" / "Golden" / "ref"
+REF = Path(__file__).resolve().parent.parent / "docs" / "Golden" / "ref"
 THRESHOLD = 0.01  # fraction of differing pixels
 SHIFT = 0.02  # negative control: shift by this fraction of the bounding box
 NOMINAL_PX = 400  # `VizBackend.nominal_width_px`
@@ -155,7 +155,7 @@ def ink(png):
 
 
 def main():
-    out = Path(sys.argv[1] if len(sys.argv) > 1 else ".lake/golden")
+    out = Path(sys.argv[1] if len(sys.argv) > 1 else "docs/.lake/golden")
     ref_bb, lean_bb = read_bboxes(REF / "bboxes.tsv"), read_bboxes(out / "bboxes.tsv")
     failures = []
     tmp = Path(tempfile.mkdtemp(prefix="golden-"))

@@ -19,6 +19,16 @@ package «vizagrams-docs» where
 
 lean_lib Docs where
 
+/-- The golden test cases: drawings compared with Vizagrams.jl (`Golden/README.md`). Here
+rather than in the library, so that the cases of the tutorials and the gallery can use the
+definitions of their pages. -/
+lean_lib Golden where
+
+/-- `lake exe golden <dir>`: the SVGs of the golden test cases, compared with Vizagrams.jl by
+`scripts/golden.py`. -/
+lean_exe golden where
+  root := `Golden.Main
+
 /-- `lake exe docs` writes the site to `_out/`. -/
 @[default_target]
 lean_exe docs where

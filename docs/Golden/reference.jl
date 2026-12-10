@@ -4,12 +4,12 @@
 # for the data of the `gexpr_*` cases. Run it once after
 # changing the cases; CI only reads the committed files in `ref/`:
 #
-#     julia --project=<env with Vizagrams.jl> Test/Golden/reference.jl
+#     julia --project=<env with Vizagrams.jl> docs/Golden/reference.jl
 #
 # Each case is a diagram of the Vizagrams.jl README, of the tutorial "Basics of Diagram
 # Drawing" (docs/src/tutorials/1_basics.md, block number in the name), or a check of the
 # default style (`default_*`), or a check of opacity, text, arrows, alignment or guides
-# (frames, grids, axes, legends), or a plot of the thesis (Code 5.10–5.12). `Test/Golden/Cases.lean`
+# (frames, grids, axes, legends), or a plot of the thesis (Code 5.10–5.12). `docs/Golden/Cases.lean`
 # has the same diagrams in Lean. For every case this writes `ref/<name>.svg` and a line
 # `<name> xmin ymin xmax ymax` (Julia's `boundingbox`) in `ref/bboxes.tsv`.
 
@@ -185,8 +185,8 @@ function readcsv(path)
         for j in eachindex(header))))
 end
 using Dates
-night_df1 = readcsv(joinpath(@__DIR__, "..", "Gallery", "data", "nightingale1.csv"))
-night_df2 = readcsv(joinpath(@__DIR__, "..", "Gallery", "data", "nightingale2.csv"))
+night_df1 = readcsv(joinpath(@__DIR__, "..", "..", "Test", "Gallery", "data", "nightingale1.csv"))
+night_df2 = readcsv(joinpath(@__DIR__, "..", "..", "Test", "Gallery", "data", "nightingale2.csv"))
 night_colors = ["#93bee2ff","#f2a4abff","#808080ff"]
 nightingale_plt = Plot(
     data=night_df1,
@@ -373,7 +373,7 @@ gallery_hist2 = Plot(
 # the penguins of Test/Gallery/data/penguins.csv (the rows with missing values left out). The
 # page's own `BoxPlot` mark is called `GalleryBoxPlot` here, since this file also uses
 # Vizagrams' `BoxPlot`.
-penguins = readcsv(joinpath(@__DIR__, "..", "Gallery", "data", "penguins.csv"))
+penguins = readcsv(joinpath(@__DIR__, "..", "..", "Test", "Gallery", "data", "penguins.csv"))
 struct GalleryBoxPlot <: Mark
     data
     box_width::Real
@@ -464,7 +464,7 @@ penguins_4 = plot(penguins,
 )
 # Minard's chart of the gallery (`docs/src/gallery/minard.md`), with the HistData tables of
 # Test/Gallery/data in place of RDatasets.jl
-minard_dir = joinpath(@__DIR__, "..", "Gallery", "data")
+minard_dir = joinpath(@__DIR__, "..", "..", "Test", "Gallery", "data")
 troops = readcsv(joinpath(minard_dir, "Minard.troops.csv"))
 minard_temp = readcsv(joinpath(minard_dir, "Minard.temp.csv"))
 cities = readcsv(joinpath(minard_dir, "Minard.cities.csv"))
@@ -583,7 +583,7 @@ function ζ(plant::Plant)
     stem = Stem(stem_height, stem_text)
     d = stem + T(0, stem_height) * flower
 end
-oecd = DataFrame(readcsv(joinpath(@__DIR__, "..", "Gallery", "data", "oecd.csv")))
+oecd = DataFrame(readcsv(joinpath(@__DIR__, "..", "..", "Test", "Gallery", "data", "oecd.csv")))
 oecd[!, :BLI_Index] = map(x -> split(x, "_")[1], oecd.INDICATOR)
 oecd = leftjoin(oecd, combine(groupby(oecd, :Indicator), :Value => maximum, :Value => minimum),
     on=:Indicator)
@@ -663,7 +663,7 @@ moritz_plants = Plot(
 # on the PCA line are read from Test/Gallery/data/pca.csv, written by the page's code with
 # Distributions.jl and MultivariateStats.jl, which the golden environment does not need; the
 # line goes through two of the projected points, as in Test/Gallery/Pca.lean.
-pca_df = DataFrame(readcsv(joinpath(@__DIR__, "..", "Gallery", "data", "pca.csv")))
+pca_df = DataFrame(readcsv(joinpath(@__DIR__, "..", "..", "Test", "Gallery", "data", "pca.csv")))
 pca_df[!, :err] = map(row -> sign(row[:y] - row[:pca_y])√((row[:x] - row[:pca_x])^2 +
                                                             (row[:y] - row[:pca_y])^2), eachrow(pca_df))
 pca_α = (pca_df.pca_y[1] - pca_df.pca_y[2]) / (pca_df.pca_x[1] - pca_df.pca_x[2])
@@ -713,7 +713,7 @@ pca_viz = pca_plt_line + T(pca_px, pca_py)R(-π / 2 + pca_ang)U(pca_rel)T(-pca_h
 
 # Tutorial 4 (`docs/src/tutorials/4_expressiveness.md`), with the cars dataset of VegaDatasets.jl
 # without its rows with missing values, as Test/Tutorials/data/cars.csv.
-t_cars = DataFrame(readcsv(joinpath(@__DIR__, "..", "Tutorials", "data", "cars.csv")))
+t_cars = DataFrame(readcsv(joinpath(@__DIR__, "..", "..", "Test", "Tutorials", "data", "cars.csv")))
 t4_gdf = combine(groupby(t_cars, [:Year, :Origin]), :Horsepower => mean, :Miles_per_Gallon => mean)
 t4_scatter = Plot(
     config=(xaxis=(ticktextangle=π / 2,),),
@@ -1054,7 +1054,7 @@ t7_nested = Plot(
         end
     )
 )
-t7_adm = DataFrame(readcsv(joinpath(@__DIR__, "..", "Tutorials", "data", "admissions.csv")))
+t7_adm = DataFrame(readcsv(joinpath(@__DIR__, "..", "..", "Test", "Tutorials", "data", "admissions.csv")))
 t7_plt_accept = Plot(
     title="Acceptance",
     config=(; grid=NilD(),

@@ -2,16 +2,16 @@
 Copyright (c) 2026 Vizagrams contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Test.Golden.Cases
+import Golden.Cases
 
 /-!
 # `lake exe golden <dir>`
 
 Writes `<dir>/<name>.svg` and `<dir>/bboxes.tsv` (lines `<name> xmin ymin xmax ymax`) for the
-golden test cases, in the format of `Test/Golden/reference.jl`.
+golden test cases, in the format of `docs/Golden/reference.jl`.
 -/
 
-open Test.Golden
+open Golden
 
 def main (args : List String) : IO Unit := do
   let dir : System.FilePath := args.headD ".lake/golden"

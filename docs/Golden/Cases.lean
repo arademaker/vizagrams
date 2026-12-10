@@ -20,17 +20,17 @@ import Test.Tutorials.Composite
 /-!
 # Golden test cases
 
-The diagrams of `Test/Golden/reference.jl`, written in Lean as literally as possible: the
+The diagrams of `docs/Golden/reference.jl`, written in Lean as literally as possible: the
 same primitives with the same defaults (`Circle()` is a circle of radius 1, `Square()` a
 square of side 1, `RegularPolygon(n=3)` a triangle of radius 1) and the same styles (Julia's
 CSS color names: `:green` is `rgb(0, 128, 0)`; `strokeWidth` is in pixels). Unstyled
 primitives are left unstyled, as in Julia.
 
 `lake exe golden <dir>` writes the SVG and bounding box of each case, and
-`scripts/golden.sh` compares them with the Vizagrams.jl references in `Test/Golden/ref/`.
+`scripts/golden.sh` compares them with the Vizagrams.jl references in `docs/Golden/ref/`.
 -/
 
-namespace Test.Golden
+namespace Golden
 
 open LinearAlgebra GeometricPrimitive GraphicalPrimitive GraphicalMark FreeMonad Sty Envelope
 
@@ -227,7 +227,7 @@ def newPlt : 𝕋 Mark := plotD <| Marks.Plot.of cars
     ("color", { field := "Origin" }), ("size", { field := "Acceleration" })]
   (graphic := Mark.mk plotMark)
 
-/-- The cases, named as in `Test/Golden/reference.jl`. -/
+/-- The cases, named as in `docs/Golden/reference.jl`. -/
 def cases : List (String × 𝕋 Mark) := [
   ("readme_diag1", d1),
   ("readme_diag2", ({ fill_color := some white, stroke_color := some black } : Style) *
@@ -523,4 +523,4 @@ def cases : List (String × 𝕋 Mark) := [
   ("tutorial7_integrated", Tutorials.Composite.d)
 ]
 
-end Test.Golden
+end Golden

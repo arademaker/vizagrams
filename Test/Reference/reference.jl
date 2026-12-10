@@ -9,7 +9,7 @@
 # - `Test/Reference/Ticks.lean`: `Ticks.wilk_ext` and `Ticks.generate_tick_labels`;
 # - `Test/Reference/Scales.lean`: the scales of `Vizagrams/Scales.lean` (numbers, colors as
 #   hex strings, histogram edges and bin scales).
-# See `Test/Golden/README.md` for how to set up the Julia environment.
+# See `docs/Golden/README.md` for how to set up the Julia environment.
 
 using Vizagrams
 using Random
