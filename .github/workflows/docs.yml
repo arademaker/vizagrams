@@ -2,7 +2,9 @@ name: Documentation
 
 # Builds the documentation site (the Verso manual in `docs/`) on every pull request, so that
 # the code of its pages, which is elaborated when the site is built, follows the library.
-# On pushes to `main`, deploys it to GitHub Pages.
+# Then runs the golden tests, which compare the drawings with Vizagrams.jl (`docs/Golden/`):
+# their cases include the figures of the tutorials and the gallery.
+# On pushes to `main`, deploys the site to GitHub Pages.
 
 on:
   push:
@@ -16,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build the site
+    name: Build the site and run the golden tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,6 +30,16 @@ jobs:
       - name: Generate the HTML
         working-directory: docs
         run: lake exe docs --depth 2
+      # Golden tests: compare the rendering with the Vizagrams.jl references in
+      # docs/Golden/ref (see docs/Golden/README.md). Julia is not needed.
+      # fonts-urw-base35 provides Nimbus Sans, which fontconfig uses for Helvetica: the
+      # golden cases with text are drawn in the font both sides were measured with.
+      - name: Install librsvg, ImageMagick and Helvetica-compatible fonts
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin imagemagick fonts-urw-base35
+      - name: Golden tests
+        run: |
+          (cd docs && lake exe golden .lake/golden)
+          python3 scripts/golden.py docs/.lake/golden
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs/_out/html-multi

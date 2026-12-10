@@ -35,10 +35,15 @@ Current references: **Julia 1.13.4, Vizagrams.jl 0.2.16 (commit `1d9923a`)**.
 
 ## Running
 
+From the root of the repository:
+
 ```
-lake exe golden .lake/golden
-python3 scripts/golden.py .lake/golden
+(cd docs && lake exe golden .lake/golden)
+python3 scripts/golden.py docs/.lake/golden
 ```
+
+The cases live in the documentation package, rather than in the library's tests, so that
+the cases of the tutorials and the gallery can use the definitions of their pages.
 
 This needs `rsvg-convert` (librsvg) and ImageMagick (version 7, or 6 as on Ubuntu).
 
@@ -91,7 +96,7 @@ CI runs the same commands after `lake build`.
 2. Regenerate the references:
 
    ```
-   julia --project=/tmp/vizagrams-env Test/Golden/reference.jl
+   julia --project=/tmp/vizagrams-env docs/Golden/reference.jl
    ```
 
 3. Update the versions in the header of `reference.jl` and in this file.

@@ -2,7 +2,7 @@ name: Lean Action CI
 
 # Builds the library, the `#guard` test suite (`Test/`) and the examples (`Examples/`).
 # All three are default lake targets, so any failing `#guard` or broken example fails CI.
-# Then runs the golden tests against Vizagrams.jl (`Test/Golden/`).
+# The golden tests against Vizagrams.jl run with the documentation site (`docs.yml`).
 
 on:
   push:
@@ -24,13 +24,3 @@ jobs:
       - name: DataTable does not import Vizagrams
         run: "! grep -rn '^import Vizagrams' DataTable DataTable.lean Test/Validation/DataTable.lean Test/Reference/CSV.lean Test/Reference/CSVHelpers.lean"
       - uses: leanprover/lean-action@v1
-      # Golden tests: compare the rendering with the Vizagrams.jl references in
-      # Test/Golden/ref (see Test/Golden/README.md). Julia is not needed.
-      # fonts-urw-base35 provides Nimbus Sans, which fontconfig uses for Helvetica: the
-      # golden cases with text are drawn in the font both sides were measured with.
-      - name: Install librsvg, ImageMagick and Helvetica-compatible fonts
-        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin imagemagick fonts-urw-base35
-      - name: Golden tests
-        run: |
-          lake exe golden .lake/golden
-          python3 scripts/golden.py .lake/golden

@@ -14,6 +14,9 @@ python3 -m http.server -d _out/html-multi
 The CI (`.github/workflows/docs.yml`) builds the site on every pull request and deploys it to
 GitHub Pages on pushes to `main`.
 
+It also holds the golden tests (`Golden/`, see [Golden/README.md](Golden/README.md)), which
+compare the drawings with Vizagrams.jl; the CI runs them after building the site.
+
 ## Pages
 
 - `Docs.lean`: the home page (introduction and quickstart) and the table of contents.

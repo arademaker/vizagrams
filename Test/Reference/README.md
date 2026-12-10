@@ -60,7 +60,7 @@ tested in `Test/Validation/` and listed in `DEVIATIONS.md`.
 Current references: **Julia 1.13.4, Vizagrams.jl 0.2.16 (commit `1d9923a`)**.
 
 To regenerate them after changing the grid or updating Vizagrams.jl, set up a Julia
-environment with Vizagrams.jl as in [Test/Golden/README.md](../Golden/README.md), then run:
+environment with Vizagrams.jl as in [docs/Golden/README.md](../../docs/Golden/README.md), then run:
 
 ```
 julia --project=<env> Test/Reference/reference.jl

@@ -1,7 +1,7 @@
 #!/bin/sh
-# Golden tests as CI runs them: the Lean SVGs are written here (`lake exe golden`), then drawn
-# and compared in an Ubuntu container with the packages of the CI workflow
-# (.github/workflows/lean_action_ci.yml): librsvg, ImageMagick 6 and the URW fonts, whose
+# Golden tests as CI runs them: the Lean SVGs are written here (`lake exe golden`, in the docs
+# package), then drawn and compared in an Ubuntu container with the packages of the CI
+# workflow (.github/workflows/docs.yml): librsvg, ImageMagick 6 and the URW fonts, whose
 # Nimbus Sans stands in for Helvetica. Text is drawn a little differently than on macOS, so
 # a case can pass here and fail on Linux, or the other way round.
 #
@@ -13,7 +13,7 @@ set -eu
 
 IMAGE=vizagrams-golden
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-OUT=.lake/golden
+OUT=docs/.lake/golden
 
 if [ "${1:-}" = "--rebuild" ] || ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
   # the ubuntu-latest of GitHub Actions (ubuntu-26.04 in 2026-12); keep them in step
@@ -27,5 +27,5 @@ DOCKERFILE
 fi
 
 cd "$ROOT"
-lake exe golden "$OUT"
+(cd docs && lake exe golden .lake/golden)
 docker run --rm -v "$ROOT":/repo -w /repo "$IMAGE" python3 scripts/golden.py "$OUT"

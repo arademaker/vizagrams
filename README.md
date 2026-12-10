@@ -111,17 +111,21 @@ repository defines three lake libraries, all built by default:
 - `Vizagrams` (`Vizagrams/`) — the library itself; it contains no tests.
 - `VizagramsTest` (`Test/`) — the test suite. `Test/Validation/` holds one file per
   library module with `#guard` assertions; a failing `#guard` is a compile error.
-  `Test/Tutorials/` holds the tutorials and `Test/Gallery/` the gallery. `Test/Golden/` compares the rendering with
-  Vizagrams.jl (see [Test/Golden/README.md](Test/Golden/README.md)), and `Test/Reference/`
+  `Test/Tutorials/` holds the tutorials and `Test/Gallery/` the gallery, and `Test/Reference/`
   holds `#guard`s generated from Vizagrams.jl for numeric code such as ticks (see
   [Test/Reference/README.md](Test/Reference/README.md)).
 - `VizagramsExamples` (`Examples/`) — examples such as the README quick start and the
   chess board.
 
+The documentation site (`docs/`, see [docs/README.md](docs/README.md)) is a package of its
+own, which also holds the golden tests: they compare the rendering with Vizagrams.jl (see
+[docs/Golden/README.md](docs/Golden/README.md)).
+
 ```
-lake build                                  # library + tests + examples
-lake exe golden .lake/golden                # golden tests: Lean SVGs ...
-python3 scripts/golden.py .lake/golden      # ... compared with Vizagrams.jl
+lake build                                              # library + tests + examples
+cd docs && lake build && lake exe docs --depth 2        # the documentation site
+lake exe golden .lake/golden                            # golden tests: Lean SVGs ...
+cd .. && python3 scripts/golden.py docs/.lake/golden    # ... compared with Vizagrams.jl
 ```
 
 The golden tests need `rsvg-convert` (librsvg) and ImageMagick. CI runs all of
