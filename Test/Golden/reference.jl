@@ -659,6 +659,58 @@ moritz_plants = Plot(
     end)
 )
 
+# The PCA plot of the gallery (`docs/src/gallery/pca.md`). The samples and their projections
+# on the PCA line are read from Test/Gallery/data/pca.csv, written by the page's code with
+# Distributions.jl and MultivariateStats.jl, which the golden environment does not need; the
+# line goes through two of the projected points, as in Test/Gallery/Pca.lean.
+pca_df = DataFrame(readcsv(joinpath(@__DIR__, "..", "Gallery", "data", "pca.csv")))
+pca_df[!, :err] = map(row -> sign(row[:y] - row[:pca_y])√((row[:x] - row[:pca_x])^2 +
+                                                            (row[:y] - row[:pca_y])^2), eachrow(pca_df))
+pca_α = (pca_df.pca_y[1] - pca_df.pca_y[2]) / (pca_df.pca_x[1] - pca_df.pca_x[2])
+pca_β = pca_df.pca_y[1] - pca_α * pca_df.pca_x[1]
+pcaeq(x) = pca_α * x + pca_β
+pca_plt = Plot(
+    config=(
+        frame_style=S(:strokeWidth => 0),
+        grid=NilD(),
+    ),
+    data=pca_df,
+    x=:x,
+    y=:y,
+    graphic=S(:fill => :steelblue, :opacity => 0.8, :strokeOpacity => 1, :stroke => :white)Circle(r=3)
+)
+pca_lx = [-2.8, 4.0]
+pca_ly = pcaeq.(pca_lx)
+line_pca = S(:stroke => :grey, :strokeWidth => 2, :strokeDasharray => 5)Line(
+    getscale(pca_plt, :x)(pca_lx), getscale(pca_plt, :y)(pca_ly))
+pca_plt_line = pca_plt + line_pca
+pca_hist = Plot(
+    data=pca_df,
+    config=(;
+        grid=NilD(),
+        xaxis=(; ticktexts="", title=""),
+        yaxis=NilD(),
+        frame=NilD(),
+    ),
+    x=bindata(pca_df.err),
+    y=countbin(pca_df.err),
+    h=(value=countbin(pca_df.err), scale=IdScale(),),
+    graphic=Hist() + ∑(i=:x) do rows
+        S(:fill => :steelblue)T(rows.x[1], rows.y[1] + 10)TextMark(text=rows.h[1])
+    end
+)
+pca_maxerr = findmax(identity, abs.(pca_df.err))[2]
+pca_error_width = getscale(pca_plt, :y)(pcaeq(pca_df[pca_maxerr, :x])) -
+                  getscale(pca_plt, :y)(pca_df[pca_maxerr, :y])
+pca_Δx = getscale(pca_plt, :x)(pca_lx)[2] - getscale(pca_plt, :x)(pca_lx)[1]
+pca_Δy = getscale(pca_plt, :y)(pca_ly)[2] - getscale(pca_plt, :y)(pca_ly)[1]
+pca_ang = atan(pca_Δy / pca_Δx)
+pca_hbb = boundingwidth(pca_hist) / 2
+pca_rel = cos(pca_ang) * pca_error_width / pca_hbb
+pca_px = getscale(pca_plt, :x)(2.5)
+pca_py = getscale(pca_plt, :y)(pcaeq(2.5))
+pca_viz = pca_plt_line + T(pca_px, pca_py)R(-π / 2 + pca_ang)U(pca_rel)T(-pca_hbb, 0)pca_hist
+
 cases = [
     "readme_diag1" => d1,
     "readme_diag2" => S(:fill => :white, :stroke => :black) * Circle(r=2) + d1,
@@ -869,6 +921,9 @@ cases = [
     "gallery_moritz_scatter" => moritz_scatter,
     "gallery_moritz_flowers" => moritz_flowers,
     "gallery_moritz_plants" => moritz_plants,
+    "gallery_pca_line" => pca_plt_line,
+    "gallery_pca_hist" => pca_hist,
+    "gallery_pca" => pca_viz,
 ]
 
 dir = joinpath(@__DIR__, "ref")
