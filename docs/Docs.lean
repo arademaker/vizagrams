@@ -18,8 +18,9 @@ visualization*, with the goal of providing high expressiveness with intuitive us
 This is a port to Lean of [Vizagrams.jl](https://github.com/davibarreira/Vizagrams.jl), by
 Davi Sales Barreira, Asla Medeiros e Sá and Flávio Codeço Coelho, and of the framework of Davi
 Barreira's thesis, _Data Visualization from a Category Theory Perspective_. The tutorials and
-the gallery follow the [documentation of Vizagrams.jl](https://davibarreira.github.io/Vizagrams.jl/dev/),
-with the Julia code of each example next to its Lean translation.
+the gallery follow the [documentation of Vizagrams.jl](https://davibarreira.github.io/Vizagrams.jl/dev/).
+Every figure of this site is drawn by the Lean code shown above it, which is checked when the
+site is built.
 
 The framework implements a diagramming DSL together with a visualization grammar, thus allowing
 users to create diagrams by combining and transforming plots, as well as to create new
@@ -173,38 +174,6 @@ def newViz : 𝕋 Mark :=
 fig newViz (height := 300)
 ```
 
-:::vizagramsJl
-```
-d = Circle() + T(2,0)*Square()
-d = S(:fill=>:white,:stroke=>:black)*Circle(r=2) + d
-
-plt = Plot(
-    data=df,
-    encodings=(
-        x=(field=:Horsepower,),
-        y=(field=:Miles_per_Gallon,),
-        color=(field=:Origin,)
-    ),
-    graphic=Circle(r=5)
-)
-
-new_plt = Plot(
-    data=df,
-    encodings=(
-        x=(field=:Horsepower,),
-        y=(field=:Miles_per_Gallon,),
-        color=(field=:Origin,),
-        size=(field=:Acceleration,),
-    ),
-    graphic = Mark(d)
-)
-
-viz_title = TextMark(text="Creating a New Viz",anchor=:c,fontsize=20)
-viz_frame = S(:fillOpacity=>0,:stroke=>:black)T(400,100)*
-    Rectangle(h=370,w=1000)
-new_viz = new_plt + T(470,0)plt + viz_frame + T(400,250)*viz_title
-```
-:::
 
 ```lean -show
 end Docs.Home
