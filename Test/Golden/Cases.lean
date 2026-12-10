@@ -13,6 +13,7 @@ import Test.Gallery.Penguins
 import Test.Gallery.Minard
 import Test.Gallery.Moritz
 import Test.Gallery.Pca
+import Test.Tutorials.Expressiveness
 
 /-!
 # Golden test cases
@@ -496,7 +497,16 @@ def cases : List (String × 𝕋 Mark) := [
   ("gallery_moritz_plants", Gallery.Moritz.plotD Gallery.Moritz.plt),
   ("gallery_pca_line", Gallery.Pca.pltLine),
   ("gallery_pca_hist", Gallery.Pca.plotD Gallery.Pca.hist),
-  ("gallery_pca", Gallery.Pca.viz)
+  ("gallery_pca", Gallery.Pca.viz),
+  ("tutorial4_scatter", Tutorials.Expressiveness.scatter),
+  ("tutorial4_lines", Tutorials.Expressiveness.lines),
+  ("tutorial4_faces", Tutorials.Expressiveness.faces),
+  ("tutorial4_arrows", Tutorials.Expressiveness.arrows),
+  ("tutorial4_areas", Tutorials.Expressiveness.areas),
+  ("tutorial4_total_bars", Tutorials.Expressiveness.totalBars),
+  ("tutorial4_stacked", Tutorials.Expressiveness.stackedBars),
+  ("tutorial4_stacked_text", Tutorials.Expressiveness.stackedText),
+  ("tutorial4_stacked_widths", Tutorials.Expressiveness.stackedWidths)
 ]
 
 end Test.Golden
