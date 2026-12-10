@@ -18,3 +18,6 @@ are compiled).
   Friendly), from `data/HistData/` of https://github.com/JuliaStats/RDatasets.jl.
   `Minard.temp` and `Minard.cities` are its CSV files, uncompressed; `Minard.troops` is
   stored there only as an R data file, written out as CSV with R's `write.csv`.
+- `oecd.csv`: `docs/src/assets/oecd.csv` of Vizagrams.jl (commit 1d9923a), as it is: the OECD
+  Better Life Index (https://stats.oecd.org/Index.aspx?DataSetCode=BLI), © OECD, which the
+  OECD publishes for reuse with attribution.

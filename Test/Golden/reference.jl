@@ -514,6 +514,151 @@ new_plt = Plot(data=cars, x=(field=:Horsepower,), y=(field=:Miles_per_Gallon,),
 viz_title = TextMark(text="Creating a New Viz", anchor=:c, fontsize=20)
 viz_frame = S(:fillOpacity => 0, :stroke => :black)T(400, 100) * Rectangle(h=370, w=1000)
 
+# The OECD Better Life visualization of the gallery (`docs/src/gallery/moritz.md`), with the
+# data of `docs/src/assets/oecd.csv` (copied to Test/Gallery/data) and the random heights and
+# colors of the flower written out as in Test/Gallery/Moritz.lean.
+using DataFrames, Statistics
+using Vizagrams.ColorSchemes
+import Vizagrams: ζ, θ
+rainbow_12 = ColorScheme(colorschemes[:rainbow][reverse(vcat(1:2:17, 2, 8, 14))])
+struct Petal <: Mark
+    height::Real
+    width::Real
+    color::String
+end
+Petal(; height=1, width=0.5, color="steelblue") = Petal(height, width, color)
+function θ(p::Petal)
+    (; height, width, color) = p
+    return η([
+        Prim(CBezierPolygon(
+                [[0, 0], [0, height], [0, 0]],
+                [[-width, height * 0.8], [0, height], [0, height], [width, height * 0.8],
+                    [0, 0], [0, 0]]),
+            S(:fill => color, :strokeWidth => 0))
+    ])
+end
+struct Flower <: Mark
+    heights::Vector{Real}
+    widths::Vector{Real}
+    colors::Vector{String}
+end
+function ζ(flower::Flower)
+    (; heights, widths, colors) = flower
+    numberpetals = length(heights)
+    angles = range(0, 2π, numberpetals + 1)[begin:end-1]
+    reduce(+, map(x -> R(-x[1]) * Petal(x[2], x[3], x[4]),
+        zip(angles, heights, widths, colors)))
+end
+moritz_heights = [0.640560125688334, 0.3244420648938249, 0.4284151183931746,
+    0.3539981006442484, 0.6240687276682546, 0.6093405087159935, 0.8148945670877987,
+    0.8581761761029205]
+moritz_widths = moritz_heights * 0.35
+moritz_colors = ["#B4BD4C", "#E39C39", "#E69237", "#E68033", "#559FB0", "#4334BE", "#81BA72",
+    "#9EBE5A"]
+struct Stem <: Mark
+    height::Real
+    text::String
+end
+function ζ(stem::Stem)
+    (; height, text) = stem
+    stem_bar = T(0, height) * T(0, -height)Bar(h=height, w=0.05)
+    t = TextMark(text=text, angle=π / 2, fontsize=7)
+    textbox = U(1.2)rectboundingbox(t, S(:fill => :white)) + t
+    textbox = U(0.05) * textbox
+    textbox = amiddle(stem_bar, textbox) * textbox
+    return stem_bar + textbox
+end
+struct Plant <: Mark
+    flower_heights::Vector{Real}
+    flower_widths::Vector{Real}
+    flower_colors::Vector{String}
+    stem_height::Real
+    stem_text::String
+end
+Plant(; flower_heights, flower_widths, flower_colors, stem_height, stem_text) =
+    Plant(flower_heights, flower_widths, flower_colors, stem_height, stem_text)
+function ζ(plant::Plant)
+    (; flower_heights, flower_widths, flower_colors, stem_height, stem_text) = plant
+    flower = Flower(flower_heights, flower_widths, flower_colors)
+    stem = Stem(stem_height, stem_text)
+    d = stem + T(0, stem_height) * flower
+end
+oecd = DataFrame(readcsv(joinpath(@__DIR__, "..", "Gallery", "data", "oecd.csv")))
+oecd[!, :BLI_Index] = map(x -> split(x, "_")[1], oecd.INDICATOR)
+oecd = leftjoin(oecd, combine(groupby(oecd, :Indicator), :Value => maximum, :Value => minimum),
+    on=:Indicator)
+oecd[!, :Norm_Value] = map(row -> (row[:Value] - row[:Value_minimum]) /
+                                  (row[:Value_maximum] - row[:Value_minimum]), eachrow(oecd))
+oecd = combine(groupby(oecd, [:Country, :BLI_Index]), :Norm_Value => mean)
+oecd = rename(oecd, :BLI_Index => :Topic, :Norm_Value_mean => :Value)
+oecd = leftjoin(oecd, combine(groupby(oecd, :Country), :Value => sum), on=:Country)
+oecd = filter(row -> row[:Country] != "OECD - Total", oecd)
+oecd[!, :Country] = map(x -> x == "Korea" ? "South Korea" : x, oecd.Country)
+oecd[!, :Country] = map(x -> x == "Türkiye" ? "Turkey" : x, oecd.Country)
+oecd[!, :Country] = map(x -> x == "Slovak Republic" ? "Slovakia" : x, oecd.Country)
+moritz_scatter = Plot(
+    title="Scatter Plot",
+    figsize=(1000, 200),
+    data=oecd,
+    config=(
+        xaxis=(title="Countries", ticktextangle=π / 2),
+        yaxis=(title="Value in Topics",),
+    ),
+    encodings=(
+        x=(field=:Country, datatype=:n),
+        y=(field=:Value, datatype=:q),
+        color=(field=:Topic, datatype=:n, scale_domain=unique(oecd.Topic), scale_range=rainbow_12),
+    ),
+    graphic=∑(row -> begin
+        T(row[:x], row[:y]) * S(:fill => row[:color], :opacity => 0.8) * Circle(r=3)
+    end)
+)
+moritz_flowers = Plot(
+    title="MyPlot",
+    figsize=(1000, 200),
+    data=oecd,
+    config=(
+        xaxis=(title="Countries", ticktextangle=π / 2),
+        yaxis=(title="Value in Topics",),
+    ),
+    encodings=(
+        x=(field=:Country, datatype=:n),
+        y=(field=:Value_sum, datatype=:q),
+        color=(field=:Topic, datatype=:n, scale_domain=unique(oecd.Topic), scale_range=rainbow_12),
+        h=(field=:Value, datatype=:q, scale=IdScale()),
+    ),
+    graphic=∑(i=:x, orderby=:x, row -> begin
+        T(first(row.:x), first(row.:y))U(20)Flower(row.h, 0.30 * row.h, row.color)
+    end)
+)
+moritz_plants = Plot(
+    figsize=(1000, 200),
+    data=oecd,
+    config=(
+        frame=NilD(),
+        grid=NilD(),
+        xaxis=(ticktexts="", tickmark=NilD()),
+        yaxis=(axisarrow=NilD(), title=""),
+    ),
+    encodings=(
+        x=(field=:Country, datatype=:n),
+        y=(field=:Value_sum, datatype=:q, scale_domain=(0, 8)),
+        color=(field=:Topic, datatype=:n, scale_domain=unique(oecd.Topic), scale_range=rainbow_12),
+        h=(field=:Value, datatype=:q, scale=IdScale(),),
+        text=(field=:Country, datatype=:n, scale=IdScale()),
+    ),
+    graphic=∑(i=:x, rows -> begin
+        T(rows.:x[1], 0) * U(20) *
+        Plant(
+            flower_heights=rows.h,
+            flower_widths=0.30rows.h,
+            flower_colors=rows.color,
+            stem_height=rows.y[1] / 20,
+            stem_text=rows.text[1]
+        )
+    end)
+)
+
 cases = [
     "readme_diag1" => d1,
     "readme_diag2" => S(:fill => :white, :stroke => :black) * Circle(r=2) + d1,
@@ -716,6 +861,14 @@ cases = [
     "gallery_minard_march" => minard_plt + cities_graphic,
     "gallery_minard_temp" => plt_temp,
     "gallery_minard" => (minard_plt + cities_graphic) ↓ plt_temp,
+    "gallery_moritz_petal" => U(50) * Petal(),
+    "gallery_moritz_flower" => U(50) * Flower(moritz_heights, moritz_widths, moritz_colors),
+    "gallery_moritz_stem" => U(30) * Stem(5, "Text"),
+    "gallery_moritz_plant" => U(30) * Plant(moritz_heights, moritz_widths, moritz_colors, 5,
+        "Text"),
+    "gallery_moritz_scatter" => moritz_scatter,
+    "gallery_moritz_flowers" => moritz_flowers,
+    "gallery_moritz_plants" => moritz_plants,
 ]
 
 dir = joinpath(@__DIR__, "ref")

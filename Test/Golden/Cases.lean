@@ -11,6 +11,7 @@ import Test.Gallery.Histogram
 import Test.Gallery.BoxPlot
 import Test.Gallery.Penguins
 import Test.Gallery.Minard
+import Test.Gallery.Moritz
 
 /-!
 # Golden test cases
@@ -484,7 +485,14 @@ def cases : List (String × 𝕋 Mark) := [
   ("gallery_penguins_4", plotD Gallery.Penguins.plt4),
   ("gallery_minard_march", Gallery.Minard.march),
   ("gallery_minard_temp", plotD Gallery.Minard.pltTemp),
-  ("gallery_minard", Gallery.Minard.full)
+  ("gallery_minard", Gallery.Minard.full),
+  ("gallery_moritz_petal", scale 50 * Gallery.Moritz.petal),
+  ("gallery_moritz_flower", scale 50 * Gallery.Moritz.flower),
+  ("gallery_moritz_stem", scale 30 * Gallery.Moritz.stem),
+  ("gallery_moritz_plant", scale 30 * Gallery.Moritz.plant),
+  ("gallery_moritz_scatter", Gallery.Moritz.plotD Gallery.Moritz.scatterPlt),
+  ("gallery_moritz_flowers", Gallery.Moritz.plotD Gallery.Moritz.flowerPlt),
+  ("gallery_moritz_plants", Gallery.Moritz.plotD Gallery.Moritz.plt)
 ]
 
 end Test.Golden

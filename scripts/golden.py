@@ -42,7 +42,9 @@ TEXT_BBOX_REL_TOL = 1e-3
 # The right edge of Lean's box may be larger than Julia's; the other edges must match.
 BOLD_RIGHT_EDGE_CASES = ("legend_colorbar", "legend_categorical_size", "plot_diagram_mark",
                          "plot_color_quantitative", "plot_color_ordinal", "gallery_groupedbar",
-                         "gallery_groupedbar_h", "gallery_minard_march", "gallery_minard")
+                         "gallery_groupedbar_h", "gallery_minard_march", "gallery_minard",
+                         "gallery_moritz_scatter", "gallery_moritz_flowers",
+                         "gallery_moritz_plants")
 # Cases with rotated text: Julia's envelope of a text looks at two of its corners only, so the
 # box of a text rotated by an angle that is not a multiple of 90° is too small
 # (DEVIATIONS.md, "Text envelopes use the four corners"). Lean's box must contain Julia's.
