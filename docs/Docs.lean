@@ -2,6 +2,7 @@ import VersoManual
 import Docs.Viz
 import Docs.Bib
 import Docs.Tutorials.Basics
+import Docs.Tutorials.CustomMarks
 import Test.Tutorials.DataVisualization
 
 open Verso.Genre Manual
@@ -194,3 +195,5 @@ tag := "tutorials"
 The tutorials go step by step from the basics of diagramming to more complex visualizations.
 
 {include 2 Docs.Tutorials.Basics}
+
+{include 2 Docs.Tutorials.CustomMarks}

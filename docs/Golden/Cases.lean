@@ -16,6 +16,7 @@ import Test.Gallery.Pca
 import Test.Tutorials.Expressiveness
 import Test.Tutorials.Customization
 import Test.Tutorials.Composite
+import Docs.Tutorials.CustomMarks
 
 /-!
 # Golden test cases
@@ -500,6 +501,12 @@ def cases : List (String × 𝕋 Mark) := [
   ("gallery_pca_line", Gallery.Pca.pltLine),
   ("gallery_pca_hist", Gallery.Pca.plotD Gallery.Pca.hist),
   ("gallery_pca", Gallery.Pca.viz),
+  -- tutorial 2, from its page (`Docs/Tutorials/CustomMarks.lean`)
+  ("tutorial2_arrow", Docs.Tutorials.CustomMarks.arrow),
+  ("tutorial2_faces", Docs.Tutorials.CustomMarks.faces),
+  ("tutorial2_combined", Docs.Tutorials.CustomMarks.combined),
+  ("tutorial2_trees", Docs.Tutorials.CustomMarks.tree 2 → Docs.Tutorials.CustomMarks.tree 4),
+  ("tutorial2_forest", ((({ n := 50 } : Docs.Tutorials.CustomMarks.Forest) : Mark) : 𝕋 Mark)),
   ("tutorial4_scatter", Tutorials.Expressiveness.scatter),
   ("tutorial4_lines", Tutorials.Expressiveness.lines),
   ("tutorial4_faces", Tutorials.Expressiveness.faces),
