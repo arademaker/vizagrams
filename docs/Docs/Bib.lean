@@ -44,7 +44,7 @@ def barreira2025joss : Article where
 the free monad over marks), at CICM 2025. -/
 def barreira2026cicm : InProceedings where
   title := inlines!"Vector Graphics through Category Theory"
-  authors := #[inlines!"Davi Sales Barreira", inlines!"H. B. Carvalho",
+  authors := #[inlines!"Davi Sales Barreira", inlines!"Henrique Borges Carvalho",
     inlines!"Alexandre Rademaker", inlines!"Asla Medeiros e Sá", inlines!"Flávio Codeço Coelho"]
   year := 2026
   booktitle := inlines!"Intelligent Computer Mathematics (CICM 2025)"
