@@ -39,7 +39,9 @@ nodes of the tree (`XAxis`, `YAxis`, `Grid`, `Legend`, `Title`), found by type.
 | Vizagrams.jl | Lean |
 |---|---|
 | `Plot(; data, encodings, config, graphic, x = (field = :a,), …)` | `Plot.of data #[("x", { field := "a" }), …] graphic config` |
-| `plot(x = [...], y = [...])` | `plot #[("x", .of xs), ("y", .of ys)] graphic config` |
+| `plot(x = [...], y = [...])` | `plot #[("x", .of xs), ("y", .of ys)] (graphic := g) (config := c)` |
+| `plot(data; x = :a, y = row -> …, color = [...])` | `plot #[("x", "a"), ("y", .row fun r => …), ("color", .of cs)] data` |
+| `x = (value = [...], datatype = :n)`, `x = (field = :a, datatype = :n)` | `("x", { source := .of xs, datatype := some .n })`, `("x", { source := "a", datatype := some .n })` |
 | `Plot(data, spec, graphic)` | `{ data, spec, graphic : Plot }` |
 | `Spec(; data, encodings, config, …)` | `Spec.of data channels config` |
 | `config = (title, figsize, xaxis = (…), yaxis = (…), xgrid = (…), …)` | `Config` |
@@ -456,14 +458,101 @@ instance : CoeFun Plot (fun _ => DataTable → String → String → Array (Opti
 
 end Plot
 
-/-- The plot of columns given by their values (`plot(x = [...], y = [...])`, or `Plot(x =
-[...], …)`, of Julia, with no data): each channel gets a column of the same name, which is its
-field. The other arguments are those of `Plot.of`. Fails if the columns have different
-lengths. -/
-def plot (columns : Array (String × DataTable.Column))
+/-- Where the values of a channel come from (the value of `x = …` in Julia's
+`plot(data; x = …)`): a column of the data (`x = :a`), a column of values (`x = [1, 2, 3]`,
+or a range), or a column computed from the data (`x = row -> row.a ^ 2`). -/
+inductive FieldSource where
+  /-- The column of the data with this name. -/
+  | name (field : String)
+  /-- A column of values, added to the data. -/
+  | column (c : DataTable.Column)
+  /-- A column computed from the data as it is when the channel is read, added to it. -/
+  | computed (f : DataTable → Except String DataTable.Column)
+
+namespace FieldSource
+
+/-- The column of the given values (`x = [1, 2, 3]`). -/
+def of {α : Type} [DataTable.ToColumn α] (a : Array α) : FieldSource := .column (.of a)
+
+/-- The column of `f` applied to each row of the data, given as a table of one row
+(`x = row -> …`). -/
+def row {α : Type} [DataTable.ToColumn α] (f : DataTable → α) : FieldSource :=
+  .computed fun t => .ok (.of (t.rows.map f))
+
+instance : Coe String FieldSource := ⟨.name⟩
+
+end FieldSource
+
+/-- A channel of `plot`: where its values come from, and the options of its encoding (Julia's
+`x = :a`, `x = [...]`, `x = row -> …`, and `x = (field = :a, …)` or `x = (value = …, …)`
+with options). -/
+structure Channel where
+  source : FieldSource
+  datatype : Option Measure := none
+  scale : Option Scale := none
+  domain : Option Domain := none
+  codomain : Option Codomain := none
+  scaleType : Option ScaleType := none
+  legend : Option LegendConfig := none
+
+namespace Channel
+
+/-- The channel of the given values (`x = [1, 2, 3]`). -/
+def of {α : Type} [DataTable.ToColumn α] (a : Array α) : Channel := { source := .of a }
+
+/-- The channel of `f` applied to each row of the data (`x = row -> …`). -/
+def row {α : Type} [DataTable.ToColumn α] (f : DataTable → α) : Channel := { source := .row f }
+
+instance : Coe FieldSource Channel := ⟨fun source => { source }⟩
+instance : Coe String Channel := ⟨fun field => { source := .name field }⟩
+
+end Channel
+
+/-- The data with the columns of the channels that are not columns of it, and the encodings
+of the channels (`infer_fields_data` of Julia). The channels are read in order, and each
+column is added before the next channel is read. A new column is named after its channel,
+with `_` in front when the data already has a column of that name (`hconcat(data, d, "_")`);
+fails if it has that one too, or if a column has the wrong length. -/
+def addChannels (data : DataTable) (channels : Array (String × Channel)) :
+    Except String (DataTable × Array (String × PartialEncoding)) := do
+  let mut t := data
+  let mut encodings := #[]
+  for (k, ch) in channels do
+    let r ← addSource t k ch.source
+    t := r.1
+    let field := r.2
+    let enc : PartialEncoding := { field }
+    encodings := encodings.push (k, { enc with
+      datatype := ch.datatype
+      scale := ch.scale
+      domain := ch.domain
+      codomain := ch.codomain
+      scaleType := ch.scaleType
+      legend := ch.legend })
+  return (t, encodings)
+where
+  /-- The data with the column of `source` for channel `k`, and the name of that column. -/
+  addSource (t : DataTable) (k : String) :
+      FieldSource → Except String (DataTable × String)
+    | .name f => .ok (t, f)
+    | .column c => addNew t k c
+    | .computed f => do addNew t k (← f t)
+  addNew (t : DataTable) (k : String) (c : DataTable.Column) :
+      Except String (DataTable × String) := do
+    let name := if t.hasColumn k then "_" ++ k else k
+    if t.hasColumn name then
+      throw s!"channel '{k}': the data has columns '{k}' and '{name}'"
+    return (← t.addColumn name c, name)
+
+/-- A plot of the channels given (`plot(data; x = …, y = …)` and `Plot(; x = …, …)` of
+Julia): each is a column of `data`, or a column of values or a function of the rows, added
+to the data (`addChannels`). Without data, the columns are those of the channels: `plot
+#[("x", .of xs), ("y", .of ys)]` is `plot(x = xs, y = ys)`. The other arguments are those of
+`Plot.of`. Fails as `addChannels` and `Plot.of` do. -/
+def plot (channels : Array (String × Channel)) (data : DataTable := {})
     (graphic : GraphicExpression DataTable := GraphicExpression.scatter)
     (config : Config := {}) : Except String Plot := do
-  let data ← DataTable.ofColumns columns
-  Plot.of data (columns.map fun (c, _) => (c, { field := c })) graphic config
+  let r ← addChannels data channels
+  Plot.of r.1 r.2 graphic config
 
 end Marks

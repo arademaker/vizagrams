@@ -42,7 +42,12 @@ compare the Lean functions with its results:
   that `getmark` finds in the specification of a small scatter plot, the circles that
   `getmarkpath` finds in its graphic (in reverse, since `∑` sums the rows in the other
   order), and the bounding boxes of the diagrams given by `replacemark`, `insertgs`,
-  `applytomark`, `modifymark` and `getmarkpath` on `T(1, 1) * Frame() + Circle()`.
+  `applytomark`, `modifymark` and `getmarkpath` on `T(1, 1) * Frame() + Circle()`, and the
+  transformations of `getmarkpath(M, d, G)` on a tree with nested ones.
+- `QuickPlot.lean` (from `quickplot.jl`, with StructArrays.jl): the fields, levels of
+  measurement and scaled values of plots whose channels are columns of the data, columns of
+  values, ranges and functions of the rows (the cases of Vizagrams.jl's
+  `test/encoding/test_quickplot.jl`, with fixed data).
 - `CSV.lean` (from `csv.jl`, with CSV.jl): `DataTable.ofCSV` on CSV texts covering type
   inference, quoting, missing values, line ends and column names. Like the rest of the
   `DataTable` tests, it imports only `DataTable` (`CSVHelpers.lean`).

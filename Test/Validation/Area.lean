@@ -24,7 +24,7 @@ namespace Test.Area
 /-! ## The plot of areas -/
 
 /-- The plot of `y` against `x`, with the columns `cols` too, drawn with `a`. -/
-def plt (cols : Array (String × DataTable.Column)) (a : Area := {}) : Plot :=
+def plt (cols : Array (String × Channel)) (a : Area := {}) : Plot :=
   match plot (#[("x", .of #[1.0, 2, 3, 4]), ("y", .of #[1.0, 3, 2, 4])] ++ cols)
       (graphic := (a : Mark)) with
   | .ok p => p

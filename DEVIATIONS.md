@@ -501,11 +501,6 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 - **Where:** `Vizagrams/Encoding.lean`.
 
 ### What is not inferred yet (limitation)
-- A field must be a column name. Julia also accepts a function, a vector or a range as the
-  field (`x = row -> …`, `x = [1, 2, 3]`), and adds it as a column; in Lean, add the column
-  to the table first (`DataTable.addColumn`). With no data, a plot of columns given by their
-  values (`plot(x = [...], y = [...])`) is `plot #[("x", .of xs), ("y", .of ys)]`
-  (`Vizagrams/Plot.lean`), which names each column after its channel, as Julia does.
 - Julia applies the rows of `infer_domain` and `infer_codomain` for `x` and `y` only in
   cartesian coordinates; Lean applies them whatever the coordinates (a polar plot has no `x`
   or `y` encoding). The polar rows for `r` and `angle` apply only in polar coordinates, as in
@@ -768,6 +763,36 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
   `Test/Validation/Pizza.lean`; against Julia `Test/Reference/Pizza.lean` (from
   `Test/Reference/pizza.jl`), golden cases `pizza_default` and `plot_pizza` (the pie chart of
   tutorial 6).
+
+### The channels of `plot` (deliberate, fixes a Julia bug)
+- **Julia:** in `plot(data; x = …)` and `Plot(; x = …)`, a channel is a column of the data
+  (`x = :a`), a vector, a range or a function of the rows (`x = row -> …`), or a named tuple
+  with a `field` or a `value` and the options of the encoding (`x = (value = [...],
+  datatype = :n)`). A vector, range or function becomes a column of the data, named after
+  the channel, with `_` in front when the data already has a column of that name
+  (`infer_fields_data`, `hconcat(data, d, "_")`); a second name taken throws. With data,
+  `value` replaces the options written before it, so `x = (datatype = :n, value = [...])`
+  silently drops `datatype`; without data, the same channel throws a `KeyError`.
+- **Lean:** `plot channels data` (`data` is optional), where a `Channel` is a `FieldSource`
+  (a column name, `.of values` or `.row f`) with the options of the encoding:
+  `("x", "a")`, `("x", .of xs)`, `("y", .row fun r => r.getFloatD 0 "x" ^ 2)`,
+  `("x", { source := .of xs, datatype := some .nominal })`. The new columns are named as in
+  Julia, and the channels are read in order, so a function sees the columns added before it,
+  as in Julia. Differences:
+  - The options of a channel are fields of a structure, so their order does not matter
+    (fixes a Julia bug).
+  - A range is an array (`.of #[1, 2, 3]`).
+  - The function gets the row as a table of one row (as the rows of `∑`), and gives a value
+    of one type for every row. A function computed from the whole table is
+    `.computed f`, which may fail (with mixed types, for instance).
+  - Errors (a second name taken, a column of the wrong length) are an `Except`, as for the
+    other failures of building a plot.
+- The rest of `encoding/quickplot.jl` (a `plot` with `figsize`, `title` and the grids turned
+  on) is commented out in Vizagrams.jl 0.2.16; its live `plot(data; kwargs...)` is
+  `Plot(; data, kwargs...)`, which this is.
+- **Where:** `Vizagrams/Plot.lean` (`FieldSource`, `Channel`, `addChannels`, `plot`). Tests:
+  `Test/Validation/Plot.lean`; against Julia `Test/Reference/QuickPlot.lean` (from
+  `Test/Reference/quickplot.jl`).
 
 ### Combining plots: `replot`, `∘` and `context` (deliberate)
 - **Julia:** `replot(plt1, plt2)` (also `plt1 ∘ plt2`) draws `plt2` over `plt1`, with the

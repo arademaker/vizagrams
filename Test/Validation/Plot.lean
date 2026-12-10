@@ -199,6 +199,35 @@ def scaled (rows : Array (String × DataTable.Column)) : DataTable := .ofColumns
 -- columns of different lengths
 #guard (plot #[("x", .of #[1.0, 2.0]), ("y", .of #[1.0])]).toOption.isNone
 
+/-! ## `plot` of data, with channels that are not columns of it (`plot(data; x = …)`) -/
+
+/-- The data of the plot, and the field of each channel. -/
+def fieldsOf (p : Except String Plot) : Option (Array String × Array (String × String)) :=
+  p.toOption.map fun p => (p.data.columnNames, p.encodings.map fun (c, e) => (c, e.field))
+
+-- a column of values and a function of the rows are added to the data, named after their
+-- channel, with `_` in front when the data has a column of that name
+#guard fieldsOf (plot #[("x", "a"), ("y", .row fun r => r.getFloatD 0 "a" * 2),
+    ("b", .of #[1.0, 1, 2, 2])] data) ==
+  some (#["a", "b", "k", "y", "_b"], #[("x", "a"), ("y", "y"), ("b", "_b")])
+-- the function sees the columns added before it
+#guard match plot #[("x", .of #[5.0, 6, 7, 8]), ("y", .row fun r => r.getFloatD 0 "x" + 1)] data with
+  | .ok p => (p.data.column? "y") == some (.of #[6.0, 7, 8, 9])
+  | .error _ => false
+-- a second name taken fails (`hconcat` of Julia throws)
+#guard (plot #[("x", .of #[1.0, 2, 3, 4])]
+  (DataTable.ofColumns! #[("x", .of #[0.0, 0, 0, 0]), ("_x", .of #[0.0, 0, 0, 0])])).toOption.isNone
+-- so do a column of the wrong length and a function giving values of different types
+#guard (plot #[("x", "a"), ("y", .of #[1.0, 2])] data).toOption.isNone
+def mixed : FieldSource :=
+  .computed fun _ => DataTable.Column.ofValues #[some (.float 1), some (.string "p"), none, none]
+#guard (plot #[("x", "a"), ("y", mixed)] data).toOption.isNone
+-- the options of a channel hold whatever their order, unlike Julia, which drops `datatype`
+-- in `x = (datatype = :n, value = [...])` with data, and fails without data
+#guard match plot #[("x", { datatype := some .nominal, source := .of #[3.0, 1, 2, 4] })] data with
+  | .ok p => (p.encodings.find? (·.1 == "x")).map (·.2.datatype) == some .nominal
+  | .error _ => false
+
 /-! ## `getscale` -/
 
 -- the scale of a channel, applied to a value of its field (`getscale(plt, :x)(a)`); none for a
