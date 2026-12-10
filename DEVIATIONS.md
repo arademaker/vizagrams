@@ -678,6 +678,15 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 - **Where:** `Vizagrams/Graphics.lean` (`polygons`). Tests: `Test/Validation/Polar.lean`;
   golden case `plot_radar`.
 
+### No coordinate system (Lean-specific)
+- **Julia:** `config = (coordinate = nothing,)` overrides the default (`:cartesian` when
+  there is an `x` encoding): the plot has no axes and no grid, and its frame is a
+  transparent rectangle.
+- **Lean:** `coordinate := none` means "infer it", so a plot with an `x` encoding is
+  cartesian. A plot without axes and grid sets `axes := some NilD` and `grid := some NilD`
+  (and `frame` as needed).
+- **Where:** `Vizagrams/Plot.lean` (`Config`). Tests: golden case `tutorial7_spec_facet`.
+
 ### Polar plots (deliberate)
 - **Julia:** `coordinate = :polar` in `config` makes a plot polar: the scales of `r` and
   `angle` get their polar defaults, `ζ(plot)` adds the columns `x` and `y` of the points to
