@@ -97,6 +97,10 @@ def β : Float := pcaYs[0]! - α * pcaXs[0]!
 
 def pcaeq (x : Float) : Float := α * x + β
 
+-- The line is the one of the Julia page (`α` and `β` from `reconstruct(M, [-0., 1.0]')`).
+#guard (α - 1.0313259121454812).abs < 1e-9
+#guard (β - -0.09495182381367592).abs < 1e-9
+
 /-! ## 2. Creating the Plots -/
 
 /-

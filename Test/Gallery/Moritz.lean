@@ -320,6 +320,15 @@ def plotD (p : Except String Plot) : 𝕋 Mark :=
 /-- The number of column `c` in the first row. -/
 def num (rows : DataTable) (c : String) : Float := ((rows.get? 0 c).bind number?).getD 0
 
+-- The table agrees with the DataFrames.jl code above (446 rows; the first and last rows).
+#guard df.nrows == 446
+#guard (num df "Value" - 0.42156648588331513).abs < 1e-12
+#guard (num df "Value_sum" - 6.547855775257226).abs < 1e-12
+#guard (strs df "Country").back! == "Costa Rica"
+#guard ((nums df "Value").back! - 0.6312056737588652).abs < 1e-12
+#guard firsts (strs df "Topic") ==
+  #["JE", "CG", "HO", "PS", "IW", "SC", "ES", "EQ", "HS", "SW", "WL"]
+
 /-! ### 5.1 Scatter Plot -/
 
 /-
