@@ -16,8 +16,10 @@ tag := "home"
 Vizagrams is a visualization framework that integrates *diagramming* and *data
 visualization*, with the goal of providing high expressiveness with intuitive usability.
 
-This is a port to Lean of [Vizagrams.jl](https://github.com/davibarreira/Vizagrams.jl), based
-on the framework of {citep Docs.Bib.barreira2025}[]. The tutorials and the gallery follow the
+This is a port to Lean of [Vizagrams.jl](https://github.com/davibarreira/Vizagrams.jl)
+{citep Docs.Bib.barreira2025joss}[], based on the framework of {citet Docs.Bib.barreira2025}[],
+whose categorical foundations of the diagrams (graphical primitives, marks and the free monad
+over marks) are in {citet Docs.Bib.barreira2026cicm}[]. The tutorials and the gallery follow the
 [documentation of Vizagrams.jl](https://davibarreira.github.io/Vizagrams.jl/dev/).
 Every figure of this site is drawn by the Lean code shown above it, which is checked when the
 site is built.
@@ -88,13 +90,6 @@ To cite Vizagrams, cite the paper on Vizagrams.jl:
   doi = {10.21105/joss.09037},
 }
 ```
-
-## Publications
-
- * The paper on Vizagrams.jl {citep Docs.Bib.barreira2025joss}[].
- * The thesis with the theory of Vizagrams {citep Docs.Bib.barreira2025}[].
- * The categorical foundations of the diagrams: graphical primitives, marks, and the free
-   monad over marks {citep Docs.Bib.barreira2026cicm}[].
 
 # Quickstart
 %%%

@@ -7,6 +7,7 @@ Added to Verso's defaults through `Config.extraCss` and `Config.extraJs` (see `D
 
 - code blocks (Lean code and plain blocks, such as the BibTeX entry) on a light gray
   background;
+- the references in the margin in a smaller, gray font;
 - line numbers on the left of the blocks of more than one line, added by a small script:
   Verso's highlighted code is one element per block, with no element per line, so CSS alone
   cannot number the lines.
@@ -28,6 +29,13 @@ def themeCss : Verso.Genre.Manual.CSS where
 
 main code.hl.lean.block {
   font-size: 0.9em;
+}
+
+/* the references in the margin, smaller and gray, so they stand apart from the text */
+main .marginalia-note {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: #555;
 }
 
 .vz-numbered {
