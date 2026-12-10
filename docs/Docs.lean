@@ -1,5 +1,6 @@
 import VersoManual
 import Docs.Viz
+import Docs.Bib
 import Docs.Tutorials.Basics
 import Test.Tutorials.DataVisualization
 
@@ -15,10 +16,9 @@ tag := "home"
 Vizagrams is a visualization framework that integrates *diagramming* and *data
 visualization*, with the goal of providing high expressiveness with intuitive usability.
 
-This is a port to Lean of [Vizagrams.jl](https://github.com/davibarreira/Vizagrams.jl), by
-Davi Sales Barreira, Asla Medeiros e Sá and Flávio Codeço Coelho, and of the framework of Davi
-Barreira's thesis, _Data Visualization from a Category Theory Perspective_. The tutorials and
-the gallery follow the [documentation of Vizagrams.jl](https://davibarreira.github.io/Vizagrams.jl/dev/).
+This is a port to Lean of [Vizagrams.jl](https://github.com/davibarreira/Vizagrams.jl), based
+on the framework of {citep Docs.Bib.barreira2025}[]. The tutorials and the gallery follow the
+[documentation of Vizagrams.jl](https://davibarreira.github.io/Vizagrams.jl/dev/).
 Every figure of this site is drawn by the Lean code shown above it, which is checked when the
 site is built.
 
@@ -63,7 +63,8 @@ transformations, and so on.
 Add Vizagrams to the `lakefile.lean` of your project:
 
 ```
-require vizagrams from git "https://github.com/arademaker/vizagrams" @ "main"
+require vizagrams from git
+  "https://github.com/arademaker/vizagrams" @ "main"
 ```
 
 The diagrams are drawn in the infoview with `#diagram draw d`, and saved as SVG with
@@ -71,18 +72,29 @@ The diagrams are drawn in the infoview with `#diagram draw d`, and saved as SVG 
 
 ## Citing
 
-Vizagrams.jl:
+To cite Vizagrams, cite the paper on Vizagrams.jl:
 
 ```
-@misc{Vizagrams.jl,
-    author = {Davi Sales Barreira, Asla Medeiros e Sá, Flávio Codeço Coelho},
-    title = {Vizagrams.jl},
-    url = {https://github.com/davibarreira/Vizagrams.jl},
-    version = {v0.1.0},
-    year = {2024},
-    month = {7},
+@article{Barreira2025,
+  author = {Barreira, Davi Sales and Medeiros e Sá, Asla and
+    Coelho, Flávio Codeço},
+  title = {Vizagrams.jl: A Julia-based visualization framework that
+    integrates diagramming and data visualization},
+  journal = {Journal of Open Source Software},
+  year = {2025},
+  volume = {10},
+  number = {114},
+  pages = {9037},
+  doi = {10.21105/joss.09037},
 }
 ```
+
+## Publications
+
+ * The paper on Vizagrams.jl {citep Docs.Bib.barreira2025joss}[].
+ * The thesis with the theory of Vizagrams {citep Docs.Bib.barreira2025}[].
+ * The categorical foundations of the diagrams: graphical primitives, marks, and the free
+   monad over marks {citep Docs.Bib.barreira2026cicm}[].
 
 # Quickstart
 %%%
