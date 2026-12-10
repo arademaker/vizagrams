@@ -13,7 +13,8 @@ It includes:
 - `Style`: A container for optional styling attributes like stroke and fill color/width, a
   fill by a named gradient, and opacities (`opacity`, `fill_opacity`, `stroke_opacity`, the
   keys `:opacity`, `:fillOpacity` and `:strokeOpacity` of Vizagrams.jl), and the text
-  attributes `text_anchor` and `font_weight` (`:textAnchor`, `:fontWeight`), and the dashes and
+  attributes `text_anchor`, `font_weight` and `font_style` (`:textAnchor`, `:fontWeight`,
+  `:fontStyle`), and the dashes and
   corners of strokes (`stroke_dash`, `stroke_linejoin`).
 - An `Append` instance for `Style`, allowing composition with the `++` operator.
 
@@ -118,6 +119,12 @@ inductive FontWeight where
   | bold
 deriving Repr, BEq, Inhabited
 
+/-- The style of a text's font (`:fontStyle` of Vizagrams.jl): upright or slanted. -/
+inductive FontStyle where
+  | normal
+  | italic
+deriving Repr, BEq, Inhabited
+
 /--
 Represents the styling attributes of a geometric object.
 Each attribute is an `Option`, where `none` signifies that the attribute is unset
@@ -143,6 +150,8 @@ structure Style where
   text_anchor := (none : Option TextAnchor)
   /-- The weight of a text's font (`:fontWeight`); `normal` when unset. -/
   font_weight := (none : Option FontWeight)
+  /-- The style of a text's font (`:fontStyle`); `normal` when unset. -/
+  font_style := (none : Option FontStyle)
   /-- The dash pattern of the stroke (`:strokeDasharray`); a solid line when unset. -/
   stroke_dash := (none : Option StrokeDash)
   /-- How the stroke is joined at corners (`:strokeLinejoin`); `miter` when unset. -/
@@ -171,6 +180,7 @@ instance : Append Style where
     stroke_opacity := s2.stroke_opacity.orElse fun () => s1.stroke_opacity
     text_anchor := s2.text_anchor.orElse fun () => s1.text_anchor
     font_weight := s2.font_weight.orElse fun () => s1.font_weight
+    font_style := s2.font_style.orElse fun () => s1.font_style
     stroke_dash := s2.stroke_dash.orElse fun () => s1.stroke_dash
     stroke_linejoin := s2.stroke_linejoin.orElse fun () => s1.stroke_linejoin
   }

@@ -106,6 +106,9 @@ def framedExtent : List (Option Float) := [![1, 0], ![-1, 0], ![0, 1], ![0, -1]]
 #guard ((to_svg (Mark.mk (Prim.text ![0, 0] "hi" 1) : 𝕋 Mark)).splitOn "central").length == 1
 #guard ((to_svg (Mark.mk (Prim.mk (.text ![0, 0] "hi" 1 0 "Courier") {}) : 𝕋 Mark)).splitOn
   "Courier").length > 1
+-- `font_style` italic is drawn as SVG `font-style="italic"`
+#guard ((to_svg (Mark.mk (Prim.mk (.text ![0, 0] "hi" 1 0 "Helvetica")
+  { font_style := some .italic }) : 𝕋 Mark)).splitOn "font-style=\"italic\"").length == 2
 
 -- gradients: shapes with `fill_gradient` are filled with the gradient of that id, in
 -- diagram units; shapes drawn inside a transform (circle, ellipse) get it in their own frame

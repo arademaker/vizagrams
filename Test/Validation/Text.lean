@@ -56,6 +56,13 @@ def hp (s : Style := {}) (θ : Float := 0) : Prim := Prim.text ![0, 0] "Horsepow
   == some .middle
 #guard (({ text_anchor := some .middle } : Style) ++ { text_anchor := some .end }).text_anchor
   == some .end
+#guard (({ font_style := some .italic } : Style) ++ { font_weight := some .bold }).font_style
+  == some .italic
+-- italic text has the widths of upright text (Helvetica-Oblique has Helvetica's metrics)
+#guard
+  let t (s : Style) : 𝕋 Mark := s * (({ text := "Subtitle" } : Marks.TextMark) : Mark)
+  approx' (bounding_box_𝕋 (t { font_style := some .italic })).upper.x
+    (bounding_box_𝕋 (t {})).upper.x
 
 /-! ## Text marks -/
 
