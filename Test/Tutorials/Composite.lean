@@ -156,10 +156,8 @@ def specFacet : 𝕋 Mark := plotD <| plot
     (∑ (i := "color") (op := fun a b => a →[10] b) (orderby := "origin") innerFacet).eval data
       ↓[10]
       text { text := "Horsepower", pos := ![150, 0] })
-  -- Julia's `coordinate = nothing` overrides the cartesian default: the plot has no axes and
-  -- no grid. In Lean `coordinate := none` means "infer it", so the axes and grid are removed.
-  (config := { figsize := (300, 200), frame := some NilD, axes := some NilD,
-               grid := some NilD, legends_transform := some (translate ![1030, 200]) })
+  (config := { figsize := (300, 200), coordinate := some .noAxes, frame := some NilD,
+               legends_transform := some (translate ![1030, 200]) })
 
 #diagram draw₁ specFacet
 

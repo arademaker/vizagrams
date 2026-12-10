@@ -45,6 +45,7 @@ nodes of the tree (`XAxis`, `YAxis`, `Grid`, `Legend`, `Title`), found by type.
 | `Plot(data, spec, graphic)` | `{ data, spec, graphic : Plot }` |
 | `Spec(; data, encodings, config, …)` | `Spec.of data channels config` |
 | `config = (title, figsize, xaxis = (…), yaxis = (…), xgrid = (…), …)` | `Config` |
+| `config = (coordinate = nothing,)` | `{ coordinate := some .noAxes }` |
 | `config = (coordinate = :polar, raxis = (angle, tickvalues, ticktexts, mark), rgrid = (mark = m,), …)` | `{ coordinate := some .polar, raxis := { angle, … }, rgrid := some m, … }` |
 | `config = (xaxis = mark,)`, `(xgrid = mark,)`, `(legends = mark,)`, … | `{ xaxis := { mark := some m } }`, `{ legends := some m }`, … |
 | `color = (field = :a, legend = (title, fmark, flag, n, pad))` | `("color", { field := "a", legend := some { title, fmark, flag, n, pad } })` |
@@ -332,7 +333,7 @@ def Spec.ζ (spec : Spec) : 𝕋 Mark :=
       | some .polar =>
         let (a, g) := polarAxesGrid c spec.encodings
         (c.axes.getD a, c.grid.getD g)
-      | none => (NilD, NilD)
+      | some .noAxes | none => (NilD, NilD)
     let (legends, transform) := match c.legends with
       | some l => (l, none)
       | none => (generatelegends spec, c.legends_transform)
