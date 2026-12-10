@@ -73,7 +73,7 @@ Where the port departs from the thesis or from Vizagrams.jl, and why, is recorde
 
 Learn Vizagrams through hands-on tutorials in [Test/Tutorials](Test/Tutorials/):
 
-- **[Basics.lean](Test/Tutorials/Basics.lean)** - Introduction to drawing simple diagrams, applying transformations, composition operations, and basic layout techniques.
+- **[Basics.lean](docs/Docs/Tutorials/Basics.lean)** (a page of the documentation site) - Introduction to drawing simple diagrams, applying transformations, composition operations, and basic layout techniques.
 
 - **[Custommarks.lean](Test/Tutorials/Custommarks.lean)** - Advanced tutorial on creating custom graphical marks by giving their `ζ` (a `MarkZeta` instance). Includes examples like creating custom arrow marks, and the library's `Face` mark.
 

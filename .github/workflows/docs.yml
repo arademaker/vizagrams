@@ -1,0 +1,48 @@
+name: Documentation
+
+# Builds the documentation site (the Verso manual in `docs/`) on every pull request, so that
+# the code of its pages, which is elaborated when the site is built, follows the library.
+# On pushes to `main`, deploys it to GitHub Pages.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: docs
+          test: false
+          lint: false
+      - name: Generate the HTML
+        working-directory: docs
+        run: lake exe docs --depth 2
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/_out/html-multi
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

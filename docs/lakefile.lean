@@ -1,0 +1,26 @@
+import Lake
+open Lake DSL
+
+/-
+The documentation site, built with Verso. A package of its own so that the library does not
+depend on Verso. Illuminate is required first, at the tag of the library, so that both
+Vizagrams and Verso use the same revision.
+-/
+require illuminate from git
+  "https://github.com/leanprover/illuminate" @ "v4.37.0-rc2"
+require vizagrams from ".."
+require verso from git
+  "https://github.com/leanprover/verso" @ "v4.37.0-rc2"
+
+package «vizagrams-docs» where
+  leanOptions := #[⟨`autoImplicit, false⟩, ⟨`relaxedAutoImplicit, false⟩,
+    -- the width of the code blocks of the pages (Verso warns over 60 columns by default)
+    ⟨`weak.verso.code.warnLineLength, (80 : Nat)⟩]
+
+lean_lib Docs where
+
+/-- `lake exe docs` writes the site to `_out/`. -/
+@[default_target]
+lean_exe docs where
+  root := `DocsMain
+  supportInterpreter := true
