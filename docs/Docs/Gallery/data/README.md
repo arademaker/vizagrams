@@ -1,6 +1,6 @@
 # Data of the gallery
 
-The data files read by the gallery examples in `Test/Gallery/` (with `include_str`, when they
+The data files read by the gallery pages in `docs/Docs/Gallery/` (with `include_str`, when they
 are compiled).
 
 - `nightingale1.csv`, `nightingale2.csv`: `docs/src/assets/` of Vizagrams.jl (commit

@@ -172,7 +172,7 @@ groupedbar_h = Plot(
         )
 )
 # Nightingale's rose diagrams of the gallery (`docs/src/gallery/nightingale.md`). The CSV files
-# (copied to Test/Gallery/data) have no commas inside fields; they are read with `split` in
+# (copied to docs/Docs/Gallery/data) have no commas inside fields; they are read with `split` in
 # place of CSV.jl.
 function readcsv(path)
     lines = filter(!isempty, readlines(path))
@@ -185,8 +185,8 @@ function readcsv(path)
         for j in eachindex(header))))
 end
 using Dates
-night_df1 = readcsv(joinpath(@__DIR__, "..", "..", "Test", "Gallery", "data", "nightingale1.csv"))
-night_df2 = readcsv(joinpath(@__DIR__, "..", "..", "Test", "Gallery", "data", "nightingale2.csv"))
+night_df1 = readcsv(joinpath(@__DIR__, "..", "Docs", "Gallery", "data", "nightingale1.csv"))
+night_df2 = readcsv(joinpath(@__DIR__, "..", "Docs", "Gallery", "data", "nightingale2.csv"))
 night_colors = ["#93bee2ff","#f2a4abff","#808080ff"]
 nightingale_plt = Plot(
     data=night_df1,
@@ -370,10 +370,10 @@ gallery_hist2 = Plot(
     end
 )
 # the box plots and penguins of the gallery (`docs/src/gallery/boxplot.md`, `penguins.md`), with
-# the penguins of Test/Gallery/data/penguins.csv (the rows with missing values left out). The
+# the penguins of docs/Docs/Gallery/data/penguins.csv (the rows with missing values left out). The
 # page's own `BoxPlot` mark is called `GalleryBoxPlot` here, since this file also uses
 # Vizagrams' `BoxPlot`.
-penguins = readcsv(joinpath(@__DIR__, "..", "..", "Test", "Gallery", "data", "penguins.csv"))
+penguins = readcsv(joinpath(@__DIR__, "..", "Docs", "Gallery", "data", "penguins.csv"))
 struct GalleryBoxPlot <: Mark
     data
     box_width::Real
@@ -463,8 +463,8 @@ penguins_4 = plot(penguins,
     ))
 )
 # Minard's chart of the gallery (`docs/src/gallery/minard.md`), with the HistData tables of
-# Test/Gallery/data in place of RDatasets.jl
-minard_dir = joinpath(@__DIR__, "..", "..", "Test", "Gallery", "data")
+# docs/Docs/Gallery/data in place of RDatasets.jl
+minard_dir = joinpath(@__DIR__, "..", "Docs", "Gallery", "data")
 troops = readcsv(joinpath(minard_dir, "Minard.troops.csv"))
 minard_temp = readcsv(joinpath(minard_dir, "Minard.temp.csv"))
 cities = readcsv(joinpath(minard_dir, "Minard.cities.csv"))
@@ -515,8 +515,8 @@ viz_title = TextMark(text="Creating a New Viz", anchor=:c, fontsize=20)
 viz_frame = S(:fillOpacity => 0, :stroke => :black)T(400, 100) * Rectangle(h=370, w=1000)
 
 # The OECD Better Life visualization of the gallery (`docs/src/gallery/moritz.md`), with the
-# data of `docs/src/assets/oecd.csv` (copied to Test/Gallery/data) and the random heights and
-# colors of the flower written out as in Test/Gallery/Moritz.lean.
+# data of `docs/src/assets/oecd.csv` (copied to docs/Docs/Gallery/data) and the random heights and
+# colors of the flower written out as in docs/Docs/Gallery/Moritz.lean.
 using DataFrames, Statistics
 using Vizagrams.ColorSchemes
 import Vizagrams: ζ, θ
@@ -583,7 +583,7 @@ function ζ(plant::Plant)
     stem = Stem(stem_height, stem_text)
     d = stem + T(0, stem_height) * flower
 end
-oecd = DataFrame(readcsv(joinpath(@__DIR__, "..", "..", "Test", "Gallery", "data", "oecd.csv")))
+oecd = DataFrame(readcsv(joinpath(@__DIR__, "..", "Docs", "Gallery", "data", "oecd.csv")))
 oecd[!, :BLI_Index] = map(x -> split(x, "_")[1], oecd.INDICATOR)
 oecd = leftjoin(oecd, combine(groupby(oecd, :Indicator), :Value => maximum, :Value => minimum),
     on=:Indicator)
@@ -660,10 +660,10 @@ moritz_plants = Plot(
 )
 
 # The PCA plot of the gallery (`docs/src/gallery/pca.md`). The samples and their projections
-# on the PCA line are read from Test/Gallery/data/pca.csv, written by the page's code with
+# on the PCA line are read from docs/Docs/Gallery/data/pca.csv, written by the page's code with
 # Distributions.jl and MultivariateStats.jl, which the golden environment does not need; the
-# line goes through two of the projected points, as in Test/Gallery/Pca.lean.
-pca_df = DataFrame(readcsv(joinpath(@__DIR__, "..", "..", "Test", "Gallery", "data", "pca.csv")))
+# line goes through two of the projected points, as in docs/Docs/Gallery/Pca.lean.
+pca_df = DataFrame(readcsv(joinpath(@__DIR__, "..", "Docs", "Gallery", "data", "pca.csv")))
 pca_df[!, :err] = map(row -> sign(row[:y] - row[:pca_y])√((row[:x] - row[:pca_x])^2 +
                                                             (row[:y] - row[:pca_y])^2), eachrow(pca_df))
 pca_α = (pca_df.pca_y[1] - pca_df.pca_y[2]) / (pca_df.pca_x[1] - pca_df.pca_x[2])

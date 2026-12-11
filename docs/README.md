@@ -20,9 +20,11 @@ compare the drawings with Vizagrams.jl; the CI runs them after building the site
 ## Pages
 
 - `Docs.lean`: the home page (introduction and quickstart) and the table of contents.
-- `Docs/Tutorials/*.lean`: the tutorials of Vizagrams.jl.
-- `Docs/Viz.lean`: `fig d (height := h)`, the counterpart of Vizagrams.jl's
-  `draw(d, height = h)`.
+- `Docs/Tutorials/*.lean`: the tutorials of Vizagrams.jl, with their data in
+  `Docs/Tutorials/data/`.
+- `Docs/Gallery/*.lean`: the gallery of Vizagrams.jl, with its data in `Docs/Gallery/data/`.
+- `Docs/Viz.lean`: `fig d (height := h)` and `fig d (width := some w)`, the counterparts of
+  Vizagrams.jl's `draw(d, height = h)` and `draw(d, width = w)`.
 - `Docs/Bib.lean`: the bibliography, cited with Verso's `{citep Docs.Bib.…}[]`.
 - `Docs/Theme.lean`: light gray code blocks, with line numbers (a small script).
 - `Docs/VizBlock.lean`: the `viz` code block, which shows the code of a figure, highlighted,
