@@ -81,11 +81,12 @@ CI runs the same commands after `lake build`.
    an environment with the new Vizagrams.jl:
 
    ```
-   julia --project=/tmp/vizagrams-env -e 'using Pkg; Pkg.add(["Vizagrams", "StructArrays", "StatsBase", "DataFrames"])'
+   julia --project=/tmp/vizagrams-env -e 'using Pkg; Pkg.add(["Vizagrams", "StructArrays", "StatsBase", "DataFrames", "Transducers"])'
    ```
 
    (StructArrays holds the data of the graphic expression cases; StatsBase and DataFrames
-   are used by the gallery and tutorial cases, as in Vizagrams.jl's documentation. The CSV
+   are used by the gallery and tutorial cases, as in Vizagrams.jl's documentation, and
+   Transducers by the trail study notebook. The CSV
    files of `docs/Docs/Gallery/data` and `docs/Docs/Tutorials/data` are read without CSV.jl,
    the cars dataset is read from `docs/Docs/Tutorials/data/cars.csv` (no VegaDatasets.jl),
    and the random data of the PCA page and of tutorial 7 is read from

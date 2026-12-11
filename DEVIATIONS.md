@@ -839,3 +839,10 @@ name. Only the schemes Vizagrams.jl uses by default are included (`Vizagrams/Col
 - **Lean:** `S(:stroke => 0)` is a transparent stroke color. It only shows where the frame has
   no stroke of its own; the default `Frame` has one, so the frame is drawn as in Julia.
 - **Where:** `Vizagrams/Plot.lean` (`Spec.background`).
+
+### No `:id` in a style (Lean-specific)
+- **Julia:** a style is a dictionary, so any SVG attribute fits in it. The Sankey notebook gives
+  each bar `S(:id => …)` and finds the bars back in the flattened drawing by that id.
+- **Lean:** `Style` is a structure with typed fields and has no `id`. The Sankey page finds each
+  bar by its position on the x axis and its fill color, which name the bar as uniquely.
+- **Where:** `Vizagrams/Style.lean`; `docs/Docs/Gallery/Sankey.lean` (`barpos`).
