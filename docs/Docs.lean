@@ -17,6 +17,9 @@ import Docs.Gallery.Nightingale
 import Docs.Gallery.Minard
 import Docs.Gallery.Moritz
 import Docs.Gallery.Pca
+import Docs.Gallery.Sankey
+import Docs.Gallery.GraphVisualization
+import Docs.Gallery.TrailStudy
 
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
@@ -85,25 +88,6 @@ require vizagrams from git
 
 The diagrams are drawn in the infoview with `#diagram draw d`, and saved as SVG with
 `VizBackend.save_svg "d.svg" d`.
-
-## Citing
-
-To cite Vizagrams, cite the paper on Vizagrams.jl:
-
-```
-@article{Barreira2025,
-  author = {Barreira, Davi Sales and Medeiros e Sá, Asla and
-    Coelho, Flávio Codeço},
-  title = {Vizagrams.jl: A Julia-based visualization framework that
-    integrates diagramming and data visualization},
-  journal = {Journal of Open Source Software},
-  year = {2025},
-  volume = {10},
-  number = {114},
-  pages = {9037},
-  doi = {10.21105/joss.09037},
-}
-```
 
 # Quickstart
 %%%
@@ -228,6 +212,8 @@ tag := "gallery"
 %%%
 
 The gallery of Vizagrams.jl, written in Lean: each page builds a visualization step by step.
+The last three pages come from notebooks of the Vizagrams.jl repository (`tutorials/`): a
+Sankey diagram, a graph and a study of the `Trail` mark.
 
 {include 2 Docs.Gallery.BoxPlot}
 
@@ -246,3 +232,9 @@ The gallery of Vizagrams.jl, written in Lean: each page builds a visualization s
 {include 2 Docs.Gallery.Penguins}
 
 {include 2 Docs.Gallery.Nightingale}
+
+{include 2 Docs.Gallery.Sankey}
+
+{include 2 Docs.Gallery.GraphVisualization}
+
+{include 2 Docs.Gallery.TrailStudy}

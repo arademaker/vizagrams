@@ -16,6 +16,9 @@ import Docs.Tutorials.CustomMarks
 import Docs.Tutorials.DataVisualization
 import Docs.Tutorials.Composite
 import Docs.Tutorials.Polar
+import Docs.Gallery.GraphVisualization
+import Docs.Gallery.Sankey
+import Docs.Gallery.TrailStudy
 
 /-!
 # Golden test cases
@@ -208,6 +211,12 @@ def newPlt : 𝕋 Mark := plotD <| Marks.Plot.of cars
   #[("x", { field := "Horsepower" }), ("y", { field := "Miles_per_Gallon" }),
     ("color", { field := "Origin" }), ("size", { field := "Acceleration" })]
   (graphic := Mark.mk plotMark)
+
+/-- The wire of the Sankey notebook, `S(:strokeWidth => 0, :fill => :grey) * SmoothWire()`:
+filled opaque grey, as with the page's 0.2 opacity a shifted copy would pass too. -/
+def sankeyWire : 𝕋 Mark :=
+  ({ stroke_width := some (.px 0), fill_color := some (.rgb (128 / 255) (128 / 255) (128 / 255)) } :
+    Style) * ((({} : Docs.Gallery.Sankey.SmoothWire) : Mark) : 𝕋 Mark)
 
 /-- The cases, named as in `docs/Golden/reference.jl`. -/
 def cases : List (String × 𝕋 Mark) := [
@@ -492,7 +501,21 @@ def cases : List (String × 𝕋 Mark) := [
   ("tutorial7_nested", Docs.Tutorials.Composite.nested),
   ("tutorial7_accept", Docs.Tutorials.DataVisualization.plotD Docs.Tutorials.Composite.pltAccept),
   ("tutorial7_hists", Docs.Tutorials.Composite.plt),
-  ("tutorial7_integrated", Docs.Tutorials.Composite.d)
+  ("tutorial7_integrated", Docs.Tutorials.Composite.d),
+  -- the notebooks of Vizagrams.jl, from their pages
+  ("notebook_graph_lines", Docs.Gallery.GraphVisualization.graphLines),
+  ("notebook_graph_arrows", Docs.Gallery.GraphVisualization.graphArrows),
+  ("notebook_graph_diagram", Docs.Gallery.GraphVisualization.graphDiagram),
+  ("notebook_sankey_wire", sankeyWire),
+  ("notebook_sankey_bars",
+    Docs.Tutorials.DataVisualization.plotD Docs.Gallery.Sankey.plt),
+  ("notebook_sankey", Docs.Gallery.Sankey.d),
+  ("notebook_trail_circles", Docs.Gallery.TrailStudy.d),
+  ("notebook_trail_points", Docs.Gallery.TrailStudy.dpts),
+  ("notebook_trail_sketch", Docs.Gallery.TrailStudy.sketch),
+  ("notebook_trail_joined", Docs.Gallery.TrailStudy.sides),
+  ("notebook_trail_trail", Docs.Gallery.TrailStudy.trail),
+  ("notebook_trail_fixed", Docs.Gallery.TrailStudy.fixed)
 ]
 
 end Golden

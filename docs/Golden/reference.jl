@@ -1236,6 +1236,267 @@ t3_disasters = Plot(
     graphic=S(:stroke => :black, :opacity => 0.8)Circle()
 )
 
+# The graph visualization of the notebook `tutorials/graph_visualization.ipynb`, with the random
+# graph of docs/Docs/Gallery/data/graph_nodes.csv and graph_edges.csv (written by the notebook's
+# code with Graphs.jl and NetworkLayout.jl, which the golden environment does not need).
+using LinearAlgebra
+graph_nodes = readcsv(joinpath(@__DIR__, "..", "Docs", "Gallery", "data", "graph_nodes.csv"))
+graph_edg = readcsv(joinpath(@__DIR__, "..", "Docs", "Gallery", "data", "graph_edges.csv"))
+graph_nodes = StructArray(x=Float64.(graph_nodes.x), y=Float64.(graph_nodes.y),
+    c=Float64.(graph_nodes.c))
+function graph_plot(r)
+    Plot(
+        config=(guide=false,),
+        data=graph_nodes,
+        encodings=(
+            x=(field=:x,),
+            y=(field=:y,),
+            color=(field=:c, legend=(flag=false,)),
+        ),
+        graphic=∑() do row
+            S(:fill => row.color)T(row.x, row.y)Circle(r=r)
+        end
+    )
+end
+graph_plt1 = graph_plot(5)
+graph_edges1 = ∑() do row
+    x_src, x_dst = getscale(graph_plt1, :x).([graph_nodes[row.src][1], graph_nodes[row.dst][1]])
+    y_src, y_dst = getscale(graph_plt1, :y).([graph_nodes[row.src][2], graph_nodes[row.dst][2]])
+    Line([[x_src, y_src], [x_dst, y_dst]])
+end(graph_edg)
+graph_lines = graph_plt1.spec + graph_edges1 + graphic(graph_plt1)
+graph_plt2 = graph_plot(3)
+graph_edges2 = ∑() do row
+    x_src, x_dst = getscale(graph_plt2, :x).([graph_nodes[row.src][1], graph_nodes[row.dst][1]])
+    y_src, y_dst = getscale(graph_plt2, :y).([graph_nodes[row.src][2], graph_nodes[row.dst][2]])
+    he = 2
+    le = norm([x_dst, y_dst] - [x_src, y_src])
+    α = 0
+    pti = (1 - α) * [x_src, y_src] + α * [x_dst, y_dst]
+    α = 1 - (he + 4) / le
+    pte = (1 - α) * [x_src, y_src] + α * [x_dst, y_dst]
+    return Arrow(pts=[pti, pte], headsize=2)
+end(graph_edg)
+graph_arrows = graph_plt2.spec + graph_edges2 + graph_plt2.graphic(scaledata(graph_plt2))
+graph_ngr = ∑() do row
+    T(row[:x], row[:y])U(0.5)Circle(r=row.c)
+end(graph_nodes)
+graph_egr = ∑() do row
+    x_src, y_src = graph_nodes[row.src]
+    x_dst, y_dst = graph_nodes[row.dst]
+    Line([[x_src, y_src], [x_dst, y_dst]])
+end(graph_edg)
+graph_diagram = graph_ngr + graph_egr
+
+# The sankey diagram of the notebook `tutorials/sankey.ipynb` of Vizagrams.jl, with the 1000
+# random students read from docs/Docs/Gallery/data/sankey_students.csv (drawn by the
+# notebook's code with Distributions.jl, which the golden environment does not need). The
+# wire is drawn with the style of the final diagram: Julia leaves an unstyled
+# `CBezierPolygon` unfilled with a black stroke, Lean fills it black (DEVIATIONS.md,
+# "Default style of Slice and CBezierPolygon").
+struct SmoothWire <: Mark
+    ptstart
+    ptend
+    hstart
+    hend
+end
+SmoothWire(; ptstart=[0, 0.5], ptend=[1, 1.5], hstart=1, hend=1) =
+    SmoothWire(ptstart, ptend, hstart, hend)
+function Vizagrams.ζ(w::SmoothWire)::TMark
+    (; ptstart, ptend, hstart, hend) = w
+    stop = ptstart + [0, hstart / 2]
+    sbot = ptstart + [0, -hstart / 2]
+    etop = ptend + [0, hend / 2]
+    ebot = ptend + [0, -hend / 2]
+    midx = (ptend[1] + ptstart[1]) / 2
+    q = CBezierPolygon(
+        [sbot, stop, etop, ebot],
+        [sbot, stop, [midx, stop[2]], [midx, etop[2]], etop, ebot, [midx, ebot[2]], [midx, sbot[2]]]
+    )
+    return dmlift(q)
+end
+sk_wire_style = S(:strokeWidth => 0, :fill => :grey, :fillOpacity => 0.2)
+sk_df = DataFrame(readcsv(joinpath(@__DIR__, "..", "Docs", "Gallery", "data", "sankey_students.csv")))
+sk_df[!, :count] = map(x -> 1, eachrow(sk_df))
+sk_vert = let
+    gdf = combine(groupby(sk_df, [:under, :grad]), :count => sum)
+    gdf[!, :vertex] = map(row -> "under_" * row[:under] * "_" * row[:grad], eachrow(gdf))
+    gdf = rename(gdf, :under => :country, :count_sum => :w)
+    gdf[!, :degree] = map(row -> "under", eachrow(gdf))
+    vert = copy(gdf[!, [:vertex, :country, :degree, :w]])
+    gdf = combine(groupby(sk_df, [:grad, :pos]), :count => sum)
+    gdf[!, :vertex] = map(row -> "grad_" * row[:grad] * "_" * row[:pos], eachrow(gdf))
+    gdf = rename(gdf, :grad => :country, :count_sum => :w)
+    gdf[!, :degree] = map(row -> "grad", eachrow(gdf))
+    gdf = gdf[gdf[!, :country] .!= "NOTHING", :]
+    vert = vcat(vert, copy(gdf[!, [:vertex, :country, :degree, :w]]))
+    gdf = gdf[gdf[!, :pos] .!= "NOTHING", :]
+    gdf[!, :degree] = map(row -> "pos", eachrow(gdf))
+    gdf = rename(gdf, :country => :grad)
+    gdf[!, :vertex] = map(row -> "pos_" * row[:grad] * "_" * row[:pos], eachrow(gdf))
+    gdf = rename(gdf, :pos => :country)
+    vert = vcat(vert, copy(gdf[!, [:vertex, :country, :degree, :w]]))
+    sort(vert, :w, rev=true)
+end
+sk_dv = combine(groupby(sk_vert, [:country, :degree]), :w => sum, renamecols=false)
+sk_dv[!, :v] = map(row -> row[:degree] * "_" * row[:country], eachrow(sk_dv))
+sk_plt = Plot(
+    title="MyPlot",
+    figsize=(800, 340) ./ 2,
+    data=sk_dv,
+    encodings=(
+        x=(field=:degree, datatype=:n, guide=(tickvalues=["under", "grad", "pos"],)),
+        y=(field=:w, datatype=:q, guide=(lim=(0, 1500),)),
+        color=(field=:country, datatype=:n),
+        country=(field=:country, datatype=:n, scale=IdScale()),
+        degree=(field=:degree, datatype=:n, scale=IdScale()),
+    ),
+    graphic=∑(i=:x, op=+,
+        ∑(i=:color, op=(x, y) -> x↑(T(0, 10), y), orderby=:country, descend=true,
+            ∑(row -> begin
+                S(:fill => row[:color], :id => row[:degree] * "_" * row[:country]) *
+                Bar(h=row[:y], c=[row[:x], 0], w=35)
+            end
+            ))
+    )
+)
+sk_gp = let
+    gplt = Vizagrams.flatten(ζ(sk_plt)._2)
+    barpos = StructArray(map(x -> (v=x.s.d[:id], xbar=x.geom.c[1],
+        ybar=x.geom.c[2], hbar=x.geom.h, wbar=x.geom.w, color=x.s.d[:fill]), gplt))
+    dv = leftjoin(sk_dv, DataFrame(barpos), on=:v)
+    edges = DataFrame(:src => [], :tgt => [], :weight => [])
+    for cols in [[:under, :grad], [:grad, :pos]]
+        gdf = combine(groupby(sk_df, cols), :count => sum)
+        gdf[!, :src] = map(row -> string(cols[1]) * "_" * row[cols[1]], eachrow(gdf))
+        gdf[!, :tgt] = map(row -> string(cols[2]) * "_" * row[cols[2]], eachrow(gdf))
+        gdf[!, :weight] = gdf[!, :count_sum]
+        edges = vcat(edges, gdf[!, [:src, :tgt, :weight]])
+    end
+    edges = leftjoin(edges, dv[!, [:xbar, :ybar, :hbar, :wbar, :v, :w, :country, :degree]], on=:src => :v)
+    edges = rename(edges, :xbar => :x_src, :ybar => :y_src, :country => :src_country,
+        :degree => :src_degree, :hbar => :hbar_src)
+    edges = leftjoin(edges, dv[!, [:xbar, :ybar, :v, :country, :degree, :hbar]], on=:tgt => :v)
+    edges = rename(edges, :xbar => :x_tgt, :ybar => :y_tgt, :country => :tgt_country,
+        :degree => :tgt_degree, :hbar => :hbar_tgt)
+    edges = dropmissing(edges)
+    edges[!, :h] = map(row -> row[:hbar_src] * row[:weight] / row[:w], eachrow(edges))
+    temp = combine(groupby(edges, [:src_country, :src_degree]), :h => cumsum, :src => identity,
+        :tgt => identity)
+    temp = rename(temp, :src_identity => :src, :tgt_identity => :tgt, :h_cumsum => :hc)
+    edges = leftjoin(edges, temp[!, [:src, :tgt, :hc]], on=[:src, :tgt])
+    gp = DataFrame()
+    for g in groupby(edges, [:src_country, :src_degree])
+        g = sort(g, :hbar_src, rev=true)
+        g[1, :y_src] = g[1, :y_src] + (g[1, :hbar_src] - g[1, :hc]) / 2
+        for i in 2:size(g)[1]
+            g[i, :y_src] = g[i, :y_src] + g[i, :hbar_src] / 2 - g[i, :h] / 2 - g[i-1, :hc]
+        end
+        gp = vcat(gp, g)
+    end
+    edges = copy(gp)
+    temp = combine(groupby(sort(copy(edges), :hbar_src, rev=true), [:tgt_country, :tgt_degree]),
+        :h => cumsum, :src => identity, :tgt => identity)
+    temp = rename(temp, :src_identity => :src, :tgt_identity => :tgt, :h_cumsum => :hc_tgt)
+    edges = leftjoin(edges, temp[!, [:src, :tgt, :hc_tgt]], on=[:src, :tgt])
+    gp = DataFrame()
+    for g in groupby(sort(copy(edges), :hbar_src, rev=true), [:tgt_country, :tgt_degree])
+        g[1, :y_tgt] = g[1, :y_tgt] + (g[1, :hbar_tgt] - g[1, :h]) / 2
+        for i in 2:size(g)[1]
+            g[i, :y_tgt] = g[i, :y_tgt] + g[i, :hbar_tgt] / 2 - g[i, :h] / 2 - g[i-1, :hc_tgt]
+        end
+        gp = vcat(gp, g)
+    end
+    leftjoin(gp, dv[!, [:v, :color]], on=:src => :v)
+end
+sk_sankey = ∑(op=+) do row
+    sk_wire_style * SmoothWire(
+        ptstart=[row[:x_src] + row[:wbar] / 2, row[:y_src]],
+        ptend=[row[:x_tgt] - row[:wbar] / 2, row[:y_tgt]],
+        hstart=row[:h],
+        hend=row[:h],)
+end
+sk_d = sk_sankey(StructArray(NamedTuple.(eachrow(sk_gp)))) + sk_plt.graphic(scaledata(sk_plt))
+
+# The notebook "Trail Study" of Vizagrams.jl (`tutorials/trailstudy.ipynb`, commit 1d9923a):
+# how the `Trail` mark is built, step by step. Its code, with script-safe loops.
+using Vizagrams
+using Transducers
+using LinearAlgebra
+tr_pts = [[0, 0], [1.7, 1], [2, 0], [2, 1], [3, 1], [3, 0]]
+tr_ws = 1 / 10 * [1, 0.5, 0.4, 0.9, 0.5, 0.5]
+tr_d = mapreduce(x -> S(:opacity => 0.2)Circle(c=x[1], r=x[2]), +, zip(tr_pts, tr_ws)) + Line(tr_pts)
+tr_angles = collect(
+    Map(v -> atan(v[2], v[1]))(Map(x -> x[2] - x[1])(Partition(2; step=1)(tr_pts)))
+)
+function tr_perpendicular_points(pts, ang=π / 2)
+    perps = []
+    for i in 1:length(pts)
+        if i == 1
+            anglein = tr_angles[i] + ang
+            vin = pts[i] + R(anglein)([tr_ws[i], 0])
+            push!(perps, vin)
+            continue
+        elseif i == length(pts)
+            anglein = tr_angles[i-1] + ang
+            vin = pts[i] + R(anglein)([tr_ws[i], 0])
+            push!(perps, vin)
+            continue
+        end
+        anglein = tr_angles[i-1] + ang
+        angleout = tr_angles[i] + ang
+        vin = pts[i] + R(anglein)([tr_ws[i], 0])
+        vout = pts[i] + R(angleout)([tr_ws[i], 0])
+        push!(perps, vin, vout)
+    end
+    return perps
+end
+tr_pts_pos = tr_perpendicular_points(tr_pts)
+tr_pts_neg = tr_perpendicular_points(tr_pts, -π / 2)
+tr_points = mapreduce(x -> S(:fill => :green)Circle(c=x, r=0.01), +, tr_pts_pos) +
+            mapreduce(x -> S(:fill => :red)Circle(c=x, r=0.01), +, tr_pts_neg)
+tr_dpts = tr_d + tr_points
+tr_lsp = S(:stroke => :green)reduce(+, tr_pts_pos |> Partition(2, step=2) |> Map(x -> Line(x)) |> collect)
+tr_lsn = S(:stroke => :red)reduce(+, tr_pts_neg |> Partition(2, step=2) |> Map(x -> Line(x)) |> collect)
+function tr_point_line_extension(r::Real, a::Line, b::Line)
+    ae = a.pts[2] + 5r * normalize(a.pts[2] - a.pts[1])
+    ae = Line([a.pts[2], ae])
+    be = b.pts[1] - 5r * normalize(b.pts[2] - b.pts[1])
+    be = Line([b.pts[1], be])
+    flag, ipt = intersects(ae, be)
+    if flag
+        return [ipt]
+    end
+    return [a.pts[2], b.pts[1]]
+end
+function tr_extension_or_cutoff(r::Real, a::Line, b::Line, pt)
+    flag, ipt = intersects(a, b)
+    if flag
+        return [ipt]
+    end
+    return tr_point_line_extension(r, a, b)
+end
+tr_ls_pos = tr_pts_pos |> Partition(4, step=2) |> Map(x -> [Line([x[1], x[2]]), Line([x[3], x[4]])]) |> collect
+tr_ls_neg = tr_pts_neg |> Partition(4, step=2) |> Map(x -> [Line([x[1], x[2]]), Line([x[3], x[4]])]) |> collect
+tr_new_pts_neg = []
+tr_new_pts_pos = []
+for i in 1:length(tr_ls_neg)
+    npt = tr_extension_or_cutoff(tr_ws[i+1], tr_ls_neg[i]..., tr_pts[i+1])
+    push!(tr_new_pts_neg, npt...)
+    ppt = tr_extension_or_cutoff(tr_ws[i+1], tr_ls_pos[i]..., tr_pts[i+1])
+    push!(tr_new_pts_pos, ppt...)
+end
+tr_new_pts_neg = [tr_pts_neg[begin], tr_new_pts_neg..., tr_pts_neg[end]]
+tr_new_pts_pos = [tr_pts_pos[begin], tr_new_pts_pos..., tr_pts_pos[end]]
+tr_ncs = mapreduce(x -> S(:fill => :red)Circle(c=x, r=0.01), +, tr_new_pts_neg)
+tr_pcs = mapreduce(x -> S(:fill => :green)Circle(c=x, r=0.01), +, tr_new_pts_pos)
+tr_joined = tr_d + tr_ncs + tr_pcs + S(:stroke => :green)Line(tr_new_pts_pos) +
+            S(:stroke => :red)Line(tr_new_pts_neg)
+tr_trail = S(:opacity => 0.1)Trail(tr_pts, tr_ws) + tr_d
+tr_pts2 = [[0, 0], [1, 3.8], [2, 0], [3, 0], [4, 2]]
+tr_fixed = S(:fillOpacity => 1.0)Trail(pts=tr_pts2, ws=0.1)
+
+
 cases = [
     "readme_diag1" => d1,
     "readme_diag2" => S(:fill => :white, :stroke => :black) * Circle(r=2) + d1,
@@ -1483,6 +1744,18 @@ cases = [
     "tutorial7_accept" => t7_plt_accept,
     "tutorial7_hists" => t7_plt,
     "tutorial7_integrated" => t7_d,
+    "notebook_graph_lines" => graph_lines,
+    "notebook_graph_arrows" => graph_arrows,
+    "notebook_graph_diagram" => graph_diagram,
+    "notebook_sankey_wire" => S(:strokeWidth => 0, :fill => :grey) * SmoothWire(),
+    "notebook_sankey_bars" => sk_plt,
+    "notebook_sankey" => sk_d,
+    "notebook_trail_circles" => tr_d,
+    "notebook_trail_points" => tr_dpts,
+    "notebook_trail_sketch" => tr_dpts + tr_lsn + tr_lsp,
+    "notebook_trail_joined" => tr_joined,
+    "notebook_trail_trail" => tr_trail,
+    "notebook_trail_fixed" => tr_fixed,
 ]
 
 dir = joinpath(@__DIR__, "ref")
