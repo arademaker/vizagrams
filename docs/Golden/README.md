@@ -86,11 +86,11 @@ CI runs the same commands after `lake build`.
 
    (StructArrays holds the data of the graphic expression cases; StatsBase and DataFrames
    are used by the gallery and tutorial cases, as in Vizagrams.jl's documentation. The CSV
-   files of `Test/Gallery/data` and `docs/Docs/Tutorials/data` are read without CSV.jl, the cars
-   dataset is read from `docs/Docs/Tutorials/data/cars.csv` (no VegaDatasets.jl), and the random
-   data of the PCA page and of tutorial 7 is read from `Test/Gallery/data/pca.csv` and
-   `docs/Docs/Tutorials/data/admissions.csv`, so Distributions.jl and MultivariateStats.jl are not
-   needed.)
+   files of `docs/Docs/Gallery/data` and `docs/Docs/Tutorials/data` are read without CSV.jl,
+   the cars dataset is read from `docs/Docs/Tutorials/data/cars.csv` (no VegaDatasets.jl),
+   and the random data of the PCA page and of tutorial 7 is read from
+   `docs/Docs/Gallery/data/pca.csv` and `docs/Docs/Tutorials/data/admissions.csv`, so
+   Distributions.jl and MultivariateStats.jl are not needed.)
 
    Use `Pkg.develop(path="<clone of Vizagrams.jl>")` instead to test a specific commit.
 2. Regenerate the references:

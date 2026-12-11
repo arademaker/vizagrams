@@ -6,7 +6,17 @@ import Docs.Tutorials.CustomMarks
 import Docs.Tutorials.DataVisualization
 import Docs.Tutorials.Expressiveness
 import Docs.Tutorials.Customization
+import Docs.Tutorials.Polar
 import Docs.Tutorials.Composite
+import Docs.Gallery.FloatingBar
+import Docs.Gallery.GroupedBar
+import Docs.Gallery.Histogram
+import Docs.Gallery.BoxPlot
+import Docs.Gallery.Penguins
+import Docs.Gallery.Nightingale
+import Docs.Gallery.Minard
+import Docs.Gallery.Moritz
+import Docs.Gallery.Pca
 
 open Verso.Genre Manual
 open Verso.Genre.Manual.InlineLean
@@ -208,4 +218,31 @@ The tutorials go step by step from the basics of diagramming to more complex vis
 
 {include 2 Docs.Tutorials.Customization}
 
+{include 2 Docs.Tutorials.Polar}
+
 {include 2 Docs.Tutorials.Composite}
+
+# Gallery
+%%%
+tag := "gallery"
+%%%
+
+The gallery of Vizagrams.jl, written in Lean: each page builds a visualization step by step.
+
+{include 2 Docs.Gallery.BoxPlot}
+
+{include 2 Docs.Gallery.GroupedBar}
+
+{include 2 Docs.Gallery.FloatingBar}
+
+{include 2 Docs.Gallery.Histogram}
+
+{include 2 Docs.Gallery.Minard}
+
+{include 2 Docs.Gallery.Moritz}
+
+{include 2 Docs.Gallery.Pca}
+
+{include 2 Docs.Gallery.Penguins}
+
+{include 2 Docs.Gallery.Nightingale}

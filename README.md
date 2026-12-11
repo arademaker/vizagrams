@@ -67,41 +67,27 @@ The Vizagrams library is organized into the following core modules:
 Where the port departs from the thesis or from Vizagrams.jl, and why, is recorded in
 [DEVIATIONS.md](DEVIATIONS.md).
 
-## Documentation and Examples
+## Documentation
 
-### Tutorials
+The documentation site, https://arademaker.github.io/vizagrams/, has a quick start, the
+seven tutorials and the gallery of [Vizagrams.jl](https://davibarreira.github.io/Vizagrams.jl/dev/),
+written in Lean. Every figure of the site is drawn by the Lean code shown above it, and is
+compared with the drawing of Vizagrams.jl by the golden tests. The pages are Lean files in
+[docs/Docs/Tutorials](docs/Docs/Tutorials/) and [docs/Docs/Gallery](docs/Docs/Gallery/),
+built with [Verso](https://github.com/leanprover/verso).
 
-Learn Vizagrams through hands-on tutorials in [Test/Tutorials](Test/Tutorials/):
+A first diagram, a circle and a square beside it:
 
-- **[Basics.lean](docs/Docs/Tutorials/Basics.lean)** (a page of the documentation site) - Introduction to drawing simple diagrams, applying transformations, composition operations, and basic layout techniques.
+```lean
+import Vizagrams
+open GraphicalMark GraphicalPrimitive FreeMonad LinearAlgebra
 
-- **[CustomMarks.lean](docs/Docs/Tutorials/CustomMarks.lean)** (a page of the documentation site) - Tutorial 2 of Vizagrams.jl: the library's marks (`Arrow`, `Face`) and custom marks, given by their `ζ` (a `MarkZeta` instance), such as a tree and a forest of trees.
+def d : 𝕋 Mark :=
+  (Prim.circle 1 : Mark) + translate ![2, 0] * (Prim.square 1 : Mark)
 
-- **[DataVisualization.lean](docs/Docs/Tutorials/DataVisualization.lean)** (a page of the documentation site) - Tutorial 3 of Vizagrams.jl: plots of datasets, their encodings, and line and bar charts.
-
-- **[Expressiveness.lean](docs/Docs/Tutorials/Expressiveness.lean)** (a page of the documentation site) - Tutorial 4 of Vizagrams.jl: graphic expressions, from scatter and line plots to stacked bars with labels.
-
-- **[Customization.lean](docs/Docs/Tutorials/Customization.lean)** (a page of the documentation site) - Tutorial 5 of Vizagrams.jl: custom legends, frames, axes and titles.
-
-- **[Polar.lean](Test/Tutorials/Polar.lean)** - Tutorial 6 of Vizagrams.jl: pie charts (with the `Pizza` mark and with `Slice`s) and radar plots in polar coordinates.
-
-- **[Composite.lean](docs/Docs/Tutorials/Composite.lean)** (a page of the documentation site) - Tutorial 7 of Vizagrams.jl: facets, plots inside plots, and plots joined by lines across their axes.
-
-### Gallery
-
-[Test/Gallery](Test/Gallery/) ports the gallery of Vizagrams.jl, one file per page, each with
-the Julia code it follows in comments. The data they read, and its sources and licenses, are in
-[Test/Gallery/data](Test/Gallery/data/README.md).
-
-- **[FloatingBar.lean](Test/Gallery/FloatingBar.lean)** - Floating bars of temperature ranges, drawn with `Trail`s.
-- **[GroupedBar.lean](Test/Gallery/GroupedBar.lean)** - Grouped bar charts, vertical and horizontal, by nesting graphic expressions.
-- **[Nightingale.lean](Test/Gallery/Nightingale.lean)** - Florence Nightingale's rose diagrams in polar coordinates.
-- **[Histogram.lean](Test/Gallery/Histogram.lean)** - Histograms: the `Hist` mark, bar charts of binned data, and counts on the bars.
-- **[BoxPlot.lean](Test/Gallery/BoxPlot.lean)** - Box plots, with a custom mark and the library's `BoxPlot`.
-- **[Penguins.lean](Test/Gallery/Penguins.lean)** - The Palmer penguins, with a custom penguin bill mark.
-- **[Minard.lean](Test/Gallery/Minard.lean)** - Minard's chart of Napoleon's march on Russia.
-- **[Moritz.lean](Test/Gallery/Moritz.lean)** - The OECD Better Life Index as flowers (after Moritz Stefaner), with petal, flower, stem and plant marks.
-- **[Pca.lean](Test/Gallery/Pca.lean)** - A scatter plot with its principal component and the histogram of the errors, rotated onto the line.
+#diagram VizBackend.draw d           -- in the infoview
+#eval VizBackend.save_svg "d.svg" d  -- as an SVG file
+```
 
 ## Building and Testing
 
@@ -111,15 +97,13 @@ repository defines three lake libraries, all built by default:
 - `Vizagrams` (`Vizagrams/`) — the library itself; it contains no tests.
 - `VizagramsTest` (`Test/`) — the test suite. `Test/Validation/` holds one file per
   library module with `#guard` assertions; a failing `#guard` is a compile error.
-  `Test/Tutorials/` holds the tutorials and `Test/Gallery/` the gallery, and `Test/Reference/`
-  holds `#guard`s generated from Vizagrams.jl for numeric code such as ticks (see
-  [Test/Reference/README.md](Test/Reference/README.md)).
-- `VizagramsExamples` (`Examples/`) — examples such as the README quick start and the
-  chess board.
+  `Test/Reference/` holds `#guard`s generated from Vizagrams.jl for numeric code such as
+  ticks (see [Test/Reference/README.md](Test/Reference/README.md)).
+- `VizagramsExamples` (`Examples/`) — examples such as the chess board.
 
 The documentation site (`docs/`, see [docs/README.md](docs/README.md)) is a package of its
-own, which also holds the golden tests: they compare the rendering with Vizagrams.jl (see
-[docs/Golden/README.md](docs/Golden/README.md)).
+own, which also holds the tutorials, the gallery and the golden tests: they compare the
+rendering with Vizagrams.jl (see [docs/Golden/README.md](docs/Golden/README.md)).
 
 ```
 lake build                                              # library + tests + examples
@@ -132,12 +116,6 @@ The golden tests need `rsvg-convert` (librsvg) and ImageMagick. CI runs all of
 this on every pull request, on Linux, where text is drawn with another font;
 `scripts/golden-linux.sh` runs the golden tests in a Docker container like CI's.
 
-To get an SVG file instead of the infoview preview, use `save_svg`:
-
-```lean
-#eval save_svg "composition.svg" composition default_frame
-```
-
 ## Installation
 To use Vizagrams in your Lean project, add it as a dependency in your lakefile.lean:
 
@@ -145,188 +123,8 @@ To use Vizagrams in your Lean project, add it as a dependency in your lakefile.l
 require vizagrams from git "https://github.com/arademaker/vizagrams"
 ```
 
-## Usage Guide
-
-### Basic Concepts
-
-Vizagrams uses a compositional approach to building diagrams:
-
-1. **Marks** - The basic graphical elements (circles, rectangles, polygons, etc.)
-2. **Transformations** - Geometric (`ℍ`) and style transformations applied with `*`
-3. **Composition** - Combining marks with `+`
-4. **Layout** - Positioning marks with directional operators (`→`, `←`, `↑`, `↓`)
-
-### Quick Start
-
-#### 1. Creating Basic Shapes
-
-Start by importing the necessary modules and creating simple shapes:
-
-<table>
-<tr>
-<td width="50%" style="border: none;">
-
-```lean
-import Vizagrams
-
-open VizBackend
-open Sty
--- Simple circle
-def circle := new_circle 1 ![1,1] {fill_color := Color.rgb 1 0 0}
-
-#diagram draw circle default_frame
-```
-</td>
-<td width="50%" style="border: none;">
-<img src="assets/readme/imgs/Creating Basic Shapes.png" width="400">
-</td>
-</tr>
-</table> 
-
-#### 2. Applying Transformations
-
-Use the `*` operator to apply geometric and style transformations:
-
-<table>
-<tr>
-<td width="50%" style="border: none;">
-
-```lean
-open LinearAlgebra
-open FreeMonad
-open GraphicalMark
-
-def square := new_polygon #[![-1,-1], ![-1,1], ![1,1], ![1,-1]]
-#diagram draw square default_frame
-def rotated := rotate (π/4) * square
-#diagram draw rotated default_frame
--- Scaling and styling
-
-def styled := ℍ.mk {fill_color := Color.rgb 1 0 0,
-                    stroke_color := Color.rgb 0 0 1,
-                    stroke_width := Sty.StyleSize.px 4}
-                   (scale 2) 
-
-#diagram draw (styled * (square: 𝕋 Mark)) default_frame
-```
-</td>
-<td width="50%" style="border: none;">
-<img src="assets/readme/imgs/Applying Transformations.png" width="400">
-</td>
-</tr>
-</table> 
-
-#### 3. Composing Diagrams
-
-Combine multiple marks using the `+` operator:
-
-<table>
-<tr>
-<td width="50%" style="border: none;">
-
-```lean
-def blueCircle := 
-    new_circle 1 ![0,0] {fill_color := Color.rgb 0 0 1}
-
-def redTriangle := 
-    new_polygon #[![-0.85,-0.5],![0.85,-0.5],![0,1]]
-                               {fill_color := Color.rgb 1 0 0}
-def greenSquare := 
-    scale 0.5 * 
-    new_polygon #[![-1,-1], ![-1,1], ![1,1], ![1,-1]]
-                {fill_color := Color.rgb 0 1 0}
-
--- Combine all three shapes
-def composition := 
-    (blueCircle: 𝕋 Mark) + 
-    (redTriangle : 𝕋 Mark) + 
-    (greenSquare : 𝕋 Mark)
-
-#diagram draw composition default_frame
-```
-</td>
-<td width="50%" style="border: none;">
-<img src="assets/readme/imgs/Composing Diagrams.png" width="400">
-</td>
-</tr>
-</table> 
-
-#### 4. Layout with Directional Operators
-
-Use envelope-based positioning for precise layout:
-
-<table>
-<tr>
-<td width="50%" style="border: none;">
-
-```lean
-def c₁ : 𝕋 Mark := 
-  new_circle 1 ![0,0] {fill_color := Color.rgb 1 0 0}
-
-def c₂ : 𝕋 Mark := 
-  new_polygon #[![0,-0.5], ![1,-0.5], ![1,0.5], ![0,0.5]]
-                     {fill_color := Color.rgb 0 0 1}
-
--- Place c₂ to the right of c₁ with gap of 1 unit
-def layout := c₁ →[1] c₂
-
--- Vertical layout: c₁ above c₂
-def vLayout := c₁ ↑[0.5] c₂
-
-#diagram draw layout default_frame
-```
-</td>
-<td width="50%" style="border: none;">
-<img src="assets/readme/imgs/ayout with Directional Operators.png" width="400">
-</td>
-</tr>
-</table> 
-
-#### 5. Example: Nested Composition
-
-<table>
-<tr>
-<td width="50%" style="border: none;">
-
-```lean
--- Create a composed mark
-def innerDiagram : 𝕋 Mark:= blueCircle →[1] redTriangle
-
--- Use it as part of a larger diagram
-def outerCircle := new_circle 2.5 ![0,0]
-  {fill_color := Color.rgb 1 1 1,
-   stroke_color := Color.rgb 0 0 0,
-   stroke_width := Sty.StyleSize.px 1}
-
-def final := outerCircle + innerDiagram
-
-#diagram draw final default_frame
-```
-</td>
-<td width="50%" style="border: none;">
-<img src="assets/readme/imgs/Nested Composition.png" width="400">
-</td>
-</tr>
-</table> 
-
-### Key Operators
-
-- **`+`** - Compose marks (overlay)
-- **`*`** - Apply transformation to mark
-- **`→[gap]`** - Position right with gap
-- **`←[gap]`** - Position left with gap
-- **`↑[gap]`** - Position above with gap
-- **`↓[gap]`** - Position below with gap
-
-### Common Transformations
-
-```lean
-#check rotate (π/4)           -- Rotate 45 degrees
-#check scale 2                -- Uniform scaling by factor 2
-#check translate ![1, 2]      -- Translate by vector
-#check ℍ.mk {} (rotate (π/4))        -- Combined style and geometric transformation
-```
-
 ## Examples
-Examples are in develop, now we just have an example of a chess game
+
+`Examples/Chess` draws a chess game:
+
 <img src="assets/readme/imgs/ChessGame.png" width="700">

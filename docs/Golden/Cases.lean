@@ -3,19 +3,19 @@ Copyright (c) 2026 Vizagrams contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Vizagrams
-import Test.Tutorials.Polar
-import Test.Gallery.FloatingBar
-import Test.Gallery.GroupedBar
-import Test.Gallery.Nightingale
-import Test.Gallery.Histogram
-import Test.Gallery.BoxPlot
-import Test.Gallery.Penguins
-import Test.Gallery.Minard
-import Test.Gallery.Moritz
-import Test.Gallery.Pca
+import Docs.Gallery.FloatingBar
+import Docs.Gallery.GroupedBar
+import Docs.Gallery.Nightingale
+import Docs.Gallery.Histogram
+import Docs.Gallery.BoxPlot
+import Docs.Gallery.Penguins
+import Docs.Gallery.Minard
+import Docs.Gallery.Moritz
+import Docs.Gallery.Pca
 import Docs.Tutorials.CustomMarks
 import Docs.Tutorials.DataVisualization
 import Docs.Tutorials.Composite
+import Docs.Tutorials.Polar
 
 /-!
 # Golden test cases
@@ -145,24 +145,6 @@ def scores : DataTable := .ofColumns! #[
   ("g", .of ((#["a", "b", "c"].flatMap fun g => Array.replicate 8 g))),
   ("v", .of #[3.0, 5.0, 4.0, 6.0, 5.5, 4.5, 9.0, 5.0, 7.0, 8.0, 6.5, 7.5, 9.5, 8.5, 7.0, 2.0,
     4.0, 4.5, 3.0, 5.0, 4.0, 3.5, 4.5, 6.0])]
-
-/-- The data of the pie chart of tutorial 6. -/
-def slices : DataTable := .ofColumns! #[
-  ("x", .of #[(1 : Int), 2, 3, 5, 1, 2]),
-  ("y", .of #[(10 : Int), 10, 20, 10, 20, 30]),
-  ("k", .of #["key1", "key2", "key3", "key4", "key5", "key6"])]
-
-/-- The data of the radar plots of tutorial 6 (with the columns `d` and `e` of Julia's
-`Random.seed!(4)`). -/
-def radar : DataTable := .ofColumns! #[
-  ("y", .of #[(10 : Int), 10, 20, 10, 20, 30]),
-  ("k", .of #["key1", "key2", "key3", "key4", "key5", "key6"]),
-  ("d", .of #[(1 : Int), 1, 1, 1, 0, 0]),
-  ("e", .of #[(1 : Int), 3, 2, 3, 2, 3])]
-
-/-- The angles of the six keys of `radar`, `range(0, 2π, length = 7)` without the last. -/
-def radarAngles : Encodings.Codomain :=
-  .values ((Encodings.linspace 0 (2 * π) 7).pop.map .float)
 
 /-- `0:0.5:10`, for `replot`. -/
 def rx : Array Float := (Array.range 21).map (·.toFloat * 0.5)
@@ -432,74 +414,47 @@ def cases : List (String × 𝕋 Mark) := [
     { angles := #[1, 2, 0, 3], colors := #[.rgb 1 0 0, .rgb 0 (128 / 255) 0, .rgb 0 0 1,
         .rgb 1 (165 / 255) 0], rmajor := #[1, 0.8, 1, 0.9], rminor := #[0.4],
       angleinit := π / 4, style := { stroke_width := some (.px 1) } })),
-  ("plot_pizza", plotD <| Marks.Plot.of slices
-    #[("color", { field := "k", datatype := some .nominal }),
-      ("angle", { field := "x"
-                  datatype := some .quantitative
-                  domain := some (.interval 0 14)
-                  codomain := some (.interval 0 (2 * π)) }),
-      ("r", { field := "y", codomain := some (.interval 80 120) })]
-    (graphic := pizza {}) (config := { figsize := (300, 250) })),
-  -- the radar plots of tutorial 6, in polar coordinates
-  ("plot_radar", plotD <| Marks.Plot.of radar
-    #[("r", { field := "y"
-              datatype := some .quantitative
-              domain := some (.interval 0 30)
-              codomain := some (.interval 0 150) }),
-      ("angle", { field := "k", datatype := some .nominal, codomain := some radarAngles })]
-    (graphic := ((Prim.polygon #[![0, 0], ![1, 0], ![0, 1]] : Mark) : 𝕋 Mark) +
-      ({ fill_color := some steelblue, opacity := some 1 } : Style) *
-        ((Prim.circle 10 : Mark) : 𝕋 Mark))
-    (config := { figsize := (300, 300), coordinate := some .polar })),
-  ("plot_radar_donut", plotD <| Marks.Plot.of radar
-    #[("r", { field := "y"
-              datatype := some .quantitative
-              domain := some (.interval 0 40)
-              codomain := some (.interval 70 150) }),
-      ("angle", { field := "k", datatype := some .nominal, codomain := some radarAngles }),
-      ("color", { field := "d", datatype := some .nominal }),
-      ("size", { field := "e", datatype := some .quantitative })]
-    (graphic := ((Prim.polyline #[![0, 0], ![1, 1]] : Mark) : 𝕋 Mark) +
-      ({ opacity := some 1 } : Style) * ((Prim.circle 1 : Mark) : 𝕋 Mark))
-    (config := { figsize := (300, 300), coordinate := some .polar })),
-  -- the pie charts of tutorial 6 built from `Slice` (`Test/Tutorials/Polar.lean`)
-  ("plot_pizza_slices", ((Tutorials.Polar.slicePlt : Mark) : 𝕋 Mark)),
-  ("plot_pizza_labels", ((Tutorials.Polar.labelPlt : Mark) : 𝕋 Mark)),
+  -- the pie charts and radar plots of tutorial 6, from its page
+  ("plot_pizza", Docs.Tutorials.Polar.pizzaPlt),
+  ("plot_radar", Docs.Tutorials.Polar.radar),
+  ("plot_radar_donut", Docs.Tutorials.Polar.radarDonut),
+  ("plot_pizza_slices", ((Docs.Tutorials.Polar.slicePlt : Mark) : 𝕋 Mark)),
+  ("plot_pizza_labels", ((Docs.Tutorials.Polar.labelPlt : Mark) : 𝕋 Mark)),
   ("plot_replot", match replot1, replot2 with
     | .ok p1, .ok p2 => Marks.Plot.replot p1 p2
     | _, _ => NilD),
-  ("gallery_floatingbar", plotD Gallery.FloatingBar.plt),
-  ("gallery_groupedbar", plotD Gallery.GroupedBar.plt),
-  ("gallery_groupedbar_h", plotD Gallery.GroupedBar.pltH),
-  ("gallery_nightingale_polar", plotD Gallery.Nightingale.plt),
-  ("gallery_nightingale_roses", Gallery.Nightingale.roses),
-  ("gallery_nightingale", Gallery.Nightingale.d),
-  ("gallery_hist", plotD Gallery.Histogram.hist),
-  ("gallery_hist_text", plotD Gallery.Histogram.histText),
-  ("gallery_hist_bars", plotD Gallery.Histogram.histBars),
-  ("gallery_hist_manual", plotD Gallery.Histogram.histManual),
-  ("gallery_hist2", plotD Gallery.Histogram.hist2),
-  ("gallery_boxplot", plotD Gallery.BoxPlot.plt),
-  ("gallery_boxplot_mark", plotD Gallery.BoxPlot.pltMark),
-  ("gallery_boxplot_h", plotD Gallery.BoxPlot.pltH),
-  ("gallery_penguin", Gallery.Penguins.penguin),
-  ("gallery_penguins_1", plotD Gallery.Penguins.plt1),
-  ("gallery_penguins_2", plotD Gallery.Penguins.plt2),
-  ("gallery_penguins_3", plotD Gallery.Penguins.plt3),
-  ("gallery_penguins_4", plotD Gallery.Penguins.plt4),
-  ("gallery_minard_march", Gallery.Minard.march),
-  ("gallery_minard_temp", plotD Gallery.Minard.pltTemp),
-  ("gallery_minard", Gallery.Minard.full),
-  ("gallery_moritz_petal", scale 50 * Gallery.Moritz.petal),
-  ("gallery_moritz_flower", scale 50 * Gallery.Moritz.flower),
-  ("gallery_moritz_stem", scale 30 * Gallery.Moritz.stem),
-  ("gallery_moritz_plant", scale 30 * Gallery.Moritz.plant),
-  ("gallery_moritz_scatter", Gallery.Moritz.plotD Gallery.Moritz.scatterPlt),
-  ("gallery_moritz_flowers", Gallery.Moritz.plotD Gallery.Moritz.flowerPlt),
-  ("gallery_moritz_plants", Gallery.Moritz.plotD Gallery.Moritz.plt),
-  ("gallery_pca_line", Gallery.Pca.pltLine),
-  ("gallery_pca_hist", Gallery.Pca.plotD Gallery.Pca.hist),
-  ("gallery_pca", Gallery.Pca.viz),
+  ("gallery_floatingbar", plotD Docs.Gallery.FloatingBar.plt),
+  ("gallery_groupedbar", plotD Docs.Gallery.GroupedBar.plt),
+  ("gallery_groupedbar_h", plotD Docs.Gallery.GroupedBar.pltH),
+  ("gallery_nightingale_polar", plotD Docs.Gallery.Nightingale.plt),
+  ("gallery_nightingale_roses", Docs.Gallery.Nightingale.roses),
+  ("gallery_nightingale", Docs.Gallery.Nightingale.d),
+  ("gallery_hist", plotD Docs.Gallery.Histogram.hist),
+  ("gallery_hist_text", plotD Docs.Gallery.Histogram.histText),
+  ("gallery_hist_bars", plotD Docs.Gallery.Histogram.histBars),
+  ("gallery_hist_manual", plotD Docs.Gallery.Histogram.histManual),
+  ("gallery_hist2", plotD Docs.Gallery.Histogram.hist2),
+  ("gallery_boxplot", plotD Docs.Gallery.BoxPlot.plt),
+  ("gallery_boxplot_mark", plotD Docs.Gallery.BoxPlot.pltMark),
+  ("gallery_boxplot_h", plotD Docs.Gallery.BoxPlot.pltH),
+  ("gallery_penguin", Docs.Gallery.Penguins.penguin),
+  ("gallery_penguins_1", plotD Docs.Gallery.Penguins.plt1),
+  ("gallery_penguins_2", plotD Docs.Gallery.Penguins.plt2),
+  ("gallery_penguins_3", plotD Docs.Gallery.Penguins.plt3),
+  ("gallery_penguins_4", plotD Docs.Gallery.Penguins.plt4),
+  ("gallery_minard_march", Docs.Gallery.Minard.march),
+  ("gallery_minard_temp", plotD Docs.Gallery.Minard.pltTemp),
+  ("gallery_minard", Docs.Gallery.Minard.full),
+  ("gallery_moritz_petal", scale 50 * Docs.Gallery.Moritz.petal),
+  ("gallery_moritz_flower", scale 50 * Docs.Gallery.Moritz.flower),
+  ("gallery_moritz_stem", scale 30 * Docs.Gallery.Moritz.stem),
+  ("gallery_moritz_plant", scale 30 * Docs.Gallery.Moritz.plant),
+  ("gallery_moritz_scatter", Docs.Gallery.Moritz.plotD Docs.Gallery.Moritz.scatterPlt),
+  ("gallery_moritz_flowers", Docs.Gallery.Moritz.plotD Docs.Gallery.Moritz.flowerPlt),
+  ("gallery_moritz_plants", Docs.Gallery.Moritz.plotD Docs.Gallery.Moritz.plt),
+  ("gallery_pca_line", Docs.Gallery.Pca.pltLine),
+  ("gallery_pca_hist", Docs.Gallery.Pca.plotD Docs.Gallery.Pca.hist),
+  ("gallery_pca", Docs.Gallery.Pca.viz),
   -- tutorial 2, from its page (`Docs/Tutorials/CustomMarks.lean`)
   ("tutorial2_arrow", Docs.Tutorials.CustomMarks.arrow),
   ("tutorial2_faces", Docs.Tutorials.CustomMarks.faces),
