@@ -125,6 +125,24 @@ require vizagrams from git "https://github.com/arademaker/vizagrams"
 
 ## Examples
 
+`Examples/ChristmasTree.lean` draws a tree by composition. A tier is made of small marks, and a
+tree is a tier with a smaller tree on top:
+
+```lean
+def tree (leaves : Nat → Style := greens) : Nat → 𝕋 Mark
+  | 0 => tier (leaves 0) ↑[-0.2] (scale 0.28 * star)
+  | n + 1 => tier (leaves (n + 1)) ↑[-0.62] (scale 0.8 * tree leaves n)
+```
+
+A diagram is a value, so the baubles of a finished tree can be replaced by any other mark:
+faces, donuts, or whole trees with their own baubles (`applytomark Bauble trees tree`).
+
+<img src="assets/readme/imgs/ChristmasTreePoster.png" width="700">
+
+The same parts make a scene:
+
+<img src="assets/readme/imgs/ChristmasTree.png" width="700">
+
 `Examples/Chess` draws a chess game:
 
 <img src="assets/readme/imgs/ChessGame.png" width="700">
