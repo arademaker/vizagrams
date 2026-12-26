@@ -16,8 +16,8 @@ def blue : ℍ := ({fill_color := Color.rgb 0 0 1} : Style)
 /-- Shape of a tree, ignoring the leaves and the transformations. -/
 def shape {α : Type} : 𝕋 α → String
   | .pure _ => "pure"
-  | .comp x y => s!"comp({shape x},{shape y})"
-  | .act _ x => s!"act({shape x})"
+  | .liftBind .comp k => s!"comp({shape (k (0 : Fin 2))},{shape (k (1 : Fin 2))})"
+  | .liftBind (.act _) k => s!"act({shape (k (0 : Fin 1))})"
 
 /-! ## `ℍ` is a monoid acting on diagrams -/
 
@@ -57,9 +57,14 @@ def same (x y : 𝕋 (Array Prim)) : Bool :=
   (alg_θ x).size == (alg_θ y).size &&
   ((alg_θ x).zip (alg_θ y)).all fun (p, q) => gapprox p.geom q.geom
 
+-- the laws themselves, from CSLib
+example : LawfulMonad 𝕋 := inferInstance
+
 -- left identity, right identity, associativity
 #guard same (pure d₀ >>= f₁) (f₁ d₀)
 #guard same (t₀ >>= pure) t₀
+-- `subst` is `>>=`, computed once
+#guard same (t₀.subst f₂) (t₀ >>= f₂)
 #guard same ((t₀ >>= f₁) >>= f₂) (t₀ >>= fun x => f₁ x >>= f₂)
 
 /-! ## Catamorphisms -/

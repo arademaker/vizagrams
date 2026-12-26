@@ -83,7 +83,7 @@ def getmarkpath (A : Type v) [TypeName A] (d : D) : Array (𝕋 Mark) :=
 Julia): the actions at the top of the tree, composed (`h₁ * (h₂ * m)` gives `h₁ * h₂`, so the
 inner style wins on conflicts); `ℍ.id` for a tree that is not an action. -/
 def getaction : 𝕋 Mark → ℍ
-  | .act h t => h * getaction t
+  | .liftBind (.act h) k => h * getaction (k (0 : Fin 1))
   | _ => ℍ.id
 
 /-- The transformation above each mark of type `A` at the leaves of a tree, from left to right
@@ -101,7 +101,7 @@ def getmarkpathS (A : Type v) [TypeName A] (d : D) : Array Sty.Style :=
 /-- The tree with each mark `m` at a leaf replaced by `f m`, when `f m` is some tree; the
 other marks and the transformations stay. -/
 def applytomarkBy (f : Mark → Option (𝕋 Mark)) (d : D) : 𝕋 Mark :=
-  MarkZeta.ζ d >>= fun m => (f m).getD (.pure m)
+  (MarkZeta.ζ d).subst fun m => (f m).getD (.pure m)
 
 /-- The tree with each mark `a` of type `A` at a leaf replaced by `f a` (`applytomark` of
 Julia). `applytomark A (fun _ => NilD) d` removes the marks of type `A`. -/

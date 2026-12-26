@@ -38,7 +38,7 @@ The Vizagrams library is organized into the following core modules:
 
 - **[Prim](Vizagrams/Prim.lean)** - Graphical primitives that combine geometry with style, forming the basic building blocks of diagrams.
 
-- **[FreeMonad](Vizagrams/FreeMonad.lean)** - Free monad `𝕋` over the expression functor `F` (composition and graphical transformation `ℍ = G × S`), with `μ`, catamorphisms, and the evaluation `alg_θ : 𝕋 (Array Prim) → Array Prim`.
+- **[FreeMonad](Vizagrams/FreeMonad.lean)** - Free monad `𝕋` over the expression functor `F` (composition and graphical transformation `ℍ = G × S`), which is [CSLib](https://github.com/leanprover/cslib)'s free monad of a polynomial functor, with `μ`, catamorphisms, and the evaluation `alg_θ : 𝕋 (Array Prim) → Array Prim`.
 
 - **[Mark](Vizagrams/Mark.lean)** - Graphical marks: `MarkInterface` (`θ : A → 𝕋 (Array Prim)`), marks built from other marks with `MarkZeta` (`ζ : A → 𝕋 Mark`), mark trees `𝕋 Mark` with `+` (composition) and `*` (transformation), and their evaluation `flat`.
 
@@ -91,7 +91,10 @@ def d : 𝕋 Mark :=
 
 ## Building and Testing
 
-The only dependency is [Illuminate](https://github.com/leanprover/illuminate). The
+The library depends on [Illuminate](https://github.com/leanprover/illuminate), which renders
+the diagrams, and on [CSLib](https://github.com/leanprover/cslib), whose free monad is the
+type of the diagrams. CSLib depends on [Mathlib](https://github.com/leanprover-community/mathlib4):
+run `lake exe cache get` before the first build, to download Mathlib compiled. The
 repository defines three lake libraries, all built by default:
 
 - `Vizagrams` (`Vizagrams/`) — the library itself; it contains no tests.
@@ -106,6 +109,7 @@ own, which also holds the tutorials, the gallery and the golden tests: they comp
 rendering with Vizagrams.jl (see [docs/Golden/README.md](docs/Golden/README.md)).
 
 ```
+lake exe cache get                                      # Mathlib, compiled
 lake build                                              # library + tests + examples
 cd docs && lake build && lake exe docs --depth 2        # the documentation site
 lake exe golden .lake/golden                            # golden tests: Lean SVGs ...
@@ -122,6 +126,8 @@ To use Vizagrams in your Lean project, add it as a dependency in your lakefile.l
 ```
 require vizagrams from git "https://github.com/arademaker/vizagrams"
 ```
+
+Then run `lake update vizagrams` and `lake exe cache get`, which downloads Mathlib compiled.
 
 ## Examples
 

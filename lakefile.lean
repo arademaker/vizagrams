@@ -2,11 +2,16 @@ import Lake
 open Lake DSL
 
 /-
-The library depends only on Illuminate (rendering to SVG and the infoview widget), pinned to
-the tag matching the toolchain in `lean-toolchain`. Upgrade both together.
+The library depends on Illuminate (rendering to SVG and the infoview widget) and on CSLib (the
+free monad of diagrams), both pinned to the tag matching the toolchain in `lean-toolchain`.
+Upgrade them together.
 -/
 require illuminate from git
   "https://github.com/leanprover/illuminate" @ "v4.37.0-rc2"
+
+/- `𝕋` is CSLib's `PFunctor.FreeM`. CSLib depends on Mathlib. -/
+require cslib from git
+  "https://github.com/leanprover/cslib" @ "v4.37.0-rc2"
 
 package «vizagrams» where
   -- Unbound names are errors instead of new implicit variables (as in Illuminate).

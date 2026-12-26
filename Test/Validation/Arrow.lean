@@ -51,22 +51,22 @@ def textHead : Marks.Arrow :=
 
 /-! ## Alignment -/
 
-def sq (l : Float) (c : Vec2) : 𝕋 Mark := (Prim.square l c : Mark)
+def sqr (l : Float) (c : Vec2) : 𝕋 Mark := (Prim.square l c : Mark)
 
 -- a square of side 2 at the origin and one of side 4 at (10, 10): the small one moves to the
 -- left edge (x = 8), right edge (x = 12), top, bottom, center of the big one
-#guard (aleft (sq 4 ![10, 10]) (sq 2 ![0, 0])).b == ![9, 0]
-#guard (aright (sq 4 ![10, 10]) (sq 2 ![0, 0])).b == ![11, 0]
-#guard (atop (sq 4 ![10, 10]) (sq 2 ![0, 0])).b == ![0, 11]
-#guard (abottom (sq 4 ![10, 10]) (sq 2 ![0, 0])).b == ![0, 9]
-#guard (acenter (sq 4 ![10, 10]) (sq 2 ![0, 0])).b == ![10, 0]
-#guard (amiddle (sq 4 ![10, 10]) (sq 2 ![0, 0])).b == ![0, 10]
+#guard (aleft (sqr 4 ![10, 10]) (sqr 2 ![0, 0])).b == ![9, 0]
+#guard (aright (sqr 4 ![10, 10]) (sqr 2 ![0, 0])).b == ![11, 0]
+#guard (atop (sqr 4 ![10, 10]) (sqr 2 ![0, 0])).b == ![0, 11]
+#guard (abottom (sqr 4 ![10, 10]) (sqr 2 ![0, 0])).b == ![0, 9]
+#guard (acenter (sqr 4 ![10, 10]) (sqr 2 ![0, 0])).b == ![10, 0]
+#guard (amiddle (sqr 4 ![10, 10]) (sqr 2 ![0, 0])).b == ![0, 10]
 -- the empty diagram is not moved and moves nothing
-#guard aleft NilD (sq 2 ![0, 0]) == identity
-#guard acenter (sq 2 ![0, 0]) NilD == identity
+#guard aleft NilD (sqr 2 ![0, 0]) == identity
+#guard acenter (sqr 2 ![0, 0]) NilD == identity
 -- `centralize_graphic` puts the center of the bounding box at the origin
 #guard
-  let b := bounding_box_𝕋 (centralize_graphic (sq 4 ![10, -3]))
+  let b := bounding_box_𝕋 (centralize_graphic (sqr 4 ![10, -3]))
   b.lower == ![-2, -2] && b.upper == ![2, 2]
 -- the empty diagram stays empty (Julia: an error, it has no bounding box)
 #guard (flat (centralize_graphic NilD)).isEmpty
