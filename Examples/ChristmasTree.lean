@@ -17,12 +17,6 @@ The marks `Face`, `Pizza` and `Trail`, `∑` and `applytomark`, and the idea of 
 free monad, come from Vizagrams.jl and the thesis of Davi Barreira. Drawing pictures by
 composition and recursion is an older tradition: Henderson's *Functional Geometry*, the picture
 language of SICP, and Yorgey's `diagrams` library for Haskell.
-
-To write both as SVG files to a directory:
-
-```
-lake env lean --run Examples/ChristmasTree.lean <dir>
-```
 -/
 
 open GraphicalMark GraphicalPrimitive FreeMonad LinearAlgebra Envelope Sty Marks
@@ -221,10 +215,3 @@ def sceneFrame : VizBackend.Frame := { xmin := -4, ymin := -0.7, width := 8, hei
 #diagram (VizBackend.draw scene (some sceneFrame)).scale 100
 
 end ChristmasTree
-
-open ChristmasTree in
-/-- Writes `poster.svg` and `scene.svg` to the given directory (the current one by default). -/
-def main (args : List String) : IO Unit := do
-  let dir : System.FilePath := args.headD "."
-  VizBackend.save_svg (dir / "poster.svg") (onNight poster)
-  VizBackend.save_svg (dir / "scene.svg") scene (some sceneFrame)
