@@ -30,7 +30,8 @@ def labelColor : Color := Color.rgb 0.0 0.0 0.0          -- Dark gray
 -- Create a single square at position (row, col) with appropriate color
 -- row and col are 0-indexed (0-7)
 def makeSquare (row col : Nat) : 𝕋 Mark :=
-  let isLight := (row + col) % 2 == 0
+  -- a1, at (0, 0), is dark
+  let isLight := (row + col) % 2 == 1
   let color := if isLight then lightSquareColor else darkSquareColor
   let x := col.toFloat * squareSize
   let y := row.toFloat * squareSize
@@ -97,8 +98,8 @@ def chessBoard : 𝕋 Mark :=
   board8x8 + boardBorder + columnLabels + rowLabels
 
 -- Test: Display single squares to verify colors
-def testSquare1 : 𝕋 Mark := makeSquare 0 0  -- Should be light
-def testSquare2 : 𝕋 Mark := makeSquare 0 1  -- Should be dark
+def testSquare1 : 𝕋 Mark := makeSquare 0 0  -- a1, dark
+def testSquare2 : 𝕋 Mark := makeSquare 0 1  -- b1, light
 
 #diagram draw₁ (testSquare1 + testSquare2)
 
