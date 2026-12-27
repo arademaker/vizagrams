@@ -25,7 +25,7 @@ def darkSquareColor : Color := Color.rgb 0.72 0.53 0.39
 def labelColor : Color := Color.rgb 0.2 0.2 0.2
 
 def makeSquare (row col : Nat) : 𝕋 Mark :=
-  let isLight := (row + col) % 2 == 0
+  let isLight := (row + col) % 2 == 1
   let color := if isLight then lightSquareColor else darkSquareColor
   let x := col.toFloat * squareSize
   let y := row.toFloat * squareSize
