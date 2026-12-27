@@ -88,7 +88,8 @@ def rowLabels : 𝕋 Mark :=
 def boardBorder : 𝕋 Mark :=
   let borderSize := 8.0 * squareSize
   new_polygon #[![0,0], ![0,borderSize], ![borderSize,borderSize], ![borderSize,0]]
-    { stroke_color := Color.rgb 0.1 0.1 0.1
+    { fill_color := Color.transparent  -- a polygon without a fill is black
+      stroke_color := Color.rgb 0.1 0.1 0.1
       stroke_width := StyleSize.px 3 }
 
 -- Complete board with labels and border
