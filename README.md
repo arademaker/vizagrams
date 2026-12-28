@@ -143,6 +143,33 @@ The same parts make a scene:
 
 <img src="assets/readme/imgs/ChristmasTree.png" width="700">
 
-`Examples/Chess` draws a chess game:
+[Examples/Chess/Example.lean](Examples/Chess/Example.lean) builds a playable 2D chess game in
+pure Lean 4 (`Examples/Chess/Engine/`), combining a legal move engine (castling, *en passant*,
+promotion, check, and checkmate) with Vizagrams' diagram algebra:
 
-<img src="assets/readme/imgs/ChessGame.png" width="700">
+- Each Staunton piece is a first-class mark (`MarkZeta Piece` + `TypeName`), so pieces stay
+  typed leaves in `𝕋 Mark` and can be queried or restyled via `getmark` and `applytomark`.
+- Optional overlays (last move, check warning, legal targets) evaluate to `NilD` when inactive,
+  composing uniformly with `+`, and bridge directly to Illuminate's interactive gadgets
+  (`Slider`, `TextInput`, `Checkbox`) and `#animate`:
+
+```lean
+-- Play a Ruy Lopez opening and highlight the legal moves of the bishop on b5
+#diagram renderInteractiveGame "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6" "b5"
+
+-- Animate Scholar's Mate move by move via Illuminate's #animate
+#animate (fps := 3) scholarsMateSteps scholarsMateTimeline.animate
+```
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="assets/readme/imgs/ChessGame.png" width="380" alt="Chess board with legal moves highlighted"><br>
+      <sub>Ruy Lopez with last-move and legal-target overlays</sub>
+    </td>
+    <td align="center">
+      <img src="assets/readme/imgs/ChessScholarsMate.gif" width="380" alt="Animated Scholar's Mate"><br>
+      <sub>Scholar's Mate animated via <code>Illuminate.Animation</code></sub>
+    </td>
+  </tr>
+</table>
