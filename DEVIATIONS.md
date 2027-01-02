@@ -224,6 +224,25 @@ the first copy's gradient, so the second copy's points are ignored. Give each co
     triangle of radius `headsize`, which depends on another field.
 - **Where:** `Vizagrams/Marks/Arrow.lean`. Tests: `Test/Validation/Arrow.lean`.
 
+## Trees of marks (thesis §4.4–4.6)
+
+### The free monad is CSLib's (deliberate, Lean-specific)
+- **Thesis, Julia:** `𝕋` is the free monad of the functor `F X = X × X + H × X` (`FreeF` in
+  Julia, with `Pure`, `FreeComp` and `FreeAct`).
+- **Lean:** `F` is given as a polynomial functor `P`, with the operations `comp` (two
+  sub-trees) and `act h` (one), and `𝕋` is `PFunctor.FreeM P`, from CSLib. `𝕋.comp` and
+  `𝕋.act` build the nodes. To take a tree apart, match on `.liftBind .comp k`, whose
+  sub-trees are `k 0` and `k 1`, and on `.liftBind (.act h) k`, whose sub-tree is `k 0`.
+- **Why:** it is the same construction as in the thesis, and CSLib proves its monad laws and
+  the uniqueness of its fold (`𝕋.mcata` is CSLib's `foldFreeM`).
+- **`𝕋.subst` instead of `>>=`:** CSLib's nodes keep their sub-trees as functions, so after
+  `t >>= f` every traversal of the result computes `f` again. `t.subst f` computes `f` once
+  for each leaf, and is proved equal (`𝕋.subst_eq_bind`). `applytomark`, `μ` and `𝕋.map` use
+  it.
+- **Cost:** CSLib depends on Mathlib, so projects that use Vizagrams download it too, and
+  the names that Mathlib declares outside a namespace (`sq`) are taken.
+- **Where:** `Vizagrams/FreeMonad.lean`. Test: `Test/Validation/FreeMonad.lean`.
+
 ## Layout
 
 ### Alignment with an empty diagram (deliberate)

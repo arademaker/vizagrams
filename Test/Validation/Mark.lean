@@ -35,7 +35,9 @@ instance : MarkZeta Pair := .mk fun p =>
 def pair : Mark := Mark.mk (Pair.mk 4)
 
 -- θ keeps the tree structure (a composition), instead of a flat array
-#guard match pair.θ with | .comp _ (.act _ _) => true | _ => false
+#guard match pair.θ with
+  | .liftBind .comp k => (match k (1 : Fin 2) with | .liftBind (.act _) _ => true | _ => false)
+  | _ => false
 #guard pair.flatten.size == 2
 #guard gapprox (pair.flatten[1]!).geom (.circle 1 ![4, 0])
 
@@ -77,8 +79,8 @@ name of their type"). Every mark is in `Type`, whatever it holds: a tree, or oth
 /-- The names of the types of the marks at the leaves of a tree, from left to right. -/
 def leafTypes : 𝕋 Mark → List Lean.Name
   | .pure m => [m.typeName]
-  | .comp s t => leafTypes s ++ leafTypes t
-  | .act _ t => leafTypes t
+  | .liftBind .comp k => leafTypes (k (0 : Fin 2)) ++ leafTypes (k (1 : Fin 2))
+  | .liftBind (.act _) k => leafTypes (k (0 : Fin 1))
 
 def textmark : Marks.TextMark := { text := "a" }
 

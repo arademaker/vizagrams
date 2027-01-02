@@ -15,7 +15,10 @@ require verso from git
 package «vizagrams-docs» where
   leanOptions := #[⟨`autoImplicit, false⟩, ⟨`relaxedAutoImplicit, false⟩,
     -- the width of the code blocks of the pages (Verso warns over 60 columns by default)
-    ⟨`weak.verso.code.warnLineLength, (80 : Nat)⟩]
+    ⟨`weak.verso.code.warnLineLength, (80 : Nat)⟩,
+    -- a linter of Mathlib (a dependency of the library), which warns about a page and a mark
+    -- of the same name
+    ⟨`weak.linter.dupNamespace, false⟩]
 
 lean_lib Docs where
 

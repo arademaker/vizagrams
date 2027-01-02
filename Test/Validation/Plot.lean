@@ -28,8 +28,8 @@ def plot! (p : Except String Plot) : Plot :=
 `init` of folds). -/
 def leaves : 𝕋 Mark → List Mark
   | .pure m => if m.typeName == ``Nil then [] else [m]
-  | .comp s t => leaves s ++ leaves t
-  | .act _ t => leaves t
+  | .liftBind .comp k => leaves (k (0 : Fin 2)) ++ leaves (k (1 : Fin 2))
+  | .liftBind (.act _) k => leaves (k (0 : Fin 1))
 
 /-- The names of the types of the marks at the leaves of a tree. -/
 def leafNames (t : 𝕋 Mark) : List Lean.Name := (leaves t).map (·.typeName)
@@ -37,8 +37,8 @@ def leafNames (t : 𝕋 Mark) : List Lean.Name := (leaves t).map (·.typeName)
 /-- The leaves of a tree, each with the transformations above it. -/
 def leavesPlaced : 𝕋 Mark → Array (𝕋 Mark)
   | .pure m => if m.typeName == ``Nil then #[] else #[.pure m]
-  | .comp s t => leavesPlaced s ++ leavesPlaced t
-  | .act h t => (leavesPlaced t).map (.act h)
+  | .liftBind .comp k => leavesPlaced (k (0 : Fin 2)) ++ leavesPlaced (k (1 : Fin 2))
+  | .liftBind (.act h) k => (leavesPlaced (k (0 : Fin 1))).map (.act h)
 
 def legendData : DataTable := .ofColumns! #[
   ("a", .of #[1.0, 2.0]), ("k", .of #["p", "q"]), ("s", .of #[1.0, 5.0])]

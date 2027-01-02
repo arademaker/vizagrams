@@ -67,8 +67,8 @@ part of `d` (`▷` of `trees/operations.jl`): an action of `d` takes `h`'s style
 and `h`'s transformation after its own, a composition passes `h` to both sides, and a leaf
 gets `h` as it is. `h * d` instead keeps the styles of `d`. -/
 def ℍ.override (h : ℍ) : 𝕋 Mark → 𝕋 Mark
-  | .act h' t => .act ⟨h'.s ++ h.s, h.g ∘ₜ h'.g⟩ t
-  | .comp a b => .comp (ℍ.override h a) (ℍ.override h b)
+  | .liftBind (.act h') k => .act ⟨h'.s ++ h.s, h.g ∘ₜ h'.g⟩ (k (0 : Fin 1))
+  | .liftBind .comp k => .comp (ℍ.override h (k (0 : Fin 2))) (ℍ.override h (k (1 : Fin 2)))
   | .pure m => .act h (.pure m)
 
 @[inherit_doc ℍ.override]
@@ -280,8 +280,8 @@ def ofMark (m : Mark) : GraphicExpression DataTable :=
 and a mark gives `ofMark`. -/
 def ofTree : 𝕋 Mark → GraphicExpression DataTable
   | .pure m => ofMark m
-  | .comp a b => ofTree a + ofTree b
-  | .act h t => h ▷ ofTree t
+  | .liftBind .comp k => ofTree (k (0 : Fin 2)) + ofTree (k (1 : Fin 2))
+  | .liftBind (.act h) k => h ▷ ofTree (k (0 : Fin 1))
 
 instance : Coe Mark (GraphicExpression DataTable) := ⟨ofMark⟩
 instance : Coe (𝕋 Mark) (GraphicExpression DataTable) := ⟨ofTree⟩
